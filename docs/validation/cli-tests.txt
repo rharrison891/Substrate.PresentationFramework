@@ -1,0 +1,5 @@
+PASS inspect includes inherited members and applicable rules
+PASS preview leaves every source/resource/configuration file unchanged
+PASS invalid generation exits 1 and preserves all existing files
+PASS repeated validated generation preserves bytes of all generated and handwritten files
+PASS invalid command exits 2

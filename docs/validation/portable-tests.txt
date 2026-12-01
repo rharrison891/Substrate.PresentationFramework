@@ -1,0 +1,15 @@
+PASS Observable defaults, equality, notifications, isolation and callbacks
+PASS Observable unregistered lazy values and inheritance
+PASS Callback signature diagnostics
+PASS Observable instances are collectible
+PASS Roslyn inherited discovery and exclusions
+PASS Generated C# compiles independently of the tool
+PASS Generation is deterministic and matches checked-in outputs
+PASS HoverForeground rule requires no engine changes
+PASS Handwritten member and generated collision handling
+PASS Safe regeneration preserves handwritten files and refuses unowned output
+PASS Handwritten discovery excludes generated headers and directories
+PASS Explicit control rule overrides broad rules
+PASS Callback signature and malformed C# validation preserve existing output
+PASS All six palettes expose exactly the same semantic keys
+14/14 tests passed. Discovered 561; eligible 59; generated 59.

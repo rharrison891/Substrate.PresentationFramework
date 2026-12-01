@@ -1,0 +1,11 @@
+<!-- Handwritten resource composition; preserved on regeneration. -->
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    
+    <ResourceDictionary.MergedDictionaries>
+        <ResourceDictionary Source="/Substrate.PresentationFramework;component/Icons/Fonts/IconFonts.xaml" />
+        <ResourceDictionary Source="/Substrate.PresentationFramework;component/Themes/Palettes/Dark.xaml" />
+        <ResourceDictionary Source="/Substrate.PresentationFramework;component/Generated/DefaultStyles.xaml" />
+        <ResourceDictionary Source="/Substrate.PresentationFramework;component/Controls/Controls.xaml" />
+    </ResourceDictionary.MergedDictionaries>
+</ResourceDictionary>

@@ -1,0 +1,15 @@
+  Determining projects to restore...
+  All projects are up-to-date for restore.
+  Substrate.Core -> /workspace/scratch/08d389867e78/Substrate/Substrate.Core/bin/Debug/net10.0/Substrate.Core.dll
+  Substrate.PresentationFramework -> /workspace/scratch/08d389867e78/Substrate/Substrate.PresentationFramework/bin/Debug/net10.0-windows/Substrate.PresentationFramework.dll
+  Substrate.TestApplication -> /workspace/scratch/08d389867e78/Substrate/Substrate.TestApplication/bin/Debug/net10.0-windows/Substrate.TestApplication.dll
+  Substrate.Tools.Generation -> /workspace/scratch/08d389867e78/Substrate/Substrate.Tools.Generation/bin/Debug/net10.0/Substrate.Tools.Generation.dll
+  Substrate.Tests -> /workspace/scratch/08d389867e78/Substrate/Substrate.Tests/bin/Debug/net10.0/Substrate.Tests.dll
+  Substrate.Tools.Console -> /workspace/scratch/08d389867e78/Substrate/Substrate.Tools.Console/bin/Debug/net10.0/Substrate.Tools.Console.dll
+  Substrate.WpfTests -> /workspace/scratch/08d389867e78/Substrate/Substrate.WpfTests/bin/Debug/net10.0-windows/Substrate.WpfTests.dll
+
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+
+Time Elapsed 00:00:14.14

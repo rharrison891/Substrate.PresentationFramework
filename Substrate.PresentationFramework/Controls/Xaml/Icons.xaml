@@ -1,0 +1,88 @@
+﻿<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:s="clr-namespace:Substrate.PresentationFramework.Controls">
+
+    <Style TargetType="{x:Type s:IconBlock}">
+        <Setter Property="Foreground"
+                Value="{DynamicResource Substrate.Brush.Foreground}" />
+        <Setter Property="CornerRadius"
+                Value="3" />
+        <Setter Property="FontSize"
+                Value="16" />
+        <Setter Property="HorizontalContentAlignment"
+                Value="Center" />
+        <Setter Property="VerticalContentAlignment"
+                Value="Center" />
+
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type s:IconBlock}">
+                    <Border x:Name="PART_OuterBorder"
+                            BorderThickness="{TemplateBinding BorderThickness}"
+                            BorderBrush="{TemplateBinding BorderBrush}"
+                            Background="{TemplateBinding Background}"
+                            Padding="{TemplateBinding Padding}"
+                            CornerRadius="{TemplateBinding CornerRadius}">
+
+                        <TextBlock x:Name="PART_Icon"
+                                   Text="{Binding Icon.Glyph, RelativeSource={RelativeSource Mode=TemplatedParent}}"
+                                   FontFamily="{Binding Icon.FontFamily, RelativeSource={RelativeSource Mode=TemplatedParent}}"
+                                   FontSize="{TemplateBinding FontSize}"
+                                   Foreground="{TemplateBinding Foreground}"
+                                   HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                   VerticalAlignment="{TemplateBinding VerticalContentAlignment}" />
+
+                    </Border>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <Style TargetType="{x:Type s:IconButton}">
+        <Setter Property="Foreground"
+                Value="{DynamicResource Substrate.Brush.Foreground}" />
+        <Setter Property="HoverForeground"
+                Value="{DynamicResource Substrate.Brush.Hover}" />
+        <Setter Property="CornerRadius"
+                Value="3" />
+        <Setter Property="FontSize"
+                Value="16" />
+        <Setter Property="HorizontalContentAlignment"
+                Value="Center" />
+        <Setter Property="VerticalContentAlignment"
+                Value="Center" />
+        <Setter Property="Padding"
+                Value="5" />
+
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type s:IconButton}">
+                    <Border x:Name="PART_OuterBorder"
+                            BorderThickness="{TemplateBinding BorderThickness}"
+                            BorderBrush="{TemplateBinding BorderBrush}"
+                            Background="{TemplateBinding Background}"
+                            Padding="{TemplateBinding Padding}"
+                            CornerRadius="{TemplateBinding CornerRadius}">
+
+                        <s:IconBlock x:Name="PART_Icon"
+                                   Icon="{TemplateBinding Icon}"
+                                   FontSize="{TemplateBinding FontSize}"
+                                   Foreground="{TemplateBinding Foreground}"
+                                   HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                   VerticalAlignment="{TemplateBinding VerticalContentAlignment}" />
+
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver"
+                                 Value="True">
+                            <Setter TargetName="PART_Icon"
+                                    Property="Foreground"
+                                    Value="{Binding HoverForeground, RelativeSource={RelativeSource Mode=TemplatedParent}}" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+</ResourceDictionary>

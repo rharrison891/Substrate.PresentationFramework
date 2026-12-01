@@ -1,0 +1,61 @@
+{
+  "SchemaVersion": 1,
+  "Namespace": "Substrate.PresentationFramework.Controls",
+  "ExcludeControls": [],
+  "IncludeControls": null,
+  "Events": [
+    "Click",
+    "TextChanged",
+    "SelectionChanged",
+    "Checked",
+    "Unchecked",
+    "ValueChanged"
+  ],
+  "ExcludeEvents": [],
+  "Rules": [
+    {
+      "Name": "CornerRadius",
+      "Type": "global::System.Windows.CornerRadius",
+      "DefaultValue": "new global::System.Windows.CornerRadius(5)",
+      "Ancestor": "System.Windows.Controls.Control",
+      "RequiresProperty": null,
+      "Flags": "None",
+      "Callbacks": "None",
+      "Exclude": null,
+      "OnlyControl": null
+    },
+    {
+      "Name": "HoverBackground",
+      "Type": "global::System.Windows.Media.Brush?",
+      "DefaultValue": "null",
+      "Ancestor": null,
+      "RequiresProperty": "Background",
+      "Flags": "None",
+      "Callbacks": "None",
+      "Exclude": null,
+      "OnlyControl": null
+    },
+    {
+      "Name": "PressedBackground",
+      "Type": "global::System.Windows.Media.Brush?",
+      "DefaultValue": "null",
+      "Ancestor": "System.Windows.Controls.Primitives.ButtonBase",
+      "RequiresProperty": null,
+      "Flags": "None",
+      "Callbacks": "None",
+      "Exclude": null,
+      "OnlyControl": null
+    },
+    {
+      "Name": "HoverForeground",
+      "Type": "global::System.Windows.Media.Brush?",
+      "DefaultValue": "null",
+      "Ancestor": null,
+      "RequiresProperty": "Foreground",
+      "Flags": "None",
+      "Callbacks": "None",
+      "Exclude": null,
+      "OnlyControl": null
+    }
+  ]
+}
