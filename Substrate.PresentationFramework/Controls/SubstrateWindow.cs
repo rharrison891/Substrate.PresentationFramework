@@ -1,4 +1,6 @@
 using Substrate.PresentationFramework.Properties;
+using Substrate.PresentationFramework.Themes;
+using System.Collections.ObjectModel;
 using System.Windows;
 using System.Windows.Input;
 using System.Windows.Shell;
@@ -23,11 +25,13 @@ public partial class SubstrateWindow
             CornerRadius = CornerRadius,
         });
     }
-
+    public static DependencyProperty ShowThemeSwitchProperty = Property.Register<bool, SubstrateWindow>(false);
     public static DependencyProperty LeftTitleBarContentProperty = Property.Register<object, SubstrateWindow>();
     public static DependencyProperty LeftTitleBarContentTemplateProperty = Property.Register<DataTemplate, SubstrateWindow>();
     public static DependencyProperty RightTitleBarContentProperty = Property.Register<object, SubstrateWindow>();
     public static DependencyProperty RightTitleBarContentTemplateProperty = Property.Register<DataTemplate, SubstrateWindow>();
+
+    public bool ShowThemeSwitch { get => Get<bool>(); set => Set(value); }
     public object? LeftTitleBarContent { get => Get<object>(); set => Set(value); }
     public DataTemplate? LeftTitleBarContentTemplate { get => Get<DataTemplate>(); set => Set(value); }
     public object? RightTitleBarContent { get => Get<object>(); set => Set(value); }
@@ -52,6 +56,11 @@ public partial class SubstrateTitleBar : SubstrateControl
         new(SystemCommands.RestoreWindowCommand, OnRestoreWindow),
         new(SystemCommands.CloseWindowCommand, OnCloseWindow)
         });
+
+        Themes = ThemeManager.Themes;
+
+        Loaded += OnLoaded;
+        Unloaded += OnUnloaded;
     }
 
     private void OnMinimizeWindow(object sender, ExecutedRoutedEventArgs e)
@@ -78,16 +87,84 @@ public partial class SubstrateTitleBar : SubstrateControl
             SystemCommands.CloseWindow(window);
     }
     public static DependencyProperty TitleProperty = Property.Register<string, SubstrateTitleBar>();
+    public static DependencyProperty ShowThemeSwitchProperty = Property.Register<bool, SubstrateTitleBar>(false);
     public static DependencyProperty LeftTitleBarContentProperty = Property.Register<object, SubstrateTitleBar>();
     public static DependencyProperty LeftTitleBarContentTemplateProperty = Property.Register<DataTemplate, SubstrateTitleBar>();
     public static DependencyProperty RightTitleBarContentProperty = Property.Register<object, SubstrateTitleBar>();
     public static DependencyProperty RightTitleBarContentTemplateProperty = Property.Register<DataTemplate, SubstrateTitleBar>();
     public static DependencyProperty WindowStateProperty = Property.Register<WindowState, SubstrateTitleBar>();
-
+    public static readonly DependencyProperty ThemesProperty = Property.Register<ReadOnlyObservableCollection<Theme>, SubstrateTitleBar>();
+    public static readonly DependencyProperty SelectedThemeProperty = Property.Register<Theme, SubstrateTitleBar>(callbacks: Core.PropertyCallbacks.Changed);
+    
+    
+    public ReadOnlyObservableCollection<Theme> Themes { get => Get<ReadOnlyObservableCollection<Theme>>(); private set => Set(value); }
+    public Theme? SelectedTheme { get => Get<Theme>(); set => Set(value); }
     public string? Title { get => Get<string>(); set => Set(value); }
-    public object? LeftTitleBarContent{ get => Get<object>(); set => Set(value); }
-    public DataTemplate? LeftTitleBarContentTemplate{ get => Get<DataTemplate>(); set => Set(value); }
-    public object? RightTitleBarContent{ get => Get<object>(); set => Set(value); }
+    public bool ShowThemeSwitch { get => Get<bool>(); set => Set(value); }
+    public object? LeftTitleBarContent { get => Get<object>(); set => Set(value); }
+    public DataTemplate? LeftTitleBarContentTemplate { get => Get<DataTemplate>(); set => Set(value); }
+    public object? RightTitleBarContent { get => Get<object>(); set => Set(value); }
     public DataTemplate? RightTitleBarContentTemplate { get => Get<DataTemplate>(); set => Set(value); }
     public WindowState WindowState { get => Get<WindowState>(); set => Set(value); }
+
+    #region Theme Management
+
+    private bool _isSynchronizingTheme;
+
+    private void OnLoaded(object sender, RoutedEventArgs e)
+    {
+        ThemeManager.ThemeChanged -= OnThemeChanged;
+        ThemeManager.ThemeChanged += OnThemeChanged;
+
+        SynchronizeTheme(ThemeManager.CurrentTheme);
+    }
+
+    private void OnUnloaded(object sender, RoutedEventArgs e)
+    {
+        ThemeManager.ThemeChanged -= OnThemeChanged;
+    }
+
+    private void OnThemeChanged(
+        object? sender,
+        ThemeChangedEventArgs e)
+    {
+        SynchronizeTheme(e.CurrentTheme);
+    }
+
+    private void SynchronizeTheme(Theme? theme)
+    {
+        _isSynchronizingTheme = true;
+
+        try
+        {
+            SetCurrentValue(SelectedThemeProperty, theme);
+        }
+        finally
+        {
+            _isSynchronizingTheme = false;
+        }
+    }
+
+    public void OnSelectedThemeChanged(
+        Theme? oldValue,
+        Theme? newValue)
+    {
+        if (_isSynchronizingTheme || newValue is null)
+            return;
+
+        if (ReferenceEquals(ThemeManager.CurrentTheme, newValue))
+            return;
+
+        try
+        {
+            ThemeManager.Apply(newValue);
+        }
+        catch
+        {
+            SynchronizeTheme(ThemeManager.CurrentTheme);
+            throw;
+        }
+    }
+
+    #endregion
 }

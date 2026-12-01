@@ -1,47 +1,76 @@
 <!-- Handwritten palette: generation never overwrites this file. -->
-<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:sys="clr-namespace:System;assembly=mscorlib">
-<Color x:Key="Substrate.Color.Primary">#FF77B4FF</Color>
-<SolidColorBrush x:Key="Substrate.Brush.Primary" Color="{StaticResource Substrate.Color.Primary}" />
-<Color x:Key="Substrate.Color.Secondary">#FFA4AFBD</Color>
-<SolidColorBrush x:Key="Substrate.Brush.Secondary" Color="{StaticResource Substrate.Color.Secondary}" />
-<Color x:Key="Substrate.Color.Accent">#FF77B4FF</Color>
-<SolidColorBrush x:Key="Substrate.Brush.Accent" Color="{StaticResource Substrate.Color.Accent}" />
-<Color x:Key="Substrate.Color.Background">#FF181C22</Color>
-<SolidColorBrush x:Key="Substrate.Brush.Background" Color="{StaticResource Substrate.Color.Background}" />
-<Color x:Key="Substrate.Color.Surface">#FF242B34</Color>
-<SolidColorBrush x:Key="Substrate.Brush.Surface" Color="{StaticResource Substrate.Color.Surface}" />
-<Color x:Key="Substrate.Color.Foreground">#FFF0F3F7</Color>
-<SolidColorBrush x:Key="Substrate.Brush.Foreground" Color="{StaticResource Substrate.Color.Foreground}" />
-<Color x:Key="Substrate.Color.MutedForeground">#FFA4AFBD</Color>
-<SolidColorBrush x:Key="Substrate.Brush.MutedForeground" Color="{StaticResource Substrate.Color.MutedForeground}" />
-<Color x:Key="Substrate.Color.Border">#FFA4AFBD</Color>
-<SolidColorBrush x:Key="Substrate.Brush.Border" Color="{StaticResource Substrate.Color.Border}" />
-<Color x:Key="Substrate.Color.Hover">#FF77B4FF</Color>
-<SolidColorBrush x:Key="Substrate.Brush.Hover" Color="{StaticResource Substrate.Color.Hover}" />
-<Color x:Key="Substrate.Color.Pressed">#FFA4AFBD</Color>
-<SolidColorBrush x:Key="Substrate.Brush.Pressed" Color="{StaticResource Substrate.Color.Pressed}" />
-<Color x:Key="Substrate.Color.Selection">#FF77B4FF</Color>
-<SolidColorBrush x:Key="Substrate.Brush.Selection" Color="{StaticResource Substrate.Color.Selection}" />
-<Color x:Key="Substrate.Color.SelectionForeground">#FF242B34</Color>
-<SolidColorBrush x:Key="Substrate.Brush.SelectionForeground" Color="{StaticResource Substrate.Color.SelectionForeground}" />
-<Color x:Key="Substrate.Color.Focus">#FF77B4FF</Color>
-<SolidColorBrush x:Key="Substrate.Brush.Focus" Color="{StaticResource Substrate.Color.Focus}" />
-<Color x:Key="Substrate.Color.Disabled">#FFA4AFBD</Color>
-<SolidColorBrush x:Key="Substrate.Brush.Disabled" Color="{StaticResource Substrate.Color.Disabled}" />
-<Color x:Key="Substrate.Color.DisabledForeground">#FFA4AFBD</Color>
-<SolidColorBrush x:Key="Substrate.Brush.DisabledForeground" Color="{StaticResource Substrate.Color.DisabledForeground}" />
-<Color x:Key="Substrate.Color.Success">#FF25864E</Color>
-<SolidColorBrush x:Key="Substrate.Brush.Success" Color="{StaticResource Substrate.Color.Success}" />
-<Color x:Key="Substrate.Color.Warning">#FFAF7600</Color>
-<SolidColorBrush x:Key="Substrate.Brush.Warning" Color="{StaticResource Substrate.Color.Warning}" />
-<Color x:Key="Substrate.Color.Error">#FFC33434</Color>
-<SolidColorBrush x:Key="Substrate.Brush.Error" Color="{StaticResource Substrate.Color.Error}" />
-<Color x:Key="Substrate.Color.Information">#FF327CC4</Color>
-<SolidColorBrush x:Key="Substrate.Brush.Information" Color="{StaticResource Substrate.Color.Information}" />
-<CornerRadius x:Key="Substrate.CornerRadius">5</CornerRadius>
-<Thickness x:Key="Substrate.Spacing.Small">4</Thickness>
-<Thickness x:Key="Substrate.Spacing.Normal">8</Thickness>
-<Thickness x:Key="Substrate.Spacing.Large">16</Thickness>
-<FontFamily x:Key="Substrate.FontFamily">Segoe UI</FontFamily>
-<sys:Double x:Key="Substrate.FontSize">14</sys:Double>
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:i="clr-namespace:Substrate.PresentationFramework.Icons"
+                    xmlns:sys="clr-namespace:System;assembly=mscorlib">
+
+    <i:Material x:Key="Theme.Icon"
+                Icon="MoonStars" />
+    <sys:String x:Key="Theme.DisplayName">Dark</sys:String>
+    <sys:String x:Key="Theme.Description">Low-light color palette</sys:String>
+    <sys:String x:Key="Theme.Author">Workbot</sys:String>
+
+    <Color x:Key="Substrate.Color.Primary">#FF77B4FF</Color>
+    <SolidColorBrush x:Key="Substrate.Brush.Primary"
+                     Color="{StaticResource Substrate.Color.Primary}" />
+    <Color x:Key="Substrate.Color.Secondary">#FFA4AFBD</Color>
+    <SolidColorBrush x:Key="Substrate.Brush.Secondary"
+                     Color="{StaticResource Substrate.Color.Secondary}" />
+    <Color x:Key="Substrate.Color.Accent">#FF77B4FF</Color>
+    <SolidColorBrush x:Key="Substrate.Brush.Accent"
+                     Color="{StaticResource Substrate.Color.Accent}" />
+    <Color x:Key="Substrate.Color.Background">#FF181C22</Color>
+    <SolidColorBrush x:Key="Substrate.Brush.Background"
+                     Color="{StaticResource Substrate.Color.Background}" />
+    <Color x:Key="Substrate.Color.Surface">#FF242B34</Color>
+    <SolidColorBrush x:Key="Substrate.Brush.Surface"
+                     Color="{StaticResource Substrate.Color.Surface}" />
+    <Color x:Key="Substrate.Color.Foreground">#FFF0F3F7</Color>
+    <SolidColorBrush x:Key="Substrate.Brush.Foreground"
+                     Color="{StaticResource Substrate.Color.Foreground}" />
+    <Color x:Key="Substrate.Color.MutedForeground">#FFA4AFBD</Color>
+    <SolidColorBrush x:Key="Substrate.Brush.MutedForeground"
+                     Color="{StaticResource Substrate.Color.MutedForeground}" />
+    <Color x:Key="Substrate.Color.Border">#FFA4AFBD</Color>
+    <SolidColorBrush x:Key="Substrate.Brush.Border"
+                     Color="{StaticResource Substrate.Color.Border}" />
+    <Color x:Key="Substrate.Color.Hover">#FF77B4FF</Color>
+    <SolidColorBrush x:Key="Substrate.Brush.Hover"
+                     Color="{StaticResource Substrate.Color.Hover}" />
+    <Color x:Key="Substrate.Color.Pressed">#FFA4AFBD</Color>
+    <SolidColorBrush x:Key="Substrate.Brush.Pressed"
+                     Color="{StaticResource Substrate.Color.Pressed}" />
+    <Color x:Key="Substrate.Color.Selection">#FF77B4FF</Color>
+    <SolidColorBrush x:Key="Substrate.Brush.Selection"
+                     Color="{StaticResource Substrate.Color.Selection}" />
+    <Color x:Key="Substrate.Color.SelectionForeground">#FF242B34</Color>
+    <SolidColorBrush x:Key="Substrate.Brush.SelectionForeground"
+                     Color="{StaticResource Substrate.Color.SelectionForeground}" />
+    <Color x:Key="Substrate.Color.Focus">#FF77B4FF</Color>
+    <SolidColorBrush x:Key="Substrate.Brush.Focus"
+                     Color="{StaticResource Substrate.Color.Focus}" />
+    <Color x:Key="Substrate.Color.Disabled">#FFA4AFBD</Color>
+    <SolidColorBrush x:Key="Substrate.Brush.Disabled"
+                     Color="{StaticResource Substrate.Color.Disabled}" />
+    <Color x:Key="Substrate.Color.DisabledForeground">#FFA4AFBD</Color>
+    <SolidColorBrush x:Key="Substrate.Brush.DisabledForeground"
+                     Color="{StaticResource Substrate.Color.DisabledForeground}" />
+    <Color x:Key="Substrate.Color.Success">#FF25864E</Color>
+    <SolidColorBrush x:Key="Substrate.Brush.Success"
+                     Color="{StaticResource Substrate.Color.Success}" />
+    <Color x:Key="Substrate.Color.Warning">#FFAF7600</Color>
+    <SolidColorBrush x:Key="Substrate.Brush.Warning"
+                     Color="{StaticResource Substrate.Color.Warning}" />
+    <Color x:Key="Substrate.Color.Error">#FFC33434</Color>
+    <SolidColorBrush x:Key="Substrate.Brush.Error"
+                     Color="{StaticResource Substrate.Color.Error}" />
+    <Color x:Key="Substrate.Color.Information">#FF327CC4</Color>
+    <SolidColorBrush x:Key="Substrate.Brush.Information"
+                     Color="{StaticResource Substrate.Color.Information}" />
+    <CornerRadius x:Key="Substrate.CornerRadius">5</CornerRadius>
+    <Thickness x:Key="Substrate.Spacing.Small">4</Thickness>
+    <Thickness x:Key="Substrate.Spacing.Normal">8</Thickness>
+    <Thickness x:Key="Substrate.Spacing.Large">16</Thickness>
+    <FontFamily x:Key="Substrate.FontFamily">Segoe UI</FontFamily>
+    <sys:Double x:Key="Substrate.FontSize">14</sys:Double>
 </ResourceDictionary>

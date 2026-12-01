@@ -32,8 +32,35 @@
                                         Orientation="Horizontal"
                                         VerticalAlignment="Center"
                                         WindowChrome.IsHitTestVisibleInChrome="True">
+
+                                <s:SubstrateComboBox x:Name="PART_ThemeComboBox"
+                                                     Visibility="Collapsed"
+                                                     ItemsSource="{TemplateBinding Themes}"
+                                                     SelectedItem="{Binding SelectedTheme, RelativeSource={RelativeSource TemplatedParent}, Mode=TwoWay}"
+                                                     Margin="0,0,5,0">
+
+                                    <s:SubstrateComboBox.ItemTemplate>
+                                        <DataTemplate>
+                                            <StackPanel Orientation="Horizontal"
+                                                        VerticalAlignment="Center"
+                                                        ToolTip="{Binding Description}">
+
+                                                <s:IconBlock Icon="{Binding Icon}"
+                                                             Margin="0,0,5,0"
+                                                             VerticalAlignment="Center" />
+
+                                                <TextBlock Text="{Binding DisplayName}"
+                                                           VerticalAlignment="Center" />
+
+                                            </StackPanel>
+                                        </DataTemplate>
+                                    </s:SubstrateComboBox.ItemTemplate>
+
+                                </s:SubstrateComboBox>
+
                                 <ContentPresenter Content="{TemplateBinding LeftTitleBarContent}"
                                                   ContentTemplate="{TemplateBinding LeftTitleBarContentTemplate}" />
+
                             </StackPanel>
                             <TextBlock Grid.Column="1"
                                        Foreground="{DynamicResource Substrate.Brush.Foreground}"
@@ -70,6 +97,12 @@
                         </Grid>
                     </Border>
                     <ControlTemplate.Triggers>
+                        <Trigger Property="ShowThemeSwitch"
+                                 Value="True">
+                            <Setter TargetName="PART_ThemeComboBox"
+                                    Property="Visibility"
+                                    Value="Visible" />
+                        </Trigger>
                         <Trigger Property="WindowState"
                                  Value="Maximized">
                             <Setter TargetName="PART_MaxResIcon"
@@ -110,6 +143,7 @@
                                 </Grid.RowDefinitions>
                                 <s:SubstrateTitleBar Grid.Row="0"
                                                      WindowState="{TemplateBinding WindowState}"
+                                                     ShowThemeSwitch="{TemplateBinding ShowThemeSwitch}"
                                                      Title="{TemplateBinding Title}"
                                                      LeftTitleBarContent="{TemplateBinding LeftTitleBarContent}"
                                                      RightTitleBarContent="{TemplateBinding RightTitleBarContent}"
