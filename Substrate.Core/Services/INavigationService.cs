@@ -4,6 +4,16 @@ namespace Substrate.Core.Services;
 
 public interface INavigationService : INotifyPropertyChanged
 {
+    #region Presenter
+
+    void AttachPresenter(INavigationPresenter presenter);
+
+    void DetachPresenter(INavigationPresenter presenter);
+
+    INavigationPresenter? Presenter { get; }
+
+    #endregion
+
     #region State
 
     SubstrateViewModel? CurrentViewModel { get; }

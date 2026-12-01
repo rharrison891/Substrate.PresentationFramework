@@ -18,6 +18,8 @@ public class NavigationService : SubstrateObject, INavigationService
 
     private int _maxHistoryEntries = 50;
 
+    private INavigationPresenter? _presenter;
+
     #endregion
 
     #region Properties
@@ -221,57 +223,93 @@ public class NavigationService : SubstrateObject, INavigationService
         IsNavigating = true;
 
         var previous = CurrentEntry;
+        var presenter = _presenter;
 
         try
         {
             // Check whether the current ViewModel permits navigation.
-
             if (previous is not null)
             {
                 if (!await previous.ViewModel.CanNavigateFromAsync())
                     return false;
             }
 
-            // Resolve the destination only after the guard succeeds.
-
+            // Resolve the destination.
             var destination = factory();
 
             if (destination is null)
                 return false;
 
-            // Allow the outgoing ViewModel to prepare for navigation.
-
+            // Allow the current ViewModel to prepare for navigation.
             if (previous is not null)
-            {
                 await previous.ViewModel.OnNavigatingFromAsync();
-            }
 
-            // Activate the destination and execute its lifecycle.
+            var presentationStarted = false;
 
             try
             {
-                SetCurrentEntry(destination);
-
-                if (previous is not null)
+                // Animate the outgoing presentation.
+                if (IsPresenterAttached(presenter))
                 {
-                    await previous.ViewModel.OnNavigatedFromAsync();
+                    presentationStarted = true;
+
+                    await presenter!.OnNavigatingAsync(
+                        previous,
+                        destination,
+                        mode);
                 }
 
+                // Update the current navigation entry.
+                SetCurrentEntry(destination);
+
+                // Complete the outgoing ViewModel lifecycle.
+                if (previous is not null)
+                    await previous.ViewModel.OnNavigatedFromAsync();
+
+                // Initialize the incoming ViewModel.
                 await destination.ViewModel.OnNavigatedToAsync(
                     destination.Parameter);
+
+                // Animate the incoming presentation.
+                if (IsPresenterAttached(presenter))
+                {
+                    presentationStarted = true;
+
+                    await presenter!.OnNavigatedAsync(
+                        previous,
+                        destination,
+                        mode);
+                }
             }
-            catch
+            catch (Exception navigationException)
             {
                 // Restore the previous navigation state.
-                // History has not yet been modified.
-
                 SetCurrentEntry(previous);
+
+                // Restore the previous visual presentation.
+                if (presentationStarted && IsPresenterAttached(presenter))
+                {
+                    try
+                    {
+                        await presenter!.OnNavigationFailedAsync(
+                            previous,
+                            destination,
+                            mode);
+                    }
+                    catch (Exception presentationException)
+                    {
+                        throw new AggregateException(
+                            "Navigation and presentation recovery failed.",
+                            navigationException,
+                            presentationException);
+                    }
+                }
 
                 throw;
             }
 
-            // Commit history only after the lifecycle succeeds.
-
+            // Only modify history after successful navigation
+            // and presentation.
             CommitHistory(mode, previous);
 
             return true;
@@ -281,7 +319,6 @@ public class NavigationService : SubstrateObject, INavigationService
             IsNavigating = false;
         }
     }
-
     /// <summary>
     /// Determines whether the requested navigation operation
     /// has an available destination.
@@ -414,6 +451,55 @@ public class NavigationService : SubstrateObject, INavigationService
     {
         CanGoBack = _backHistory.Count > 0;
         CanGoForward = _forwardHistory.Count > 0;
+    }
+
+    #endregion
+
+    #region Presentation
+
+    public INavigationPresenter? Presenter => _presenter;
+
+    /// <summary>
+    /// Attaches a presenter to participate in the navigation lifecycle.
+    /// </summary>
+    /// <param name="presenter">The presenter to attach.</param>
+    /// <exception cref="InvalidOperationException">
+    /// Thrown when a different presenter is already attached.
+    /// </exception>
+    public void AttachPresenter(INavigationPresenter presenter)
+    {
+        ArgumentNullException.ThrowIfNull(presenter);
+
+        if (ReferenceEquals(_presenter, presenter))
+            return;
+
+        if (_presenter is not null)
+            throw new InvalidOperationException(
+                "A navigation presenter is already attached.");
+
+        _presenter = presenter;
+    }
+
+    /// <summary>
+    /// Detaches the specified presenter from the navigation lifecycle.
+    /// </summary>
+    /// <param name="presenter">The presenter to detach.</param>
+    public void DetachPresenter(INavigationPresenter presenter)
+    {
+        ArgumentNullException.ThrowIfNull(presenter);
+
+        if (ReferenceEquals(_presenter, presenter))
+            _presenter = null;
+    }
+
+    /// <summary>
+    /// Determines whether the specified presenter is still attached
+    /// to this navigation service.
+    /// </summary>
+    private bool IsPresenterAttached(INavigationPresenter? presenter)
+    {
+        return presenter is not null &&
+               ReferenceEquals(_presenter, presenter);
     }
 
     #endregion
