@@ -1,1 +1,35 @@
-<Project><PropertyGroup><TargetFramework>net10.0</TargetFramework><LangVersion>12</LangVersion><Nullable>enable</Nullable><ImplicitUsings>enable</ImplicitUsings><Deterministic>true</Deterministic><EnableWindowsTargeting>true</EnableWindowsTargeting></PropertyGroup></Project>
+<Project>
+	<PropertyGroup>
+		<TargetFramework>net10.0</TargetFramework>
+		<LangVersion>12</LangVersion>
+		<Nullable>enable</Nullable>
+		<ImplicitUsings>enable</ImplicitUsings>
+		<Deterministic>true</Deterministic>
+		<EnableWindowsTargeting>true</EnableWindowsTargeting>
+	</PropertyGroup>
+	<PropertyGroup>
+
+		<!-- Versioning -->
+		<VersionPrefix>0.1.0</VersionPrefix>
+		<VersionSuffix>alpha.1</VersionSuffix>
+
+		<!-- Package metadata -->
+		<Authors>Substrate</Authors>
+		<Company>Substrate</Company>
+		<Product>Substrate Framework</Product>
+		<Copyright>Copyright © 2026</Copyright>
+		<PackageProjectUrl>https://substratesolutions.co.uk</PackageProjectUrl>
+		<PackageReleaseNotes>Initial developer preview.</PackageReleaseNotes>
+
+		<!-- Documentation -->
+		<GenerateDocumentationFile>true</GenerateDocumentationFile>
+
+		<!-- Packaging defaults -->
+		<IsPackable>false</IsPackable>
+		<GeneratePackageOnBuild>false</GeneratePackageOnBuild>
+
+		<!-- Build settings -->
+		<Deterministic>true</Deterministic>
+
+	</PropertyGroup>
+</Project>

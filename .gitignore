@@ -4,3 +4,7 @@
 **/.generation.lock
 *.user
 *.suo
+# Generated NuGet packages
+/Packages/
+*.nupkg
+*.snupkg

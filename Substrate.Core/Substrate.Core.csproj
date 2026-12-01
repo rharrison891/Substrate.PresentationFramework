@@ -1,1 +1,16 @@
-<Project Sdk="Microsoft.NET.Sdk"><PropertyGroup></PropertyGroup></Project>
+<Project Sdk="Microsoft.NET.Sdk">
+	<PropertyGroup>
+		<IsPackable>true</IsPackable>
+
+		<PackageId>Substrate.Core</PackageId>
+		<Title>Substrate Core</Title>
+
+		<Description>
+			Presentation-independent application infrastructure,
+			including observable objects, MVVM navigation,
+			navigation history and asynchronous lifecycle management.
+		</Description>
+
+		<PackageTags>substrate;mvvm;navigation;observable;dotnet</PackageTags>
+	</PropertyGroup>
+</Project>

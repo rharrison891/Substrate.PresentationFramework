@@ -3,6 +3,21 @@
 		<TargetFramework>net10.0-windows</TargetFramework>
 		<UseWPF>true</UseWPF>
 	</PropertyGroup>
+	<PropertyGroup>
+		<IsPackable>true</IsPackable>
+
+		<PackageId>Substrate.PresentationFramework</PackageId>
+		<Title>Substrate Presentation Framework</Title>
+
+		<Description>
+			An extensible WPF application framework providing native
+			control extensions, simplified dependency property registration,
+			awaitable animations, runtime themes, unified icons and
+			animated MVVM navigation.
+		</Description>
+
+		<PackageTags>substrate;wpf;mvvm;controls;themes;animation;xaml</PackageTags>
+	</PropertyGroup>
 	<ItemGroup>
 		<None Remove="Icons\Fonts\MaterialSymbolsOutlined-Regular.ttf" />
 		<None Remove="Icons\Fonts\MaterialSymbolsOutlined_48pt-Regular.ttf" />

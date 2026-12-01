@@ -1,17 +1,30 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
 
-  <PropertyGroup>
-    <TargetFramework>net10.0</TargetFramework>
-    <ImplicitUsings>enable</ImplicitUsings>
-    <Nullable>enable</Nullable>
-  </PropertyGroup>
+	<PropertyGroup>
+		<TargetFramework>net10.0</TargetFramework>
+		<ImplicitUsings>enable</ImplicitUsings>
+		<Nullable>enable</Nullable>
+	</PropertyGroup>
+	<PropertyGroup>
+		<IsPackable>true</IsPackable>
 
-  <ItemGroup>
-    <PackageReference Include="Microsoft.Extensions.DependencyInjection" Version="11.0.0" />
-  </ItemGroup>
+		<PackageId>Substrate.DependencyInjection</PackageId>
+		<Title>Substrate Dependency Injection</Title>
 
-  <ItemGroup>
-    <ProjectReference Include="..\Substrate.Core\Substrate.Core.csproj" />
-  </ItemGroup>
+		<Description>
+			Optional Microsoft dependency injection integration for
+			Substrate, providing service registration extensions
+			and dependency-aware ViewModel creation.
+		</Description>
+
+		<PackageTags>substrate;di;dependency-injection;mvvm</PackageTags>
+	</PropertyGroup>
+	<ItemGroup>
+		<PackageReference Include="Microsoft.Extensions.DependencyInjection" Version="11.0.0" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<ProjectReference Include="..\Substrate.Core\Substrate.Core.csproj" />
+	</ItemGroup>
 
 </Project>
