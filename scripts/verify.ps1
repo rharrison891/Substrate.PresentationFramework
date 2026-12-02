@@ -5,7 +5,7 @@ function Run-DotNet {
 }
 Push-Location (Split-Path $PSScriptRoot -Parent)
 try {
-    Run-DotNet build Substrate.sln -m:1
+    Run-DotNet build Substrate.sln "-maxcpucount:1"
     Run-DotNet run --no-build --project Substrate.Tests -- .
     Run-DotNet run --no-build --project Substrate.Tools.Console -- validate --build
     if ($IsWindows -or $env:OS -eq 'Windows_NT') {
