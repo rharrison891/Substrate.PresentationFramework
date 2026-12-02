@@ -1,0 +1,83 @@
+name: Publish Substrate
+
+on:
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: 'Publish packages to NuGet.org (unchecked = dry run)'
+        type: boolean
+        default: false
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: substrate-release
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - name: Verify framework
+        shell: pwsh
+        run: ./scripts/verify.ps1
+      - name: Pack Release
+        shell: pwsh
+        run: dotnet pack Substrate.sln -c Release -o artifacts
+      - name: Validate packages
+        shell: pwsh
+        run: |
+          $version = (dotnet msbuild Substrate.Core/Substrate.Core.csproj -getProperty:PackageVersion).Trim()
+          if ($LASTEXITCODE -ne 0) { throw 'Cannot determine package version' }
+          if ($env:GITHUB_REF_TYPE -eq 'tag' -and $env:GITHUB_REF_NAME -ne "v$version") {
+            throw "Release tag must equal v$version"
+          }
+          $expected = @('Substrate.Core', 'Substrate.PresentationFramework', 'Substrate.DependencyInjection') | ForEach-Object { "$_.$version.nupkg" }
+          $actual = @(Get-ChildItem artifacts -Filter '*.nupkg' | ForEach-Object Name)
+          if (Compare-Object $expected $actual) { throw "Unexpected package set: $actual" }
+      - uses: actions/upload-artifact@v4
+        with:
+          name: substrate-nuget
+          path: artifacts/*.nupkg
+          if-no-files-found: error
+  publish:
+    needs: build
+    if: github.ref_type == 'tag' || (github.event_name == 'workflow_dispatch' && inputs.publish)
+    runs-on: windows-latest
+    environment: nuget
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - uses: actions/download-artifact@v4
+        with:
+          name: substrate-nuget
+          path: artifacts
+      - name: NuGet login
+        uses: NuGet/login@v1
+        id: login
+        with:
+          user: ${{ secrets.NUGET_USER }}
+      - name: Publish packages
+        shell: pwsh
+        env:
+          NUGET_API_KEY: ${{ steps.login.outputs.NUGET_API_KEY }}
+        run: |
+          $ids = @('Substrate.Core', 'Substrate.PresentationFramework', 'Substrate.DependencyInjection')
+          foreach ($id in $ids) {
+            $packages = @(Get-ChildItem artifacts -Filter "$id.*.nupkg" | Where-Object { $_.Name -match ('^' + [regex]::Escape($id) + '\.\d') })
+            if ($packages.Count -ne 1) { throw "Expected one package for $id" }
+            dotnet nuget push $packages[0].FullName --api-key $env:NUGET_API_KEY --source https://api.nuget.org/v3/index.json
+            if ($LASTEXITCODE -ne 0) { throw "Publishing $id failed" }
+          }
