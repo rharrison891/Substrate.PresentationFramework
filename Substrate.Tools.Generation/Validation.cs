@@ -51,7 +51,7 @@ public static class Validation
             foreach(var file in Directory.EnumerateFiles(solutionRoot,"*",SearchOption.AllDirectories))
             {
                 var relative=Path.GetRelativePath(solutionRoot,file);
-                if(relative.Split(Path.DirectorySeparatorChar).Any(s=>s is "bin" or "obj" or ".git") || relative.EndsWith(".zip") || relative.EndsWith(".lock")) continue;
+                if(relative.Split(Path.DirectorySeparatorChar).Any(s=>s is "bin" or "obj" or ".git" or ".vs" or "Packages" or "artifacts") || relative.EndsWith(".zip") || relative.EndsWith(".lock")) continue;
                 var target=Path.Combine(stage,relative); Directory.CreateDirectory(Path.GetDirectoryName(target)!); File.Copy(file,target);
             }
             foreach(var file in plan.Files) { var path=Path.Combine(stage,"Substrate.PresentationFramework",file.RelativePath); Directory.CreateDirectory(Path.GetDirectoryName(path)!); File.WriteAllText(path,file.Content); }

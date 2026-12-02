@@ -23,6 +23,7 @@
 
 		<!-- Documentation -->
 		<GenerateDocumentationFile>true</GenerateDocumentationFile>
+		<NoWarn>$(NoWarn);1591</NoWarn>
 
 		<!-- Packaging defaults -->
 		<IsPackable>false</IsPackable>

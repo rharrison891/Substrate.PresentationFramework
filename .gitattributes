@@ -61,3 +61,7 @@
 #*.PDF   diff=astextplain
 #*.rtf   diff=astextplain
 #*.RTF   diff=astextplain
+
+# Keep generator-owned outputs consistent across checkouts.
+Substrate.PresentationFramework/Generated/SubstrateControls.cs text eol=lf
+Substrate.PresentationFramework/Generated/DefaultStyles.xaml text eol=lf

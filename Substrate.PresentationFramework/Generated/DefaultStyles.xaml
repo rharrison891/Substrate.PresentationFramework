@@ -301,5 +301,5 @@
 
     <Setter Property="HoverForeground" Value="{DynamicResource Substrate.Brush.Hover}" />
     <Setter Property="HoverBackground" Value="{DynamicResource Substrate.Brush.Hover}" />
-    </Style>
+  </Style>
 </ResourceDictionary>

@@ -64,10 +64,12 @@ internal static class Program
             } finally { window.Close(); }
         });
         Test("All palettes load through actual WPF XAML infrastructure",()=>{
-            foreach(var name in new[]{"Dark","Light","Spring","Summer","Autumn","Winter"})
+            foreach(var name in new[]{"Default","Dark","Light","Spring","Summer","Autumn","Winter"})
             {
                 var palette=new ResourceDictionary { Source=new Uri($"/Substrate.PresentationFramework;component/Themes/Palettes/{name}.xaml",UriKind.Relative) };
-                Assert(palette.Contains("Substrate.Brush.Foreground") && palette["Substrate.CornerRadius"] is CornerRadius);
+                Assert(palette["Substrate.Brush.Foreground"] is Brush && palette["Substrate.CornerRadius"] is CornerRadius,name);
+                Assert(palette["Theme.DisplayName"] is string display && !string.IsNullOrWhiteSpace(display),name);
+                Assert(palette["Theme.Description"] is string && palette["Theme.Author"] is string && palette["Theme.Icon"] != null,name);
             }
         });
         app.Shutdown(); Console.WriteLine($"{count-failed}/{count} Windows WPF tests passed."); return failed==0?0:1;

@@ -2,6 +2,7 @@ using System.Runtime.CompilerServices;
 using System.Text.Json;
 using System.Xml.Linq;
 using Substrate.Core;
+using Substrate.Core.Services;
 using Substrate.Tools.Generation;
 var root=Path.GetFullPath(args.FirstOrDefault() ?? ".");
 var results=new List<(string,bool)>();
@@ -40,10 +41,19 @@ Test("Generated C# compiles independently of the tool",()=>{
     var ds=Validation.CSharp(plan,framework,Path.Combine(root,"Substrate.Core"),refs);
     Assert(plan.Success && ds.All(d=>!d.IsError),string.Join("\n",plan.Diagnostics.Concat(ds).Where(d=>d.IsError)));
 });
-Test("Generation is deterministic and matches checked-in outputs",()=>{
+Test("Generation is deterministic",()=>{
     var again=new GenerationEngine().Plan(controls,config,handwritten);
     Assert(plan.Files.SequenceEqual(again.Files));
-    foreach(var f in plan.Files) Assert(File.ReadAllText(Path.Combine(framework,f.RelativePath))==f.Content,"Stale generated output: "+f.RelativePath);
+});
+foreach(var f in plan.Files) Test("Checked-in output matches plan: "+f.RelativePath,()=>{
+    string Normalize(string text)=>text.Replace("\r\n","\n").Replace("\r","\n");
+    var actual=Normalize(File.ReadAllText(Path.Combine(framework,f.RelativePath)));
+    var expected=Normalize(f.Content);
+    if(actual!=expected) {
+        var a=actual.Split('\n'); var b=expected.Split('\n');
+        var i=0; while(i<Math.Min(a.Length,b.Length) && a[i]==b[i]) i++;
+        throw new Exception($"Stale generated output at line {i+1}. Checked in: {a.ElementAtOrDefault(i) ?? "<EOF>"}; expected: {b.ElementAtOrDefault(i) ?? "<EOF>"}. Review generator preview before regenerating.");
+    }
 });
 Test("HoverForeground rule requires no engine changes",()=>{
     var noHover=GenerationConfiguration.Load(Path.Combine(root,"generation.json")); noHover.Rules=noHover.Rules.Where(r=>r.Name!="HoverForeground").ToArray();
@@ -104,12 +114,84 @@ Test("Callback signature and malformed C# validation preserve existing output",(
         Assert(File.ReadAllText(Path.Combine(framework,GenerationEngine.ControlsPath))==original);
     } finally { Directory.Delete(temp,true); }
 });
-Test("All six palettes expose exactly the same semantic keys",()=>{
-    var palettes=Directory.GetFiles(Path.Combine(framework,"Themes","Palettes"),"*.xaml"); Assert(palettes.Length==6);
+Test("Built-in palettes expose the complete semantic contract",()=>{
+    var palettes=Directory.GetFiles(Path.Combine(framework,"Themes","Palettes"),"*.xaml");
+    string[] requiredNames=["Default","Dark","Light","Spring","Summer","Autumn","Winter"];
+    Assert(requiredNames.All(n=>palettes.Any(p=>Path.GetFileNameWithoutExtension(p)==n)),"Missing built-in palette");
     XNamespace x="http://schemas.microsoft.com/winfx/2006/xaml";
-    string[] Keys(string p)=>XDocument.Load(p).Root!.Elements().Select(e=>(string?)e.Attribute(x+"Key") ?? "").Order(StringComparer.Ordinal).ToArray();
-    foreach(var p in palettes) Assert(Keys(p).SequenceEqual(Keys(palettes[0])));
+    string[] requiredKeys=[
+        "Theme.Icon",
+        "Theme.DisplayName",
+        "Theme.Description",
+        "Theme.Author",
+        "Substrate.Color.Primary",
+        "Substrate.Brush.Primary",
+        "Substrate.Color.Secondary",
+        "Substrate.Brush.Secondary",
+        "Substrate.Color.Accent",
+        "Substrate.Brush.Accent",
+        "Substrate.Color.Background",
+        "Substrate.Brush.Background",
+        "Substrate.Color.Surface",
+        "Substrate.Brush.Surface",
+        "Substrate.Color.Foreground",
+        "Substrate.Brush.Foreground",
+        "Substrate.Color.MutedForeground",
+        "Substrate.Brush.MutedForeground",
+        "Substrate.Color.Border",
+        "Substrate.Brush.Border",
+        "Substrate.Color.Hover",
+        "Substrate.Brush.Hover",
+        "Substrate.Color.Pressed",
+        "Substrate.Brush.Pressed",
+        "Substrate.Color.Selection",
+        "Substrate.Brush.Selection",
+        "Substrate.Color.SelectionForeground",
+        "Substrate.Brush.SelectionForeground",
+        "Substrate.Color.Focus",
+        "Substrate.Brush.Focus",
+        "Substrate.Color.Disabled",
+        "Substrate.Brush.Disabled",
+        "Substrate.Color.DisabledForeground",
+        "Substrate.Brush.DisabledForeground",
+        "Substrate.Color.Success",
+        "Substrate.Brush.Success",
+        "Substrate.Color.Warning",
+        "Substrate.Brush.Warning",
+        "Substrate.Color.Error",
+        "Substrate.Brush.Error",
+        "Substrate.Color.Information",
+        "Substrate.Brush.Information",
+        "Substrate.CornerRadius",
+        "Substrate.Spacing.Small",
+        "Substrate.Spacing.Normal",
+        "Substrate.Spacing.Large",
+        "Substrate.FontFamily",
+        "Substrate.FontSize",
+    ];
+    Dictionary<string,string>? baseline=null;
+    foreach(var p in palettes.Order(StringComparer.Ordinal)) {
+        var entries=XDocument.Load(p).Root!.Elements().Where(e=>e.Attribute(x+"Key")!=null).ToArray();
+        var map=entries.ToDictionary(e=>e.Attribute(x+"Key")!.Value,e=>e.Name.ToString(),StringComparer.Ordinal);
+        Assert(requiredKeys.All(map.ContainsKey),p+": missing keys: "+string.Join(", ",requiredKeys.Where(k=>!map.ContainsKey(k))));
+        baseline ??= map;
+        Assert(map.Count==baseline.Count && baseline.All(k=>map.TryGetValue(k.Key,out var type) && type==k.Value),p+": inconsistent keys or resource types");
+        foreach(var key in new[]{"Theme.DisplayName","Theme.Description","Theme.Author"})
+            Assert(!string.IsNullOrWhiteSpace(entries.Single(e=>e.Attribute(x+"Key")!.Value==key).Value),p+": empty "+key);
+    }
     XDocument.Parse(plan.Files[1].Content); XDocument.Load(Path.Combine(framework,"Themes","Generic.xaml"));
+});
+Test("Navigation history, parameters and veto",()=>{
+    var service=new NavigationService(); var first=new NavigationProbe(); var second=new NavigationProbe();
+    bool Run(Task<bool> task)=>task.GetAwaiter().GetResult();
+    Assert(Run(service.NavigateToAsync(first,"first")) && Equals(first.Parameter,"first"));
+    first.Allow=false;
+    Assert(!Run(service.NavigateToAsync(second)) && ReferenceEquals(service.CurrentViewModel,first) && !service.IsNavigating);
+    first.Allow=true;
+    Assert(Run(service.NavigateToAsync(second,"second")) && service.CanGoBack);
+    Assert(Run(service.GoBackAsync()) && ReferenceEquals(service.CurrentViewModel,first) && service.CanGoForward);
+    Assert(Run(service.GoForwardAsync()) && ReferenceEquals(service.CurrentViewModel,second));
+    service.ClearHistory(); Assert(!service.CanGoBack && !service.CanGoForward);
 });
 System.Console.WriteLine($"{results.Count(r=>r.Item2)}/{results.Count} tests passed. Discovered {controls.Length}; eligible {controls.Count(c=>c.Eligible)}; generated {plan.Controls.Length}.");
 return results.All(r=>r.Item2)?0:1;
@@ -126,3 +208,11 @@ class Person : SubstrateObject
     private static bool OnAgeValidate(int value)=>value>=0;
 }
 sealed class ChildPerson : Person { }
+
+sealed class NavigationProbe : SubstrateViewModel
+{
+    public bool Allow=true;
+    public object? Parameter;
+    public override Task<bool> CanNavigateFromAsync()=>Task.FromResult(Allow);
+    public override Task OnNavigatedToAsync(object? parameter) { Parameter=parameter; return Task.CompletedTask; }
+}
