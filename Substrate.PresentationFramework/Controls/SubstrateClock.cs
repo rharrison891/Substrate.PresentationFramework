@@ -1,0 +1,379 @@
+using Substrate.Core;
+using Substrate.PresentationFramework.Controls;
+using Substrate.PresentationFramework.Properties;
+using System.Globalization;
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Media;
+using System.Windows.Threading;
+
+namespace Substrate.PresentationFramework.Controls;
+
+/// <summary>
+/// A template-driven clock control providing configurable
+/// date and time displays with automatic time synchronisation.
+/// </summary>
+public class SubstrateClock : SubstrateControl
+{
+    #region Fields
+
+    private readonly DispatcherTimer _timer = new()
+    {
+        Interval = TimeSpan.FromSeconds(1)
+    };
+
+    #endregion
+
+    #region Dependency Properties
+
+    public static readonly DependencyProperty DateProperty =
+        Property.Register<DateOnly, SubstrateClock>();
+
+    public static readonly DependencyProperty TimeProperty =
+        Property.Register<DateTime, SubstrateClock>();
+
+    public static readonly DependencyProperty DateFormatProperty =
+        Property.Register<string, SubstrateClock>(
+            "dd/MM/yyyy",
+            callbacks: PropertyCallbacks.Changed);
+
+    public static readonly DependencyProperty TimeFormatProperty =
+        Property.Register<string, SubstrateClock>(
+            "HH:mm:ss",
+            callbacks: PropertyCallbacks.Changed);
+
+    public static readonly DependencyProperty IsRunningProperty =
+        Property.Register<bool, SubstrateClock>(
+            true,
+            callbacks: PropertyCallbacks.Changed);
+
+    public static readonly DependencyProperty LayoutOrientationProperty =
+        Property.Register<Orientation, SubstrateClock>(
+            Orientation.Horizontal);
+
+    public static readonly DependencyProperty DateFontSizeProperty =
+        Property.Register<double, SubstrateClock>(12d);
+
+    public static readonly DependencyProperty TimeFontSizeProperty =
+        Property.Register<double, SubstrateClock>(12d);
+
+    public static readonly DependencyProperty DateForegroundProperty =
+        Property.Register<Brush?, SubstrateClock>();
+
+    public static readonly DependencyProperty TimeForegroundProperty =
+        Property.Register<Brush?, SubstrateClock>();
+
+    public static readonly DependencyProperty DateFontWeightProperty =
+        Property.Register<FontWeight, SubstrateClock>(
+            FontWeights.Normal);
+
+    public static readonly DependencyProperty TimeFontWeightProperty =
+        Property.Register<FontWeight, SubstrateClock>(
+            FontWeights.Normal);
+
+    public static readonly DependencyProperty ShowDateProperty =
+        Property.Register<bool, SubstrateClock>(true);
+
+    public static readonly DependencyProperty ShowTimeProperty =
+        Property.Register<bool, SubstrateClock>(true);
+
+    public static readonly DependencyProperty TimeFirstProperty =
+        Property.Register<bool, SubstrateClock>(false);
+
+    public static readonly DependencyProperty SpacingProperty =
+        Property.Register<double, SubstrateClock>(8d);
+
+    #endregion
+
+    #region Read-Only Dependency Properties
+
+    private static readonly DependencyPropertyKey DateTextPropertyKey =
+        DependencyProperty.RegisterReadOnly(
+            nameof(DateText),
+            typeof(string),
+            typeof(SubstrateClock),
+            new PropertyMetadata(string.Empty));
+
+    public static readonly DependencyProperty DateTextProperty =
+        DateTextPropertyKey.DependencyProperty;
+
+    private static readonly DependencyPropertyKey TimeTextPropertyKey =
+        DependencyProperty.RegisterReadOnly(
+            nameof(TimeText),
+            typeof(string),
+            typeof(SubstrateClock),
+            new PropertyMetadata(string.Empty));
+
+    public static readonly DependencyProperty TimeTextProperty =
+        TimeTextPropertyKey.DependencyProperty;
+
+    #endregion
+
+    #region Time Properties
+
+    public DateOnly Date
+    {
+        get => Get<DateOnly>();
+        set
+        {
+            Set(value);
+            UpdateFormattedText();
+        }
+    }
+
+    public DateTime Time
+    {
+        get => Get<DateTime>();
+        set
+        {
+            Set(value);
+            UpdateFormattedText();
+        }
+    }
+
+    public string DateText =>
+        (string)GetValue(DateTextProperty);
+
+    public string TimeText =>
+        (string)GetValue(TimeTextProperty);
+
+    public bool IsRunning
+    {
+        get => Get<bool>();
+        set => Set(value);
+    }
+
+    #endregion
+
+    #region Formatting Properties
+
+    public string DateFormat
+    {
+        get => Get<string>();
+        set => Set(value);
+    }
+
+    public string TimeFormat
+    {
+        get => Get<string>();
+        set => Set(value);
+    }
+
+    public double DateFontSize
+    {
+        get => Get<double>();
+        set => Set(value);
+    }
+
+    public double TimeFontSize
+    {
+        get => Get<double>();
+        set => Set(value);
+    }
+
+    public Brush? DateForeground
+    {
+        get => Get<Brush?>();
+        set => Set(value);
+    }
+
+    public Brush? TimeForeground
+    {
+        get => Get<Brush?>();
+        set => Set(value);
+    }
+
+    public FontWeight DateFontWeight
+    {
+        get => Get<FontWeight>();
+        set => Set(value);
+    }
+
+    public FontWeight TimeFontWeight
+    {
+        get => Get<FontWeight>();
+        set => Set(value);
+    }
+
+    #endregion
+
+    #region Layout Properties
+
+    public Orientation LayoutOrientation
+    {
+        get => Get<Orientation>();
+        set => Set(value);
+    }
+
+    public bool ShowDate
+    {
+        get => Get<bool>();
+        set => Set(value);
+    }
+
+    public bool ShowTime
+    {
+        get => Get<bool>();
+        set => Set(value);
+    }
+
+    public bool TimeFirst
+    {
+        get => Get<bool>();
+        set => Set(value);
+    }
+
+    public double Spacing
+    {
+        get => Get<double>();
+        set => Set(value);
+    }
+
+    #endregion
+
+    #region Constructor
+
+    static SubstrateClock()
+    {
+        DefaultStyleKeyProperty.OverrideMetadata(
+            typeof(SubstrateClock),
+            new FrameworkPropertyMetadata(typeof(SubstrateClock)));
+    }
+
+    public SubstrateClock()
+    {
+        _timer.Tick += OnTimerTick;
+
+        Loaded += OnLoaded;
+        Unloaded += OnUnloaded;
+
+        SynchronizeTime();
+    }
+
+    #endregion
+
+    #region Property Callbacks
+
+    private void OnIsRunningChanged(bool oldValue, bool newValue)
+    {
+        UpdateTimerState();
+    }
+
+    private void OnDateFormatChanged(string oldValue, string newValue)
+    {
+        UpdateFormattedText();
+    }
+
+    private void OnTimeFormatChanged(string oldValue, string newValue)
+    {
+        UpdateFormattedText();
+    }
+
+    #endregion
+
+    #region Event Handlers
+
+    private void OnLoaded(object sender, RoutedEventArgs e)
+    {
+        UpdateTimerState();
+    }
+
+    private void OnUnloaded(object sender, RoutedEventArgs e)
+    {
+        _timer.Stop();
+    }
+
+    private void OnTimerTick(object? sender, EventArgs e)
+    {
+        SynchronizeTime();
+    }
+
+    #endregion
+
+    #region Public Methods
+
+    /// <summary>
+    /// Starts or resumes the clock.
+    /// </summary>
+    public void Start()
+    {
+        SetCurrentValue(IsRunningProperty, true);
+    }
+
+    /// <summary>
+    /// Stops the clock, retaining the displayed date and time.
+    /// </summary>
+    public void Stop()
+    {
+        SetCurrentValue(IsRunningProperty, false);
+    }
+
+    /// <summary>
+    /// Synchronises the displayed date and time with the system
+    /// clock and aligns the next timer tick to a second boundary.
+    /// </summary>
+    public void SynchronizeTime()
+    {
+        var now = DateTime.Now;
+
+        SetCurrentValue(TimeProperty, now);
+
+        SetCurrentValue(
+            DateProperty,
+            DateOnly.FromDateTime(now));
+
+        UpdateFormattedText();
+
+        var remainingTicks = TimeSpan.TicksPerSecond
+            - (DateTime.Now.Ticks % TimeSpan.TicksPerSecond);
+
+        _timer.Interval = TimeSpan.FromTicks(remainingTicks);
+    }
+
+    #endregion
+
+    #region Private Methods
+
+    private void UpdateTimerState()
+    {
+        if (IsRunning && IsLoaded)
+        {
+            SynchronizeTime();
+            _timer.Start();
+        }
+        else
+        {
+            _timer.Stop();
+        }
+    }
+
+    private void UpdateFormattedText()
+    {
+        var culture = CultureInfo.CurrentCulture;
+
+        SetValue(
+            DateTextPropertyKey,
+            FormatValue(Date, DateFormat, culture));
+
+        SetValue(
+            TimeTextPropertyKey,
+            FormatValue(Time, TimeFormat, culture));
+    }
+
+    private static string FormatValue(
+        IFormattable value,
+        string? format,
+        CultureInfo culture)
+    {
+        try
+        {
+            return value.ToString(format, culture);
+        }
+        catch (FormatException)
+        {
+            return value.ToString(null, culture);
+        }
+    }
+
+    #endregion
+}

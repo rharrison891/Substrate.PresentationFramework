@@ -1,0 +1,117 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:s="clr-namespace:Substrate.PresentationFramework.Controls">
+
+    <Style TargetType="{x:Type s:SubstrateButton}" >
+
+        <Setter Property="Background"
+                Value="{DynamicResource Substrate.Brush.Surface}" />
+
+        <Setter Property="Foreground"
+                Value="{DynamicResource Substrate.Brush.Foreground}" />
+
+        <Setter Property="BorderBrush"
+                Value="{DynamicResource Substrate.Brush.Border}" />
+
+        <Setter Property="HoverBackground"
+                Value="{DynamicResource Substrate.Brush.Hover}" />
+
+        <Setter Property="HoverForeground"
+                Value="{DynamicResource Substrate.Brush.SelectionForeground}" />
+
+        <Setter Property="CornerRadius"
+                Value="{DynamicResource Substrate.CornerRadius}" />
+
+        <Setter Property="BorderThickness"
+                Value="1" />
+
+        <Setter Property="Padding"
+                Value="{DynamicResource Substrate.Spacing.Normal}" />
+
+        <Setter Property="HorizontalContentAlignment"
+                Value="Center" />
+
+        <Setter Property="VerticalContentAlignment"
+                Value="Center" />
+
+        <Setter Property="Template">
+            <Setter.Value>
+
+                <ControlTemplate TargetType="{x:Type s:SubstrateButton}">
+
+                    <Border x:Name="Root"
+                            CornerRadius="{TemplateBinding CornerRadius}"
+                            Padding="{TemplateBinding Padding}"
+                            Background="{TemplateBinding Background}"
+                            BorderBrush="{TemplateBinding BorderBrush}"
+                            BorderThickness="{TemplateBinding BorderThickness}"
+                            TextElement.Foreground="{TemplateBinding Foreground}"
+                            SnapsToDevicePixels="{TemplateBinding SnapsToDevicePixels}">
+
+                        <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                          VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
+                                          RecognizesAccessKey="True" />
+
+                    </Border>
+
+                    <ControlTemplate.Triggers>
+
+                        <!-- Hover -->
+
+                        <Trigger Property="IsMouseOver"
+                                 Value="True">
+
+                            <Setter TargetName="Root"
+                                    Property="Background"
+                                    Value="{Binding HoverBackground,
+                                    RelativeSource={RelativeSource TemplatedParent}}" />
+
+                            <Setter TargetName="Root"
+                                    Property="TextElement.Foreground"
+                                    Value="{Binding HoverForeground,
+                                    RelativeSource={RelativeSource TemplatedParent}}" />
+
+                        </Trigger>
+
+                        <!-- Pressed -->
+
+                        <Trigger Property="IsPressed"
+                                 Value="True">
+
+                            <Setter TargetName="Root"
+                                    Property="Background"
+                                    Value="{DynamicResource Substrate.Brush.Pressed}" />
+
+                        </Trigger>
+
+                        <!-- Keyboard focus -->
+
+                        <Trigger Property="IsKeyboardFocused"
+                                 Value="True">
+
+                            <Setter TargetName="Root"
+                                    Property="BorderBrush"
+                                    Value="{DynamicResource Substrate.Brush.Focus}" />
+
+                        </Trigger>
+
+                        <!-- Disabled -->
+
+                        <Trigger Property="IsEnabled"
+                                 Value="False">
+
+                            <Setter TargetName="Root"
+                                    Property="Opacity"
+                                    Value="0.5" />
+
+                        </Trigger>
+
+                    </ControlTemplate.Triggers>
+
+                </ControlTemplate>
+
+            </Setter.Value>
+        </Setter>
+
+    </Style>
+</ResourceDictionary>

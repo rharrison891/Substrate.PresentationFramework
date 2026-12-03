@@ -13,7 +13,7 @@
     <Color x:Key="Substrate.Color.Primary">#FF77B4FF</Color>
     <SolidColorBrush x:Key="Substrate.Brush.Primary"
                      Color="{StaticResource Substrate.Color.Primary}" />
-    <Color x:Key="Substrate.Color.Secondary">#FFA4AFBD</Color>
+    <Color x:Key="Substrate.Color.Secondary">#FF394554</Color>
     <SolidColorBrush x:Key="Substrate.Brush.Secondary"
                      Color="{StaticResource Substrate.Color.Secondary}" />
     <Color x:Key="Substrate.Color.Accent">#FF77B4FF</Color>
@@ -22,7 +22,7 @@
     <Color x:Key="Substrate.Color.Background">#FF181C22</Color>
     <SolidColorBrush x:Key="Substrate.Brush.Background"
                      Color="{StaticResource Substrate.Color.Background}" />
-    <Color x:Key="Substrate.Color.Surface">#FF242B34</Color>
+    <Color x:Key="Substrate.Color.Surface">#FF29323D</Color>
     <SolidColorBrush x:Key="Substrate.Brush.Surface"
                      Color="{StaticResource Substrate.Color.Surface}" />
     <Color x:Key="Substrate.Color.Foreground">#FFF0F3F7</Color>
@@ -31,13 +31,13 @@
     <Color x:Key="Substrate.Color.MutedForeground">#FFA4AFBD</Color>
     <SolidColorBrush x:Key="Substrate.Brush.MutedForeground"
                      Color="{StaticResource Substrate.Color.MutedForeground}" />
-    <Color x:Key="Substrate.Color.Border">#FFA4AFBD</Color>
+    <Color x:Key="Substrate.Color.Border">#FF657487</Color>
     <SolidColorBrush x:Key="Substrate.Brush.Border"
                      Color="{StaticResource Substrate.Color.Border}" />
     <Color x:Key="Substrate.Color.Hover">#FF77B4FF</Color>
     <SolidColorBrush x:Key="Substrate.Brush.Hover"
                      Color="{StaticResource Substrate.Color.Hover}" />
-    <Color x:Key="Substrate.Color.Pressed">#FFA4AFBD</Color>
+    <Color x:Key="Substrate.Color.Pressed">#FF37567C</Color>
     <SolidColorBrush x:Key="Substrate.Brush.Pressed"
                      Color="{StaticResource Substrate.Color.Pressed}" />
     <Color x:Key="Substrate.Color.Selection">#FF77B4FF</Color>
@@ -49,10 +49,10 @@
     <Color x:Key="Substrate.Color.Focus">#FF77B4FF</Color>
     <SolidColorBrush x:Key="Substrate.Brush.Focus"
                      Color="{StaticResource Substrate.Color.Focus}" />
-    <Color x:Key="Substrate.Color.Disabled">#FFA4AFBD</Color>
+    <Color x:Key="Substrate.Color.Disabled">#FF303841</Color>
     <SolidColorBrush x:Key="Substrate.Brush.Disabled"
                      Color="{StaticResource Substrate.Color.Disabled}" />
-    <Color x:Key="Substrate.Color.DisabledForeground">#FFA4AFBD</Color>
+    <Color x:Key="Substrate.Color.DisabledForeground">#FFA3ADBA</Color>
     <SolidColorBrush x:Key="Substrate.Brush.DisabledForeground"
                      Color="{StaticResource Substrate.Color.DisabledForeground}" />
     <Color x:Key="Substrate.Color.Success">#FF25864E</Color>

@@ -3,6 +3,9 @@
     <ResourceDictionary.MergedDictionaries>
         <ResourceDictionary Source="/Substrate.PresentationFramework;component/Controls/Xaml/Icons.xaml" />
         <ResourceDictionary Source="/Substrate.PresentationFramework;component/Controls/Xaml/SubstrateNavigationHost.xaml" />
+        <ResourceDictionary Source="/Substrate.PresentationFramework;component/Controls/Xaml/SubstrateClock.xaml" />
+        <ResourceDictionary Source="/Substrate.PresentationFramework;component/Controls/Xaml/SubstrateLabelledContent.xaml" />
+        <ResourceDictionary Source="/Substrate.PresentationFramework;component/Controls/Xaml/SubstrateModernTextBox.xaml" />
         <ResourceDictionary Source="/Substrate.PresentationFramework;component/Controls/Xaml/SubstrateWindow.xaml" />
     </ResourceDictionary.MergedDictionaries>
 </ResourceDictionary>

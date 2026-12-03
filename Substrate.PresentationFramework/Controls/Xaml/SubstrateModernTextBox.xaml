@@ -1,0 +1,416 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:s="clr-namespace:Substrate.PresentationFramework.Controls">
+    <Style x:Key="ModernTextBoxAction"
+           TargetType="Button">
+        <Setter Property="Background"
+                Value="Transparent" />
+        <Setter Property="Foreground"
+                Value="{DynamicResource Substrate.Brush.Foreground}" />
+        <Setter Property="Padding"
+                Value="6,3" />
+        <Setter Property="MinWidth"
+                Value="26" />
+        <Setter Property="Focusable"
+                Value="False" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Button">
+                    <Border x:Name="Root"
+                            Background="{TemplateBinding Background}"
+                            Padding="{TemplateBinding Padding}"
+                            CornerRadius="3">
+                        <ContentPresenter HorizontalAlignment="Center"
+                                          VerticalAlignment="Center"
+                                          RecognizesAccessKey="True" />
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver"
+                                 Value="True">
+                            <Setter TargetName="Root"
+                                    Property="Background"
+                                    Value="{DynamicResource Substrate.Brush.Hover}" />
+                            <Setter Property="Foreground"
+                                    Value="{DynamicResource Substrate.Brush.SelectionForeground}" />
+                        </Trigger>
+                        <Trigger Property="IsPressed"
+                                 Value="True">
+                            <Setter TargetName="Root"
+                                    Property="Opacity"
+                                    Value="0.7" />
+                        </Trigger>
+                        <Trigger Property="IsEnabled"
+                                 Value="False">
+                            <Setter TargetName="Root"
+                                    Property="Opacity"
+                                    Value="0.35" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+    <Style x:Key="ModernTextBoxSpin"
+           TargetType="RepeatButton">
+        <Setter Property="Focusable"
+                Value="False" />
+        <Setter Property="Background"
+                Value="Transparent" />
+        <Setter Property="Foreground"
+                Value="{DynamicResource Substrate.Brush.Foreground}" />
+        <Setter Property="Delay"
+                Value="400" />
+        <Setter Property="Interval"
+                Value="80" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="RepeatButton">
+                    <Border x:Name="SpinRoot"
+                            Background="{TemplateBinding Background}"
+                            CornerRadius="3"
+                            Padding="5,1">
+                        <ContentPresenter HorizontalAlignment="Center"
+                                          VerticalAlignment="Center" />
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver"
+                                 Value="True">
+                            <Setter TargetName="SpinRoot"
+                                    Property="Background"
+                                    Value="{DynamicResource Substrate.Brush.Hover}" />
+                            <Setter Property="Foreground"
+                                    Value="{DynamicResource Substrate.Brush.SelectionForeground}" />
+                        </Trigger>
+                        <Trigger Property="IsEnabled"
+                                 Value="False">
+                            <Setter TargetName="SpinRoot"
+                                    Property="Opacity"
+                                    Value="0.35" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+    <Style TargetType="{x:Type s:SubstrateModernTextBox}">
+        <Setter Property="Background"
+                Value="{DynamicResource Substrate.Brush.Surface}" />
+        <Setter Property="Foreground"
+                Value="{DynamicResource Substrate.Brush.Foreground}" />
+        <Setter Property="BorderBrush"
+                Value="{DynamicResource Substrate.Brush.Border}" />
+        <Setter Property="FocusBorderBrush"
+                Value="{DynamicResource Substrate.Brush.Focus}" />
+        <Setter Property="PlaceholderForeground"
+                Value="{DynamicResource Substrate.Brush.MutedForeground}" />
+        <Setter Property="LeadingIconForeground"
+                Value="{DynamicResource Substrate.Brush.MutedForeground}" />
+        <Setter Property="TrailingIconForeground"
+                Value="{DynamicResource Substrate.Brush.MutedForeground}" />
+        <Setter Property="CaretBrush"
+                Value="{DynamicResource Substrate.Brush.Foreground}" />
+        <Setter Property="SelectionBrush"
+                Value="{DynamicResource Substrate.Brush.Selection}" />
+        <Setter Property="SelectionTextBrush"
+                Value="{DynamicResource Substrate.Brush.SelectionForeground}" />
+        <Setter Property="SelectionOpacity"
+                Value=".3" />
+        <Setter Property="CornerRadius"
+                Value="{DynamicResource Substrate.CornerRadius}" />
+        <Setter Property="BorderThickness"
+                Value="1" />
+        <Setter Property="Padding"
+                Value="8,5" />
+        <Setter Property="VerticalContentAlignment"
+                Value="Center" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type s:SubstrateModernTextBox}">
+                    <Border x:Name="Root"
+                            Background="{TemplateBinding Background}"
+                            BorderBrush="{TemplateBinding BorderBrush}"
+                            BorderThickness="{TemplateBinding BorderThickness}"
+                            CornerRadius="{TemplateBinding CornerRadius}"
+                            SnapsToDevicePixels="True">
+                        <Grid>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="*" />
+                                <RowDefinition Height="Auto" />
+                            </Grid.RowDefinitions>
+                            <DockPanel LastChildFill="True">
+                                <Grid x:Name="LeadingArea"
+                                      DockPanel.Dock="Left"
+                                      Margin="3,0">
+                                    <s:IconBlock x:Name="LeadingDisplay"
+                                                 Visibility="Collapsed"
+                                                 Icon="{TemplateBinding LeadingIcon}"
+                                                 FontSize="{TemplateBinding IconSize}"
+                                                 Foreground="{TemplateBinding LeadingIconForeground}"
+                                                 VerticalAlignment="Center"
+                                                 Margin="4,0"
+                                                 IsHitTestVisible="False" />
+                                    <Button x:Name="LeadingAction"
+                                            Style="{StaticResource ModernTextBoxAction}"
+                                            AutomationProperties.Name="Leading action"
+                                            Command="{TemplateBinding LeadingCommand}"
+                                            CommandParameter="{TemplateBinding LeadingCommandParameter}">
+                                        <s:IconBlock Icon="{TemplateBinding LeadingIcon}"
+                                                     FontSize="{TemplateBinding IconSize}" />
+                                    </Button>
+                                </Grid>
+                                <Grid x:Name="TrailingArea"
+                                      DockPanel.Dock="Right"
+                                      Margin="3,0">
+                                    <s:IconBlock x:Name="TrailingDisplay"
+                                                 Visibility="Collapsed"
+                                                 Icon="{TemplateBinding TrailingIcon}"
+                                                 FontSize="{TemplateBinding IconSize}"
+                                                 Foreground="{TemplateBinding TrailingIconForeground}"
+                                                 VerticalAlignment="Center"
+                                                 Margin="4,0"
+                                                 IsHitTestVisible="False" />
+                                    <Button x:Name="TrailingAction"
+                                            Style="{StaticResource ModernTextBoxAction}"
+                                            AutomationProperties.Name="Trailing action"
+                                            Command="{TemplateBinding TrailingCommand}"
+                                            CommandParameter="{TemplateBinding TrailingCommandParameter}">
+                                        <s:IconBlock Icon="{TemplateBinding TrailingIcon}"
+                                                     FontSize="{TemplateBinding IconSize}" />
+                                    </Button>
+                                </Grid>
+                                <Button x:Name="CancelAction"
+                                        DockPanel.Dock="Right"
+                                        Style="{StaticResource ModernTextBoxAction}"
+                                        Content="×"
+                                        ToolTip="Cancel edit (Escape)"
+                                        AutomationProperties.Name="Cancel edit (Escape)"
+                                        Visibility="Collapsed"
+                                        Command="{x:Static s:SubstrateModernTextBox.CancelEditCommand}"
+                                        CommandTarget="{Binding RelativeSource={RelativeSource TemplatedParent}}" />
+                                <Button x:Name="ConfirmAction"
+                                        DockPanel.Dock="Right"
+                                        Style="{StaticResource ModernTextBoxAction}"
+                                        Content="✓"
+                                        ToolTip="Confirm edit (Enter)"
+                                        AutomationProperties.Name="Confirm edit (Enter)"
+                                        Visibility="Collapsed"
+                                        Command="{x:Static s:SubstrateModernTextBox.ConfirmEditCommand}"
+                                        CommandTarget="{Binding RelativeSource={RelativeSource TemplatedParent}}" />
+                                <Button x:Name="RedoAction"
+                                        DockPanel.Dock="Right"
+                                        Style="{StaticResource ModernTextBoxAction}"
+                                        Content="↷"
+                                        ToolTip="Redo"
+                                        AutomationProperties.Name="Redo"
+                                        Visibility="Collapsed"
+                                        Command="{x:Static ApplicationCommands.Redo}"
+                                        CommandTarget="{Binding RelativeSource={RelativeSource TemplatedParent}}" />
+                                <Button x:Name="UndoAction"
+                                        DockPanel.Dock="Right"
+                                        Style="{StaticResource ModernTextBoxAction}"
+                                        Content="↶"
+                                        ToolTip="Undo"
+                                        AutomationProperties.Name="Undo"
+                                        Visibility="Collapsed"
+                                        Command="{x:Static ApplicationCommands.Undo}"
+                                        CommandTarget="{Binding RelativeSource={RelativeSource TemplatedParent}}" />
+                                <Button x:Name="ClearAction"
+                                        DockPanel.Dock="Right"
+                                        Style="{StaticResource ModernTextBoxAction}"
+                                        Content="×"
+                                        ToolTip="Clear text"
+                                        AutomationProperties.Name="Clear text"
+                                        Visibility="Collapsed"
+                                        Command="{x:Static s:SubstrateModernTextBox.ClearTextCommand}"
+                                        CommandTarget="{Binding RelativeSource={RelativeSource TemplatedParent}}" />
+                                <StackPanel x:Name="SpinArea"
+                                            DockPanel.Dock="Right"
+                                            VerticalAlignment="Center"
+                                            Visibility="Collapsed">
+                                    <RepeatButton Style="{StaticResource ModernTextBoxSpin}"
+                                                  Content="▴"
+                                                  ToolTip="Increase"
+                                                  AutomationProperties.Name="Increase"
+                                                  Command="{x:Static s:SubstrateModernTextBox.IncreaseCommand}"
+                                                  CommandTarget="{Binding RelativeSource={RelativeSource TemplatedParent}}" />
+                                    <RepeatButton Style="{StaticResource ModernTextBoxSpin}"
+                                                  Content="▾"
+                                                  ToolTip="Decrease"
+                                                  AutomationProperties.Name="Decrease"
+                                                  Command="{x:Static s:SubstrateModernTextBox.DecreaseCommand}"
+                                                  CommandTarget="{Binding RelativeSource={RelativeSource TemplatedParent}}" />
+                                </StackPanel>
+                                <Grid Margin="{TemplateBinding Padding}">
+                                    <ScrollViewer x:Name="PART_ContentHost"
+                                                  Focusable="False"
+                                                  HorizontalScrollBarVisibility="{TemplateBinding HorizontalScrollBarVisibility}"
+                                                  VerticalScrollBarVisibility="{TemplateBinding VerticalScrollBarVisibility}" />
+                                    <TextBlock x:Name="Hint"
+                                               Text="{TemplateBinding Placeholder}"
+                                               Foreground="{TemplateBinding PlaceholderForeground}"
+                                               Opacity="{TemplateBinding PlaceholderOpacity}"
+                                               TextWrapping="{TemplateBinding TextWrapping}"
+                                               TextAlignment="{TemplateBinding TextAlignment}"
+                                               VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
+                                               IsHitTestVisible="False"
+                                               Visibility="Collapsed" />
+                                </Grid>
+                            </DockPanel>
+                            <StackPanel x:Name="CountArea"
+                                        Grid.Row="1"
+                                        Orientation="Horizontal"
+                                        HorizontalAlignment="Right"
+                                        Margin="8,0,8,4"
+                                        Visibility="Collapsed">
+                                <TextBlock Foreground="{DynamicResource Substrate.Brush.MutedForeground}"
+                                           Text="{Binding CharacterCount, RelativeSource={RelativeSource TemplatedParent}, Mode=OneWay}" />
+                                <TextBlock x:Name="Maximum"
+                                           Foreground="{DynamicResource Substrate.Brush.MutedForeground}">
+                                    <Run Text=" / " /><Run Text="{Binding MaxLength, RelativeSource={RelativeSource TemplatedParent}, Mode=OneWay}" />
+                                </TextBlock>
+                            </StackPanel>
+                        </Grid>
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsEmpty"
+                                 Value="True">
+                            <Setter TargetName="Hint"
+                                    Property="Visibility"
+                                    Value="Visible" />
+                        </Trigger>
+                        <Trigger Property="ShowCharacterCount"
+                                 Value="True">
+                            <Setter TargetName="CountArea"
+                                    Property="Visibility"
+                                    Value="Visible" />
+                        </Trigger>
+                        <Trigger Property="MaxLength"
+                                 Value="0">
+                            <Setter TargetName="Maximum"
+                                    Property="Visibility"
+                                    Value="Collapsed" />
+                        </Trigger>
+                        <Trigger Property="LeadingIcon"
+                                 Value="{x:Null}">
+                            <Setter TargetName="LeadingArea"
+                                    Property="Visibility"
+                                    Value="Collapsed" />
+                        </Trigger>
+                        <Trigger Property="LeadingCommand"
+                                 Value="{x:Null}">
+                            <Setter TargetName="LeadingAction"
+                                    Property="Visibility"
+                                    Value="Collapsed" />
+                            <Setter TargetName="LeadingDisplay"
+                                    Property="Visibility"
+                                    Value="Visible" />
+                        </Trigger>
+                        <Trigger Property="TrailingIcon"
+                                 Value="{x:Null}">
+                            <Setter TargetName="TrailingArea"
+                                    Property="Visibility"
+                                    Value="Collapsed" />
+                        </Trigger>
+                        <Trigger Property="TrailingCommand"
+                                 Value="{x:Null}">
+                            <Setter TargetName="TrailingAction"
+                                    Property="Visibility"
+                                    Value="Collapsed" />
+                            <Setter TargetName="TrailingDisplay"
+                                    Property="Visibility"
+                                    Value="Visible" />
+                        </Trigger>
+                        <MultiTrigger>
+                            <MultiTrigger.Conditions>
+                                <Condition Property="ShowClearButton"
+                                           Value="True" />
+                                <Condition Property="IsEmpty"
+                                           Value="False" />
+                                <Condition Property="IsReadOnly"
+                                           Value="False" />
+                            </MultiTrigger.Conditions>
+                            <Setter TargetName="ClearAction"
+                                    Property="Visibility"
+                                    Value="Visible" />
+                        </MultiTrigger>
+                        <Trigger Property="ShowUndoRedoButtons"
+                                 Value="True">
+                            <Setter TargetName="UndoAction"
+                                    Property="Visibility"
+                                    Value="Visible" />
+                            <Setter TargetName="RedoAction"
+                                    Property="Visibility"
+                                    Value="Visible" />
+                        </Trigger>
+                        <MultiTrigger>
+                            <MultiTrigger.Conditions>
+                                <Condition Property="ShowEditButtons"
+                                           Value="True" />
+                                <Condition Property="EditMode"
+                                           Value="Deferred" />
+                                <Condition Property="HasPendingChanges"
+                                           Value="True" />
+                            </MultiTrigger.Conditions>
+                            <Setter TargetName="ConfirmAction"
+                                    Property="Visibility"
+                                    Value="Visible" />
+                            <Setter TargetName="CancelAction"
+                                    Property="Visibility"
+                                    Value="Visible" />
+                        </MultiTrigger>
+                        <Trigger Property="IsMouseOver"
+                                 Value="True">
+                            <Setter TargetName="Root"
+                                    Property="BorderBrush"
+                                    Value="{DynamicResource Substrate.Brush.Hover}" />
+                        </Trigger>
+                        <Trigger Property="IsKeyboardFocusWithin"
+                                 Value="True">
+                            <Setter TargetName="Root"
+                                    Property="BorderBrush"
+                                    Value="{Binding FocusBorderBrush, RelativeSource={RelativeSource TemplatedParent}}" />
+                            <Setter TargetName="Root"
+                                    Property="BorderThickness"
+                                    Value="{Binding FocusBorderThickness, RelativeSource={RelativeSource TemplatedParent}}" />
+                        </Trigger>
+                        <MultiTrigger>
+                            <MultiTrigger.Conditions>
+                                <Condition Property="IsNumeric"
+                                           Value="True" />
+                                <Condition Property="ShowSpinButtons"
+                                           Value="True" />
+                                <Condition Property="IsReadOnly"
+                                           Value="False" />
+                            </MultiTrigger.Conditions>
+                            <Setter TargetName="SpinArea"
+                                    Property="Visibility"
+                                    Value="Visible" />
+                        </MultiTrigger>
+                        <Trigger Property="IsNumericValid"
+                                 Value="False">
+                            <Setter TargetName="Root"
+                                    Property="BorderBrush"
+                                    Value="{DynamicResource Substrate.Brush.Error}" />
+                            <Setter Property="ToolTip"
+                                    Value="{Binding NumericError, RelativeSource={RelativeSource Self}}" />
+                        </Trigger>
+                        <Trigger Property="Validation.HasError"
+                                 Value="True">
+                            <Setter TargetName="Root"
+                                    Property="BorderBrush"
+                                    Value="{DynamicResource Substrate.Brush.Error}" />
+                            <Setter Property="ToolTip"
+                                    Value="{Binding RelativeSource={RelativeSource Self}, Path=(Validation.Errors)[0].ErrorContent}" />
+                        </Trigger>
+                        <Trigger Property="IsEnabled"
+                                 Value="False">
+                            <Setter TargetName="Root"
+                                    Property="Opacity"
+                                    Value="0.55" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+</ResourceDictionary>

@@ -1,0 +1,20 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <ResourceDictionary.MergedDictionaries>
+        <ResourceDictionary Source="/Substrate.PresentationFramework;component/Themes/Styles/Buttons.xaml"/>
+        <ResourceDictionary Source="/Substrate.PresentationFramework;component/Themes/Styles/SubstrateComboBox.xaml" />
+        <ResourceDictionary Source="/Substrate.PresentationFramework;component/Themes/Styles/CheckBox.xaml" />
+        <ResourceDictionary Source="/Substrate.PresentationFramework;component/Themes/Styles/Expander.xaml" />
+        <ResourceDictionary Source="/Substrate.PresentationFramework;component/Themes/Styles/GroupBox.xaml" />
+        <ResourceDictionary Source="/Substrate.PresentationFramework;component/Themes/Styles/Lists.xaml" />
+        <ResourceDictionary Source="/Substrate.PresentationFramework;component/Themes/Styles/Menus.xaml" />
+        <ResourceDictionary Source="/Substrate.PresentationFramework;component/Themes/Styles/ProgressBar.xaml" />
+        <ResourceDictionary Source="/Substrate.PresentationFramework;component/Themes/Styles/RadioButton.xaml" />
+        <ResourceDictionary Source="/Substrate.PresentationFramework;component/Themes/Styles/ScrollBar.xaml" />
+        <ResourceDictionary Source="/Substrate.PresentationFramework;component/Themes/Styles/Separator.xaml" />
+        <ResourceDictionary Source="/Substrate.PresentationFramework;component/Themes/Styles/Slider.xaml" />
+        <ResourceDictionary Source="/Substrate.PresentationFramework;component/Themes/Styles/StatusBar.xaml" />
+        <ResourceDictionary Source="/Substrate.PresentationFramework;component/Themes/Styles/ToolTip.xaml" />
+    </ResourceDictionary.MergedDictionaries>
+</ResourceDictionary>

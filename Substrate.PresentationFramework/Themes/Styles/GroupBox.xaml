@@ -1,0 +1,16 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:s="clr-namespace:Substrate.PresentationFramework.Controls">
+    <Style TargetType="{x:Type GroupBox}">
+        <Setter Property="Foreground"
+                Value="{DynamicResource Substrate.Brush.Foreground}" />
+        <Setter Property="Background"
+                Value="{DynamicResource Substrate.Brush.Surface}" />
+        <Setter Property="BorderBrush"
+                Value="{DynamicResource Substrate.Brush.Border}" />
+        <Setter Property="Padding"
+                Value="4" />
+    </Style>
+    <Style TargetType="{x:Type s:SubstrateGroupBox}"
+           BasedOn="{StaticResource {x:Type GroupBox}}" />
+</ResourceDictionary>

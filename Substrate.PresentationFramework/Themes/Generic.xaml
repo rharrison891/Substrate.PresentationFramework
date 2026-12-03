@@ -7,5 +7,6 @@
         <ResourceDictionary Source="/Substrate.PresentationFramework;component/Themes/Palettes/Dark.xaml" />
         <ResourceDictionary Source="/Substrate.PresentationFramework;component/Generated/DefaultStyles.xaml" />
         <ResourceDictionary Source="/Substrate.PresentationFramework;component/Controls/Controls.xaml" />
+        <ResourceDictionary Source="/Substrate.PresentationFramework;component/Themes/Styles/StyleOverrides.xaml" />
     </ResourceDictionary.MergedDictionaries>
 </ResourceDictionary>

@@ -1,0 +1,179 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:b="clr-namespace:Substrate.PresentationFramework.Controls">
+
+    <Style TargetType="{x:Type b:SubstrateClock}">
+
+        <Setter Property="DateForeground"
+                Value="{Binding Foreground,
+                        RelativeSource={RelativeSource Self}}" />
+
+        <Setter Property="TimeForeground"
+                Value="{Binding Foreground,
+                        RelativeSource={RelativeSource Self}}" />
+
+        <Setter Property="HorizontalContentAlignment"
+                Value="Center" />
+
+        <Setter Property="VerticalContentAlignment"
+                Value="Center" />
+
+        <Setter Property="Template">
+            <Setter.Value>
+
+                <ControlTemplate TargetType="{x:Type b:SubstrateClock}">
+
+                    <Border Background="{TemplateBinding Background}"
+                            BorderBrush="{TemplateBinding BorderBrush}"
+                            BorderThickness="{TemplateBinding BorderThickness}"
+                            Padding="{TemplateBinding Padding}">
+
+                        <DockPanel LastChildFill="False"
+                                   HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                   VerticalAlignment="{TemplateBinding VerticalContentAlignment}">
+
+                            <TextBlock x:Name="PART_Date"
+                                       DockPanel.Dock="Left"
+                                       Text="{TemplateBinding DateText}"
+                                       FontSize="{TemplateBinding DateFontSize}"
+                                       FontWeight="{TemplateBinding DateFontWeight}"
+                                       Foreground="{TemplateBinding DateForeground}"
+                                       HorizontalAlignment="Center"
+                                       VerticalAlignment="Center" />
+
+                            <Border x:Name="PART_Spacer"
+                                    DockPanel.Dock="Left"
+                                    Width="{TemplateBinding Spacing}"
+                                    Height="0" />
+
+                            <TextBlock x:Name="PART_Time"
+                                       DockPanel.Dock="Left"
+                                       Text="{TemplateBinding TimeText}"
+                                       FontSize="{TemplateBinding TimeFontSize}"
+                                       FontWeight="{TemplateBinding TimeFontWeight}"
+                                       Foreground="{TemplateBinding TimeForeground}"
+                                       HorizontalAlignment="Center"
+                                       VerticalAlignment="Center" />
+
+                        </DockPanel>
+
+                    </Border>
+
+                    <ControlTemplate.Triggers>
+
+                        <!-- Vertical layout -->
+
+                        <Trigger Property="LayoutOrientation"
+                                 Value="Vertical">
+
+                            <Setter TargetName="PART_Date"
+                                    Property="DockPanel.Dock"
+                                    Value="Top" />
+
+                            <Setter TargetName="PART_Spacer"
+                                    Property="DockPanel.Dock"
+                                    Value="Top" />
+
+                            <Setter TargetName="PART_Time"
+                                    Property="DockPanel.Dock"
+                                    Value="Top" />
+
+                            <Setter TargetName="PART_Spacer"
+                                    Property="Width"
+                                    Value="0" />
+
+                            <Setter TargetName="PART_Spacer"
+                                    Property="Height"
+                                    Value="{Binding Spacing,
+                                            RelativeSource={RelativeSource TemplatedParent}}" />
+
+                        </Trigger>
+
+                        <!-- Reverse horizontal layout -->
+
+                        <MultiTrigger>
+                            <MultiTrigger.Conditions>
+                                <Condition Property="TimeFirst"
+                                           Value="True" />
+                                <Condition Property="LayoutOrientation"
+                                           Value="Horizontal" />
+                            </MultiTrigger.Conditions>
+
+                            <Setter TargetName="PART_Date"
+                                    Property="DockPanel.Dock"
+                                    Value="Right" />
+
+                            <Setter TargetName="PART_Spacer"
+                                    Property="DockPanel.Dock"
+                                    Value="Right" />
+
+                            <Setter TargetName="PART_Time"
+                                    Property="DockPanel.Dock"
+                                    Value="Right" />
+
+                        </MultiTrigger>
+
+                        <!-- Reverse vertical layout -->
+
+                        <MultiTrigger>
+                            <MultiTrigger.Conditions>
+                                <Condition Property="TimeFirst"
+                                           Value="True" />
+                                <Condition Property="LayoutOrientation"
+                                           Value="Vertical" />
+                            </MultiTrigger.Conditions>
+
+                            <Setter TargetName="PART_Date"
+                                    Property="DockPanel.Dock"
+                                    Value="Bottom" />
+
+                            <Setter TargetName="PART_Spacer"
+                                    Property="DockPanel.Dock"
+                                    Value="Bottom" />
+
+                            <Setter TargetName="PART_Time"
+                                    Property="DockPanel.Dock"
+                                    Value="Bottom" />
+
+                        </MultiTrigger>
+
+                        <!-- Date visibility -->
+
+                        <Trigger Property="ShowDate"
+                                 Value="False">
+
+                            <Setter TargetName="PART_Date"
+                                    Property="Visibility"
+                                    Value="Collapsed" />
+
+                            <Setter TargetName="PART_Spacer"
+                                    Property="Visibility"
+                                    Value="Collapsed" />
+
+                        </Trigger>
+
+                        <!-- Time visibility -->
+
+                        <Trigger Property="ShowTime"
+                                 Value="False">
+
+                            <Setter TargetName="PART_Time"
+                                    Property="Visibility"
+                                    Value="Collapsed" />
+
+                            <Setter TargetName="PART_Spacer"
+                                    Property="Visibility"
+                                    Value="Collapsed" />
+
+                        </Trigger>
+
+                    </ControlTemplate.Triggers>
+
+                </ControlTemplate>
+
+            </Setter.Value>
+        </Setter>
+
+    </Style>
+
+</ResourceDictionary>

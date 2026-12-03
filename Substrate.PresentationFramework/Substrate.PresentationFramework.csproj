@@ -18,6 +18,12 @@
 
 		<PackageTags>substrate;wpf;mvvm;controls;themes;animation;xaml</PackageTags>
 	</PropertyGroup>
+	<PropertyGroup>
+		<PackageReadmeFile>README.md</PackageReadmeFile>
+	</PropertyGroup>
+	<ItemGroup>
+		<None Include="README.md" Pack="true" PackagePath="/" />
+	</ItemGroup>
 	<ItemGroup>
 		<None Remove="Icons\Fonts\MaterialSymbolsOutlined-Regular.ttf" />
 		<None Remove="Icons\Fonts\MaterialSymbolsOutlined_48pt-Regular.ttf" />
