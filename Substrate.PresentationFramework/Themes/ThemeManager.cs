@@ -114,12 +114,18 @@ public static class ThemeManager
     /// </summary>
     public static void Apply(string name)
     {
+        var dispatcher = GetApplication().Dispatcher;
+        if (!dispatcher.CheckAccess())
+        {
+            dispatcher.Invoke(() => Apply(name));
+            return;
+        }
+
         var theme = Find(name)
             ?? throw new ArgumentException(
                 $"Theme '{name}' was not found.",
                 nameof(name));
 
-        theme.LoadMetadata();
         Apply(theme);
     }
 
@@ -156,6 +162,7 @@ public static class ThemeManager
             Source = theme.ResourceDictionaryUri
         };
 
+        theme.LoadMetadata(dictionary);
         var previousTheme = CurrentTheme;
 
         if (index >= 0)
@@ -168,7 +175,6 @@ public static class ThemeManager
         }
 
         _currentDictionary = dictionary;
-        theme.LoadMetadata();
 
         CurrentTheme = theme;
 

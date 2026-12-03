@@ -6,7 +6,10 @@ using System.Windows.Media.Animation;
 using System.Windows.Input;
 using System.Windows.Threading;
 using Substrate.Core;
+using Substrate.Core.Services;
+using Substrate.PresentationFramework.Animation;
 using Substrate.PresentationFramework.Controls;
+using Substrate.PresentationFramework.Themes;
 using P=Substrate.PresentationFramework.Properties.Property;
 namespace Substrate.WpfTests;
 internal static class Program
@@ -53,44 +56,134 @@ internal static class Program
             button.ClickCommand=null; button.RaiseEvent(new RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent)); Assert(second.Count==1 && events==5);
             var box=new SubstrateTextBox { TextChangedCommand=first }; box.Text="search"; Assert(first.Count>2 && first.Last is TextChangedEventArgs);
         });
-        Test("Automatic Generic.xaml styles and native templates with no consumer merges",()=>{
-            Assert(app.Resources.MergedDictionaries.Count==0);
-            var panel=new StackPanel(); var controls=new Control[] { new SubstrateButton { Content="Button" },new SubstrateTextBox { Text="Text" },new SubstrateCheckBox { Content="Check" },new SubstrateComboBox(), new SubstrateContentControl { Content="Content" }, new SubstrateUserControl { Content=new TextBlock { Text="User content" } } };
-            foreach(var c in controls) panel.Children.Add(c);
-            panel.Children.Add(new SubstrateControl()); // Native Control has no theme key/template.
-            var window=new SubstrateWindow { Content=panel,Width=400,Height=300,ShowInTaskbar=false };
-
-            // TODO: Investigate automatic palette resource resolution.
-            // Temporarily disabled pending theme infrastructure review.
-            // Assert(((SubstrateButton)controls[0]).HoverForeground is Brush,
-            //     "Palette dynamic resource did not resolve");
-
-            //try { window.Show(); Pump(); foreach(var c in controls) { c.ApplyTemplate(); Assert(c.Template!=null,c.GetType().Name+" lost its native template"); Assert(c.ReadLocalValue(FrameworkElement.StyleProperty)==DependencyProperty.UnsetValue,"Explicit style was assigned"); }
-            //    var button = (SubstrateButton)controls[0];
-
-            //    Console.WriteLine($"HoverForeground: {button.HoverForeground}");
-            //    //Console.WriteLine($"DefaultStyleKey: {button.DefaultStyleKey}");
-            //    Console.WriteLine($"Palette resource: {button.TryFindResource("Substrate.Brush.Hover")}");
-
-            //    var source = DependencyPropertyHelper.GetValueSource(
-            //        button,
-            //        SubstrateButton.HoverForegroundProperty);
-
-            //    Console.WriteLine($"Value source: {source.BaseValueSource}");
-            //    Console.WriteLine($"Is expression: {source.IsExpression}");
-
-            //    Assert(button.HoverForeground is Brush,
-            //        "Palette dynamic resource did not resolve");
-            //} finally { window.Close(); }
-        });
-        Test("All palettes load through actual WPF XAML infrastructure",()=>{
-            foreach(var name in new[]{"Default","Dark","Light","Spring","Summer","Autumn","Winter"})
+        Test("Automatic Generic.xaml templates without an application palette", () =>
+        {
+            Assert(app.Resources.MergedDictionaries.Count == 0);
+            var controls = new Control[]
             {
-                var palette=new ResourceDictionary { Source=new Uri($"/Substrate.PresentationFramework;component/Themes/Palettes/{name}.xaml",UriKind.Relative) };
-                Assert(palette["Substrate.Brush.Foreground"] is Brush && palette["Substrate.CornerRadius"] is CornerRadius,name);
-                Assert(palette["Theme.DisplayName"] is string display && !string.IsNullOrWhiteSpace(display),name);
-                Assert(palette["Theme.Description"] is string && palette["Theme.Author"] is string && palette["Theme.Icon"] != null,name);
+                new SubstrateButton { Content = "Button" },
+                new SubstrateTextBox { Text = "Text" },
+                new SubstrateCheckBox { Content = "Check" },
+                new SubstrateComboBox(),
+                new SubstrateContentControl { Content = "Content" },
+                new SubstrateUserControl { Content = new TextBlock { Text = "User content" } },
+                new SubstrateLabelledContent { Label = "Label", Content = "Value" },
+                new SubstrateModernTextBox { Placeholder = "Text" },
+                new SubstrateClock { IsRunning = false },
+                new SubstrateNavigationHost(),
+                new IconBlock(),
+                new IconButton()
+            };
+            var panel = new StackPanel();
+            foreach (var control in controls)
+                panel.Children.Add(control);
+
+            var window = new SubstrateWindow
+            {
+                Content = panel, Width = 400, Height = 500, ShowInTaskbar = false
+            };
+            try
+            {
+                window.Show();
+                Pump();
+                foreach (var control in controls.Prepend(window))
+                {
+                    control.ApplyTemplate();
+                    Assert(control.Template != null, control.GetType().Name + " has no default template");
+                    Assert(control.ReadLocalValue(FrameworkElement.StyleProperty) == DependencyProperty.UnsetValue);
+                }
+
+                var modern = controls.OfType<SubstrateModernTextBox>().Single();
+                var labelled = controls.OfType<SubstrateLabelledContent>().Single();
+                Assert(modern.Template.FindName("PART_ContentHost", modern) is ScrollViewer);
+                Assert(labelled.Template.FindName("LabelContainer", labelled) is Border);
+                // Theme styles must work before any application palette is applied.
+                Assert(app.Resources.MergedDictionaries.Count == 0);
             }
+            finally { window.Close(); }
+        });
+        Test("Clock text tracks native dependency-property updates", () =>
+        {
+            var clock = new SubstrateClock { IsRunning = false, DateFormat = "yyyy-MM-dd", TimeFormat = "HH:mm" };
+            clock.SetValue(SubstrateClock.DateProperty, new DateOnly(2026, 12, 3));
+            clock.SetValue(SubstrateClock.TimeProperty, new DateTime(2026, 12, 3, 11, 30, 0));
+            Assert(clock.DateText == "2026-12-03" && clock.TimeText == "11:30");
+        });
+        Test("ModernTextBox small decimal round-trip and deferred editing", () =>
+        {
+            var box = new SubstrateModernTextBox
+            {
+                InputMode = TextInputMode.Decimal,
+                NumericValue = 0.000000001m
+            };
+            Assert(box.IsNumericValid && box.PendingNumericValue == box.NumericValue);
+            box.InputMode = TextInputMode.Text;
+            box.EditMode = ModernTextEditMode.Deferred;
+            box.CommittedText = "original";
+            box.Text = "edited";
+            Assert(box.HasPendingChanges && box.ConfirmEdit() && box.CommittedText == "edited");
+            box.Text = "discard";
+            box.CancelEdit();
+            Assert(box.Text == "edited" && !box.HasPendingChanges);
+        });
+        Test("Nested navigation hosts use independent services and detach on unload", () =>
+        {
+            var outerService = new NavigationService();
+            var innerService = new NavigationService();
+            var outer = new SubstrateNavigationHost { NavigationService = outerService, Transition = NavigationTransition.None };
+            var inner = new SubstrateNavigationHost { NavigationService = innerService, Transition = NavigationTransition.None };
+            var outerView = new NavigationProbe();
+            var innerView = new NavigationProbe();
+            var template = new DataTemplate(typeof(NavigationProbe))
+            {
+                VisualTree = new FrameworkElementFactory(typeof(ContentControl), "NestedContent")
+            };
+            outer.ContentTemplate = template;
+            var window = new Window { Width = 400, Height = 300, Content = outer, ShowInTaskbar = false };
+            try
+            {
+                window.Show();
+                Pump();
+                Assert(ReferenceEquals(outerService.Presenter, outer));
+                Assert(outerService.NavigateToAsync(outerView).GetAwaiter().GetResult());
+                Pump();
+                var presenter = (ContentPresenter)outer.Template.FindName("PART_Presenter", outer);
+                var nestedContent = (ContentControl)template.FindName("NestedContent", presenter);
+                nestedContent.Content = inner;
+                Pump();
+                Assert(ReferenceEquals(innerService.Presenter, inner));
+                Assert(innerService.NavigateToAsync(innerView).GetAwaiter().GetResult());
+                Assert(ReferenceEquals(inner.Content, innerView) && ReferenceEquals(outer.Content, outerView));
+                nestedContent.Content = null;
+                Pump();
+                Assert(innerService.Presenter == null);
+            }
+            finally { window.Close(); }
+            Pump();
+            Assert(outerService.Presenter == null);
+        });
+        Test("All palettes load and update existing controls at runtime", () =>
+        {
+            ThemeManager.Initialize();
+            var window = new SubstrateWindow { Width = 400, Height = 300, ShowInTaskbar = false };
+            try
+            {
+                window.Show();
+                foreach (var theme in ThemeManager.Themes)
+                {
+                    ThemeManager.Apply(theme.Name);
+                    Pump();
+                    var palette = new ResourceDictionary { Source = theme.ResourceDictionaryUri };
+                    Assert(palette["Substrate.Brush.Foreground"] is Brush && palette["Substrate.CornerRadius"] is CornerRadius, theme.Name);
+                    Assert(!string.IsNullOrWhiteSpace(theme.DisplayName) && theme.Description != null && theme.Author != null && theme.Icon != null, theme.Name);
+                    Assert(ReferenceEquals(ThemeManager.CurrentTheme, theme), theme.Name);
+                    Assert(window.Background is SolidColorBrush actual
+                        && palette["Substrate.Brush.Background"] is SolidColorBrush expected
+                        && actual.Color == expected.Color, theme.Name + " did not update window background");
+                    Assert(app.Resources.MergedDictionaries.Count == 1);
+                }
+            }
+            finally { window.Close(); }
         });
         app.Shutdown(); Console.WriteLine($"{count-failed}/{count} Windows WPF tests passed."); return failed==0?0:1;
     }
@@ -121,3 +214,5 @@ internal sealed class Command : ICommand
     public void Execute(object? p) { Count++; Last=p; }
     public event EventHandler? CanExecuteChanged { add {} remove {} }
 }
+
+internal sealed class NavigationProbe : SubstrateViewModel { }

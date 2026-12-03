@@ -4,7 +4,32 @@ using System.Xml.Linq;
 using Substrate.Core;
 using Substrate.Core.Services;
 using Substrate.Tools.Generation;
-var root=Path.GetFullPath(args.FirstOrDefault() ?? ".");
+static bool IsSolutionRoot(string path) =>
+    File.Exists(Path.Combine(path, "Substrate.sln")) &&
+    File.Exists(Path.Combine(path, "generation.json"));
+
+static string? FindSolutionRoot(string start)
+{
+    for (DirectoryInfo? directory = new(start); directory is not null; directory = directory.Parent)
+    {
+        if (IsSolutionRoot(directory.FullName))
+            return directory.FullName;
+    }
+
+    return null;
+}
+
+var root = args.Length > 0
+    ? Path.GetFullPath(args[0])
+    : FindSolutionRoot(Directory.GetCurrentDirectory()) ?? FindSolutionRoot(AppContext.BaseDirectory);
+
+if (root is null || !IsSolutionRoot(root))
+{
+    Console.Error.WriteLine(root is null
+        ? "Could not locate Substrate.sln and generation.json. Pass the solution directory as the first argument."
+        : $"Expected Substrate.sln and generation.json in '{root}'. Pass the solution directory as the first argument.");
+    return 2;
+}
 var results=new List<(string,bool)>();
 void Test(string name,Action action) { try { action(); results.Add((name,true)); System.Console.WriteLine("PASS "+name); } catch(Exception e) { results.Add((name,false)); System.Console.WriteLine("FAIL "+name+": "+e); } }
 void Assert(bool value,string message="Assertion failed") { if(!value) throw new Exception(message); }

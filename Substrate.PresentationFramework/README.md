@@ -55,9 +55,13 @@ ThemeManager.Initialize(Theme.Dark);
 
 The framework provides `Property.Register<T, TOwner>()` and generated control helpers such as `Get<T>()` and `Set(...)` for handwritten partial controls. WPF remains the source of truth for dependency-property values, bindings and metadata.
 
-## What's coming in alpha.2?
+## New in 0.1.0-alpha.2
 
-The current development plan includes additional handwritten controls, control styles and palette refinements. **These are not guaranteed features of the currently published alpha.1 package.** Consult release notes after alpha.2 is published.
+This preview includes ModernTextBox with deferred and numeric editing, Clock,
+LabelledContent, updated built-in palettes and migrated framework control styles.
+
+Material Symbols Outlined is distributed under Apache 2.0. The package includes
+the licence and attribution in its `licenses/` directory.
 
 ## Related packages
 

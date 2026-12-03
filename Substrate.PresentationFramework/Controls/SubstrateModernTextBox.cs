@@ -363,9 +363,12 @@ public class SubstrateModernTextBox : SubstrateTextBox
     private bool HasNumericBinding => BindingOperations.IsDataBound(this, NumericValueProperty);
     private CultureInfo NumberCulture => CultureInfo.CurrentCulture;
 
+    // Use fixed-point text when no scale is specified so small decimals round-trip.
+    private const string FlexibleDecimalFormat = "0.############################";
+
     private string FormatNumber(decimal? value) => value is null ? string.Empty :
         value.Value.ToString(InputMode == TextInputMode.Integer ? "0" :
-            DecimalPlaces is int places ? "F" + places : "G29", NumberCulture);
+            DecimalPlaces is int places ? "F" + places : FlexibleDecimalFormat, NumberCulture);
 
     private bool TryNumber(string text, out decimal value) => decimal.TryParse(text,
         InputMode == TextInputMode.Integer ? NumberStyles.Integer : NumberStyles.AllowLeadingSign | NumberStyles.AllowDecimalPoint | NumberStyles.AllowLeadingWhite | NumberStyles.AllowTrailingWhite,
@@ -462,13 +465,17 @@ public class SubstrateModernTextBox : SubstrateTextBox
 
     protected override void OnPreviewKeyDown(KeyEventArgs e)
     {
-        if (InputMode != TextInputMode.Text && Keyboard.Modifiers == ModifierKeys.None &&
+        if (InputMode != TextInputMode.Text && e.KeyboardDevice.Modifiers == ModifierKeys.None &&
             (e.Key == Key.Up || e.Key == Key.Down) && Spin(e.Key == Key.Up ? 1 : -1))
         { e.Handled = true; return; }
-        if (EditMode == ModernTextEditMode.Deferred && Keyboard.Modifiers == ModifierKeys.None)
+        if (EditMode == ModernTextEditMode.Deferred && e.KeyboardDevice.Modifiers == ModifierKeys.None)
         {
-            if (e.Key == Key.Enter && CommitOnEnter && !AcceptsReturn && CanConfirm)
-            { ConfirmEdit(); e.Handled = true; return; }
+            if (e.Key == Key.Enter && CommitOnEnter && !AcceptsReturn && HasPendingChanges)
+            {
+                ConfirmEdit();
+                e.Handled = true;
+                return;
+            }
             if (e.Key == Key.Escape && CancelOnEscape && HasPendingChanges)
             { CancelEdit(); e.Handled = true; return; }
         }

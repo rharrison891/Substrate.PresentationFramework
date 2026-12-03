@@ -27,10 +27,12 @@ public class SubstrateClock : SubstrateControl
     #region Dependency Properties
 
     public static readonly DependencyProperty DateProperty =
-        Property.Register<DateOnly, SubstrateClock>();
+        Property.Register<DateOnly, SubstrateClock>(
+            callbacks: PropertyCallbacks.Changed);
 
     public static readonly DependencyProperty TimeProperty =
-        Property.Register<DateTime, SubstrateClock>();
+        Property.Register<DateTime, SubstrateClock>(
+            callbacks: PropertyCallbacks.Changed);
 
     public static readonly DependencyProperty DateFormatProperty =
         Property.Register<string, SubstrateClock>(
@@ -114,21 +116,13 @@ public class SubstrateClock : SubstrateControl
     public DateOnly Date
     {
         get => Get<DateOnly>();
-        set
-        {
-            Set(value);
-            UpdateFormattedText();
-        }
+        set => Set(value);
     }
 
     public DateTime Time
     {
         get => Get<DateTime>();
-        set
-        {
-            Set(value);
-            UpdateFormattedText();
-        }
+        set => Set(value);
     }
 
     public string DateText =>
@@ -259,15 +253,13 @@ public class SubstrateClock : SubstrateControl
         UpdateTimerState();
     }
 
-    private void OnDateFormatChanged(string oldValue, string newValue)
-    {
-        UpdateFormattedText();
-    }
+    private void OnDateChanged(DateOnly oldValue, DateOnly newValue) => UpdateDateText();
 
-    private void OnTimeFormatChanged(string oldValue, string newValue)
-    {
-        UpdateFormattedText();
-    }
+    private void OnTimeChanged(DateTime oldValue, DateTime newValue) => UpdateTimeText();
+
+    private void OnDateFormatChanged(string oldValue, string newValue) => UpdateDateText();
+
+    private void OnTimeFormatChanged(string oldValue, string newValue) => UpdateTimeText();
 
     #endregion
 
@@ -322,8 +314,6 @@ public class SubstrateClock : SubstrateControl
             DateProperty,
             DateOnly.FromDateTime(now));
 
-        UpdateFormattedText();
-
         var remainingTicks = TimeSpan.TicksPerSecond
             - (DateTime.Now.Ticks % TimeSpan.TicksPerSecond);
 
@@ -347,18 +337,11 @@ public class SubstrateClock : SubstrateControl
         }
     }
 
-    private void UpdateFormattedText()
-    {
-        var culture = CultureInfo.CurrentCulture;
+    private void UpdateDateText() =>
+        SetValue(DateTextPropertyKey, FormatValue(Date, DateFormat, CultureInfo.CurrentCulture));
 
-        SetValue(
-            DateTextPropertyKey,
-            FormatValue(Date, DateFormat, culture));
-
-        SetValue(
-            TimeTextPropertyKey,
-            FormatValue(Time, TimeFormat, culture));
-    }
+    private void UpdateTimeText() =>
+        SetValue(TimeTextPropertyKey, FormatValue(Time, TimeFormat, CultureInfo.CurrentCulture));
 
     private static string FormatValue(
         IFormattable value,

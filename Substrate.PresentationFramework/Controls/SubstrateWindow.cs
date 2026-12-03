@@ -20,7 +20,6 @@ public partial class SubstrateWindow
         WindowChrome.SetWindowChrome(this, new()
         {
             CaptionHeight = 30d,
-            ResizeBorderThickness = BorderThickness,
             GlassFrameThickness = new(0),
             CornerRadius = CornerRadius,
         });

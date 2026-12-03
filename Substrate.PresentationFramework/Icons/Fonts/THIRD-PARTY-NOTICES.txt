@@ -1,0 +1,11 @@
+Material Symbols Outlined
+Copyright 2026 Google LLC. All Rights Reserved.
+Licensed under the Apache License, Version 2.0. See Apache-2.0.txt.
+
+Upstream: https://github.com/google/material-design-icons
+License information: https://developers.google.com/fonts/docs/material_symbols
+
+Included font variants:
+- MaterialSymbolsOutlined-Regular.ttf
+- MaterialSymbolsOutlined_48pt-Regular.ttf (48pt instance)
+- MaterialSymbolsOutlined_Filled_48pt-Regular.ttf (48pt filled instance)

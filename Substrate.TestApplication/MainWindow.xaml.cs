@@ -16,14 +16,8 @@ public sealed class DemoViewModel : SubstrateObject
     public ICommand ClickedCommand { get; }
     public DemoViewModel()
     {
-        ChangedCommand = new DemoCommand(p => Status = "TextChanged received: " + p?.GetType().Name);
-        ClickedCommand = new DemoCommand(p => Status = "Click received: " + p?.GetType().Name);
+        ChangedCommand = new SubstrateCommand(p => Status = "TextChanged received: " + p?.GetType().Name);
+        ClickedCommand = new SubstrateCommand(p => Status = "Click received: " + p?.GetType().Name);
         Name = "Edit this text";
     }
-}
-internal sealed class DemoCommand(Action<object?> execute) : ICommand
-{
-    public bool CanExecute(object? parameter) => true;
-    public void Execute(object? parameter) => execute(parameter);
-    public event EventHandler? CanExecuteChanged { add { } remove { } }
 }

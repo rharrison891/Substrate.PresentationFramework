@@ -23,6 +23,8 @@
 	</PropertyGroup>
 	<ItemGroup>
 		<None Include="README.md" Pack="true" PackagePath="/" />
+		<None Update="Icons/Fonts/Apache-2.0.txt" Pack="true" PackagePath="licenses/" />
+		<None Update="Icons/Fonts/THIRD-PARTY-NOTICES.txt" Pack="true" PackagePath="licenses/" />
 	</ItemGroup>
 	<ItemGroup>
 		<None Remove="Icons\Fonts\MaterialSymbolsOutlined-Regular.ttf" />

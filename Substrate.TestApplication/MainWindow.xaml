@@ -4,6 +4,7 @@
                    xmlns:s="https://substrate.dev/wpf"
                    Title="Substrate — native WPF verification"
                    xmlns:i="clr-namespace:Substrate.PresentationFramework.Icons;assembly=Substrate.PresentationFramework"
+                   ShowThemeSwitch="True"
                    Width="680"
                    Height="440">
     <StackPanel Margin="24">
@@ -12,9 +13,16 @@
                    Margin="0,0,0,16" />
         <TextBlock Text="Native templates, automatic styles, standard binding and ICommand."
                    TextWrapping="Wrap" />
-        <TextBlock FontSize="48"
-                   FontFamily="{StaticResource MaterialOutlined }"
-                   Text="&#xE8B8;" />
+        <s:IconBlock FontSize="48"
+                     Icon="{i:Material Icon=Settings}"
+                     HorizontalContentAlignment="Left" />
+        <s:SubstrateLabelledContent Label="Clock">
+            <s:SubstrateClock HorizontalAlignment="Left" />
+        </s:SubstrateLabelledContent>
+        <s:SubstrateModernTextBox Placeholder="Enter a value"
+                                 InputMode="Decimal"
+                                 ShowCharacterCount="True"
+                                 Margin="0,8" />
         <s:SubstrateTextBox Margin="0,16,0,8"
                             Text="{Binding Name, UpdateSourceTrigger=PropertyChanged}"
                             TextChangedCommand="{Binding ChangedCommand}" />

@@ -11,6 +11,13 @@ namespace Substrate.PresentationFramework.Controls;
 /// </summary>
 public class SubstrateLabelledContent : SubstrateContentControl
 {
+    static SubstrateLabelledContent()
+    {
+        DefaultStyleKeyProperty.OverrideMetadata(
+            typeof(SubstrateLabelledContent),
+            new FrameworkPropertyMetadata(typeof(SubstrateLabelledContent)));
+    }
+
     #region Dependency Properties
 
     public static readonly DependencyProperty LabelProperty =

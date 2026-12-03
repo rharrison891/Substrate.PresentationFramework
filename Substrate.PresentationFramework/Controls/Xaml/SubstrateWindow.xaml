@@ -63,7 +63,7 @@
 
                             </StackPanel>
                             <TextBlock Grid.Column="1"
-                                       Foreground="{DynamicResource Substrate.Brush.Foreground}"
+                                       Foreground="{DynamicResource Substrate.Brush.SelectionForeground}"
                                        VerticalAlignment="Center"
                                        Text="{TemplateBinding Title}"
                                        FontSize="{TemplateBinding FontSize}" />
@@ -82,14 +82,17 @@
                                 <StackPanel Orientation="Horizontal"
                                             VerticalAlignment="Center">
                                     <s:IconButton Icon="{i:Mdl2 Icon=ChromeMinimize}"
+                                                  Foreground="{DynamicResource Substrate.Brush.SelectionForeground}"
                                                   HoverForeground="{DynamicResource Substrate.Brush.Background}"
                                                   Command="{x:Static SystemCommands.MinimizeWindowCommand}" />
                                     <s:IconButton Icon="{i:Mdl2 Icon=ChromeMaximize}"
+                                                  Foreground="{DynamicResource Substrate.Brush.SelectionForeground}"
                                                   Margin="2,0"
                                                   x:Name="PART_MaxResIcon"
                                                   HoverForeground="{DynamicResource Substrate.Brush.Background}"
                                                   Command="{x:Static SystemCommands.MaximizeWindowCommand}" />
                                     <s:IconButton Icon="{i:Mdl2 Icon=ChromeClose}"
+                                                  Foreground="{DynamicResource Substrate.Brush.SelectionForeground}"
                                                   HoverForeground="Red"
                                                   Command="{x:Static SystemCommands.CloseWindowCommand}" />
                                 </StackPanel>

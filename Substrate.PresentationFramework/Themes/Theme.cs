@@ -77,6 +77,14 @@ public sealed class Theme
             Source = ResourceDictionaryUri
         };
 
+        LoadMetadata(dictionary);
+    }
+
+    internal void LoadMetadata(ResourceDictionary dictionary)
+    {
+        if (IsMetadataLoaded)
+            return;
+
         DisplayName = dictionary["Theme.DisplayName"] as string ?? Name;
         Description = dictionary["Theme.Description"] as string;
         Author = dictionary["Theme.Author"] as string;
