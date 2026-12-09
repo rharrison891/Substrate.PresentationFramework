@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Data;
@@ -14,11 +15,53 @@ using P=Substrate.PresentationFramework.Properties.Property;
 namespace Substrate.WpfTests;
 internal static partial class Program
 {
+    private static readonly TimeSpan TestTimeout = TimeSpan.FromSeconds(60);
+
     [STAThread]
     private static int Main()
     {
         var app=new Application { ShutdownMode=ShutdownMode.OnExplicitShutdown }; var failed=0; var count=0;
-        void Test(string name,Action test) { count++; try { test(); Console.WriteLine("PASS "+name); } catch(Exception e) { failed++; Console.WriteLine("FAIL "+name+": "+e); } }
+        void Test(string name, Action test)
+        {
+            count++;
+            Console.WriteLine($"START {name} (timeout {TestTimeout.TotalSeconds:F0}s)");
+            Console.Out.Flush();
+
+            var elapsed = Stopwatch.StartNew();
+            var completionLock = new object();
+            var completed = false;
+            // A blocked STA cannot service a dispatcher timer or clean up safely.
+            using var watchdog = new System.Threading.Timer(_ =>
+            {
+                lock (completionLock)
+                {
+                    if (completed)
+                        return;
+
+                    Console.Error.WriteLine($"TIMEOUT {name} ({elapsed.Elapsed.TotalSeconds:F3}s elapsed, limit {TestTimeout.TotalSeconds:F0}s)");
+                    Console.Error.Flush();
+                    Environment.Exit(1);
+                }
+            }, null, TestTimeout, Timeout.InfiniteTimeSpan);
+
+            Exception? failure = null;
+            try { test(); }
+            catch (Exception exception) { failure = exception; }
+
+            lock (completionLock)
+            {
+                completed = true;
+                elapsed.Stop();
+            }
+
+            if (failure is null)
+                Console.WriteLine($"PASS {name} ({elapsed.Elapsed.TotalSeconds:F3}s)");
+            else
+            {
+                failed++;
+                Console.WriteLine($"FAIL {name} ({elapsed.Elapsed.TotalSeconds:F3}s): {failure}");
+            }
+        }
         Test("Native DP defaults, access, callback, coercion, validation, inheritance and clear",()=>{
             var p=new DerivedProbe(); Assert(p.Number==3); p.Number=7; Assert(p.Number==7 && p.LastOld==3 && p.LastNew==7);
             p.Number=40; Assert(p.Number==10); try { p.Number=-1; throw new Exception("Validation ignored"); } catch(ArgumentException) { }
