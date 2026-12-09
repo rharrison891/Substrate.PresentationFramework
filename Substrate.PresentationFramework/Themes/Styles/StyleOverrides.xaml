@@ -16,6 +16,9 @@
         <ResourceDictionary Source="/Substrate.PresentationFramework;component/Themes/Styles/Slider.xaml" />
         <ResourceDictionary Source="/Substrate.PresentationFramework;component/Themes/Styles/StatusBar.xaml" />
         <ResourceDictionary Source="/Substrate.PresentationFramework;component/Themes/Styles/ToolTip.xaml" />
+        <ResourceDictionary Source="/Substrate.PresentationFramework;component/Themes/Styles/TextEditors.xaml" />
+        <ResourceDictionary Source="/Substrate.PresentationFramework;component/Themes/Styles/Tabs.xaml" />
+        <ResourceDictionary Source="/Substrate.PresentationFramework;component/Themes/Styles/TreeView.xaml" />
         <ResourceDictionary Source="/Substrate.PresentationFramework;component/Themes/Styles/SubstrateListBoxItem.xaml" />
         <ResourceDictionary Source="/Substrate.PresentationFramework;component/Themes/Styles/SubstrateListBox.xaml" />
     </ResourceDictionary.MergedDictionaries>

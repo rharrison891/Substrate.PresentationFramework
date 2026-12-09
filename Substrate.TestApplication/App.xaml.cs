@@ -1,9 +1,11 @@
 using Microsoft.Extensions.DependencyInjection;
 using Substrate.DependencyInjection;
-using Substrate.DeveloperTools.DependencyInjection;
 using Substrate.PresentationFramework.Themes;
-using Substrate.TestApplication.DeveloperTools;
 using System.Windows;
+#if DEBUG
+using Substrate.DeveloperTools.DependencyInjection;
+using Substrate.TestApplication.DeveloperTools;
+#endif
 
 namespace Substrate.TestApplication;
 

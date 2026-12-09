@@ -1,87 +1,70 @@
 # Substrate
 
-**A modular .NET 10 foundation for WPF applications.** Substrate combines presentation-independent MVVM infrastructure, native WPF control extensions, themes, icons and navigation, with optional Microsoft dependency injection integration.
+Substrate is a modular .NET 10 foundation for WPF applications. It combines
+observable view models, native WPF controls, theme palettes, icons, navigation
+and overlays. The published baseline for this repository is `0.1.0-alpha.3`.
 
-> **Status:** Early-access / alpha. APIs and behaviour may change. The published package version in the source snapshot reviewed for this README is `0.1.0-alpha.1`; alpha.2 is in preparation.
-
-## Packages
-
-| NuGet package | Purpose |
+| Package | Purpose |
 | --- | --- |
-| [`Substrate.Core`](https://www.nuget.org/packages/Substrate.Core) | Observable objects, navigation contracts and services, view-model infrastructure |
-| [`Substrate.PresentationFramework`](https://www.nuget.org/packages/Substrate.PresentationFramework) | Native WPF-derived controls, property helpers, themes, icons, animations and navigation host |
-| [`Substrate.DependencyInjection`](https://www.nuget.org/packages/Substrate.DependencyInjection) | Optional integration with `Microsoft.Extensions.DependencyInjection` |
+| [Substrate.Core](https://www.nuget.org/packages/Substrate.Core) | Observable objects, commands, navigation and overlay contracts |
+| [Substrate.PresentationFramework](https://www.nuget.org/packages/Substrate.PresentationFramework) | Native control subclasses, property helpers, themes, icons, animations and WPF hosts |
+| [Substrate.DependencyInjection](https://www.nuget.org/packages/Substrate.DependencyInjection) | Microsoft DI registration for navigation, overlays and view-model creation |
+| [Substrate.DeveloperTools](https://www.nuget.org/packages/Substrate.DeveloperTools) | Optional console and extensible diagnostic tools |
 
-## Getting started
+## Quick start
 
-For a WPF application targeting **`net10.0-windows`** with `<UseWPF>true</UseWPF>`:
+Target `net10.0-windows` and set `<UseWPF>true</UseWPF>` in the application
+project.
 
 ```powershell
-dotnet add package Substrate.PresentationFramework --prerelease
+dotnet add package Substrate.PresentationFramework --version 0.1.0-alpha.3
 ```
-
-Use Substrate controls in XAML:
 
 ```xml
 <Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:s="https://substrate.dev/wpf"
-        Title="Substrate example" Width="400" Height="200">
-    <Grid>
-        <s:SubstrateButton Content="Hello Substrate"
-                           Width="160" Height="36" />
-    </Grid>
+        Title="Search" Width="400" Height="160">
+    <StackPanel Margin="16">
+        <s:SubstrateModernTextBox Placeholder="Search"
+                                  AutomationProperties.Name="Search query"
+                                  LeadingIcon="{s:Material Icon=Search}"
+                                  ShowClearButton="True" />
+    </StackPanel>
 </Window>
 ```
 
-Substrate controls retain their native WPF inheritance and familiar binding model. More advanced features are opt-in.
+Controls discover their default styles through WPF. Call
+`ThemeManager.Initialize(Theme.Dark)` at startup to apply a palette to the
+application, then switch at runtime with `ThemeManager.Apply("Light")`.
 
-## Key capabilities
+## Guides
 
-- **Observable view models:** `SubstrateObject` with convention-based `Get<T>()` and `Set(...)` property helpers.
-- **WPF dependency properties:** concise registration through `Property.Register<T, TOwner>()` with optional callbacks.
-- **Generated native control subclasses:** source code is checked in; consuming applications do **not** need Roslyn or source generators.
-- **Themes:** built-in Default, Light, Dark, Spring, Summer, Autumn and Winter palettes; runtime switching through `ThemeManager`.
-- **Icons and navigation:** unified icon infrastructure, animated navigation host and view-model navigation services.
-- **Optional DI:** register Substrate navigation services using `services.AddSubstrate()`.
+- [WPF, MVVM, navigation, DI and overlays](docs/USAGE.md)
+- [Observable and dependency property infrastructure](docs/PROPERTY-INFRASTRUCTURE.md)
+- [Framework review and control coverage](docs/FRAMEWORK-REVIEW.md)
+- [Verification and release process](docs/RELEASE.md)
 
-> **Alpha.2 work in progress:** Additional controls and revised Studio palettes are being integrated and reviewed. They are not documented here as shipped features until the release is published.
+## Build and verify
 
-## Solution layout
-
-| Project | Role |
-| --- | --- |
-| `Substrate.Core` | Presentation-independent application infrastructure |
-| `Substrate.PresentationFramework` | WPF-specific framework and XAML resources |
-| `Substrate.DependencyInjection` | Optional DI integration |
-| `Substrate.Tools.Generation` | Roslyn-based discovery, rules and deterministic generation |
-| `Substrate.Tools.Console` | Generation and validation CLI |
-| `Substrate.Tests` | Portable regression executable |
-| `Substrate.WpfTests` | Windows WPF integration executable |
-| `Substrate.TestApplication` | Framework consumer test application |
-
-## Building and verifying
-
-Requires the **.NET 10 SDK** and Windows Desktop development tooling. On Windows:
+Run on Windows with the .NET 10 SDK.
 
 ```powershell
-dotnet build Substrate.sln -m:1
-dotnet run --no-build --project Substrate.Tests -- .
-dotnet run --no-build --project Substrate.WpfTests
+./scripts/verify.ps1
+./scripts/release.ps1
 ```
 
-The test projects above are standalone executables, **not** `dotnet test` adapter projects. WPF integration tests require an interactive Windows desktop.
+The first command builds and runs both regression executables plus staged
+generation validation. The second builds Release, packs the libraries and
+tests a fresh package consumer in Debug and Release. WPF checks require a
+Windows desktop.
 
-For generator usage, regeneration ownership and deeper architecture details, see the repository's [`docs`](docs/) and existing development report.
+`Substrate.Tools.Generation` and `Substrate.Tools.Console` own the checked-in
+control output. Use the generator's `preview` and `validate --build` commands
+to review changes. Add control behavior in handwritten partials and compose
+styles in the handwritten dictionaries. Consumers use the compiled assemblies
+and resources.
 
-## Documentation
-
-[Substrate documentation](https://substratesolutions.co.uk) · [NuGet packages](https://www.nuget.org/profiles/Substrate)
-
-## Contributing and licence
-
-Issues and suggestions are welcome once the repository is public. **Before publishing this repository, select and add an explicit `LICENSE` file and verify the licensing of bundled icon fonts and other third-party assets.** Until then, do not assume an open-source licence has been granted.
-
-## Release status
-
-This README describes the architecture verified in the provided source snapshot. Update the release version, test results and newly migrated alpha.2 features after the release-candidate build and review.
+The bundled Material Symbols fonts carry the Apache 2.0 licence and attribution
+in the PresentationFramework package. The repository needs an explicit
+licence for the framework before public source redistribution.

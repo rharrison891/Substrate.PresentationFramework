@@ -1,3 +1,10 @@
+[CmdletBinding()]
+param(
+    [ValidateSet('Debug', 'Release')]
+    [string]$Configuration = 'Debug',
+    [switch]$Rebuild
+)
+
 $ErrorActionPreference = 'Stop'
 function Run-DotNet {
     & dotnet @args
@@ -5,11 +12,13 @@ function Run-DotNet {
 }
 Push-Location (Split-Path $PSScriptRoot -Parent)
 try {
-    Run-DotNet build Substrate.sln "-m:1"
-    Run-DotNet run --no-build --project Substrate.Tests -- .
-    Run-DotNet run --no-build --project Substrate.Tools.Console -- validate --build
+    $buildArguments = @('build', 'Substrate.sln', '-m:1', '-c', $Configuration)
+    if ($Rebuild) { $buildArguments += '--no-incremental' }
+    Run-DotNet @buildArguments
+    Run-DotNet run --no-build -c $Configuration --project Substrate.Tests -- .
+    Run-DotNet run --no-build -c $Configuration --project Substrate.Tools.Console -- validate --build
     if ($IsWindows -or $env:OS -eq 'Windows_NT') {
-        Run-DotNet run --no-build --project Substrate.WpfTests
+        Run-DotNet run --no-build -c $Configuration --project Substrate.WpfTests
     } else {
         Write-Host 'Windows WPF runtime tests were not run: this host is not Windows.'
     }

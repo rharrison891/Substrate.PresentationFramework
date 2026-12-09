@@ -1,5 +1,8 @@
 name: Verify Substrate
-on: [push, pull_request]
+on:
+  push:
+    branches: ['**']
+  pull_request:
 jobs:
   windows:
     runs-on: windows-latest
@@ -11,3 +14,6 @@ jobs:
       - name: Build, regenerate validation and integration tests
         shell: pwsh
         run: ./scripts/verify.ps1
+      - name: Verify Release packages and their consumers
+        shell: pwsh
+        run: ./scripts/release.ps1

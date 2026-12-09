@@ -8,6 +8,8 @@ Optional `Microsoft.Extensions.DependencyInjection` integration for Substrate ap
 
 - `AddSubstrate()` for default Substrate service registration.
 - `AddSubstrateNavigation()` for navigation-only registration.
+- `AddSubstrateOverlays()` for a scoped overlay service.
+- `AddSubstrateOverlay<T>()` and `AddSubstrateDeveloperConsole<T>()` for optional overlay types.
 - DI-aware view-model creation through `IViewModelFactory`.
 - Integration with the `Substrate.Core` navigation service.
 
@@ -31,7 +33,16 @@ using var provider = services.BuildServiceProvider();
 var navigation = provider.GetRequiredService<INavigationService>();
 ```
 
-`AddSubstrate()` calls `AddSubstrateNavigation()`. Navigation registration uses `TryAddSingleton`, so existing registrations can be supplied before calling it.
+`AddSubstrate()` calls `AddSubstrateNavigation()` and
+`AddSubstrateOverlays()`. Navigation registration uses `TryAddSingleton`,
+so applications can register scoped navigation and a scoped
+`IViewModelFactory` first if each window hosts its own navigation stack.
+Each navigation service supports one attached presenter.
+
+Create a scope per WPF window. Resolve the window, its `IOverlayService`,
+its `IEnumerable<IOverlayable>` and optional `IDeveloperConsole` in the same
+scope. Dispose the scope after the window closes. The developer console
+implementation lives in the optional `Substrate.DeveloperTools` package.
 
 Register your own view models and application services with the same service collection. This package does not require a WPF application; the WPF navigation host lives in `Substrate.PresentationFramework`.
 

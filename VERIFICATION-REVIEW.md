@@ -1,5 +1,7 @@
 # Verification review
 
+This report records an earlier archive review. See the [current verification and release guide](docs/RELEASE.md) for the scripts in this repository.
+
 The supplied archive predates the latest GitHub workflow changes: it contains verify.yml but not publish.yml. Apply the changed-files ZIP over your current solution root; do not replace your current repository or publishing workflow.
 
 ## Changes

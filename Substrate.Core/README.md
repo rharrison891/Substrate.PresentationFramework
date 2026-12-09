@@ -8,9 +8,11 @@ Presentation-independent infrastructure for applications built with Substrate.
 
 - `SubstrateObject`: observable property storage and `INotifyPropertyChanged` support.
 - `ObservableProperty`: optional registered metadata, defaults and convention-based callbacks.
+- `SubstrateCommand<T>` and `AsyncSubstrateCommand<T>`: typed commands with execution-state notifications and cooperative cancellation for asynchronous work.
 - `SubstrateViewModel`: base view-model lifecycle infrastructure.
 - `INavigationService` / `NavigationService`: asynchronous view-model navigation, history, back/forward and refresh support.
 - Navigation entries, navigation modes and view-model factory contracts.
+- `IOverlayService`, `IOverlayable` and `IDeveloperConsole`: portable overlay contracts.
 
 ## Install
 
@@ -35,7 +37,19 @@ public sealed class CustomerViewModel : SubstrateObject
 }
 ```
 
-The property helpers raise change notifications when values change. Registered metadata is optional; the framework stores values per instance.
+The property helpers store typed values per instance and raise
+`PropertyChanged` when the effective value changes. To declare a default or
+callbacks, register metadata in a static field such as
+`ObservableProperty.Register<int, CustomerViewModel>(0, name: "Count")`.
+The wrapper for `Count` uses `Get<int>()` and `Set(value)`. Both methods infer
+the property name from the caller.
+
+Use named delegates or the optional `PropertyCallbacks` flags. For example,
+`Changed` discovers `void OnCountChanged(int oldValue, int newValue)` declared
+on the registration owner. `Validate` expects a static predicate, `Coerce`
+an instance function from the property type to itself, and `Changing` an
+instance callback before storage. Read-only CLR properties can use a private
+setter or an owner method that calls `Set(value, nameof(PropertyName))`.
 
 ## Navigation
 

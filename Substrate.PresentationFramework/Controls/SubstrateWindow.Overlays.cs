@@ -41,6 +41,7 @@ public partial class SubstrateWindow
 	private void InitializeOverlays()
 	{
 		OverlayItems.CollectionChanged += OnOverlayItemsCollectionChanged;
+		Closed += OnOverlayWindowClosed;
 
 #if DEBUG
         SetCurrentValue(CanShowDevConsoleProperty, true);
@@ -67,6 +68,12 @@ public partial class SubstrateWindow
 		NotifyCollectionChangedEventArgs e)
 	{
 		SynchronizeOverlayItems();
+	}
+
+	private void OnOverlayWindowClosed(object? sender, EventArgs e)
+	{
+		OverlayItems.CollectionChanged -= OnOverlayItemsCollectionChanged;
+		DetachOverlayPresenter();
 	}
 
 	private void SynchronizeOverlayItems()
@@ -177,10 +184,14 @@ public partial class SubstrateWindow
     }
 
     #endregion
-    partial void BeforeApplyTemplate()
+
+	partial void BeforeApplyTemplate() => DetachOverlayPresenter();
+
+	private void DetachOverlayPresenter()
 	{
-		_overlayPresenter?.Children.Clear();
+		var presenter = _overlayPresenter;
 		_overlayPresenter = null;
+		presenter?.Children.Clear();
 	}
 
 	partial void AfterApplyTemplate()

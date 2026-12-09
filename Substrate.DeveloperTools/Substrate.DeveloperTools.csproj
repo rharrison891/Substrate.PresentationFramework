@@ -12,9 +12,11 @@
 			diagnostic tools for Substrate WPF applications.
 		</Description>
 		<PackageTags>Substrate;WPF;Diagnostics;DeveloperTools</PackageTags>
+		<PackageReadmeFile>README.md</PackageReadmeFile>
 	</PropertyGroup>
 
 	<ItemGroup>
+		<None Update="README.md" Pack="true" PackagePath="/" />
 		<ProjectReference Include="..\Substrate.Core\Substrate.Core.csproj" />
 		<ProjectReference Include="..\Substrate.PresentationFramework\Substrate.PresentationFramework.csproj" />
 		<ProjectReference Include="..\Substrate.DependencyInjection\Substrate.DependencyInjection.csproj" />

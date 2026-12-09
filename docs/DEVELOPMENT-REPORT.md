@@ -1,5 +1,7 @@
 # Development report
 
+This report records an earlier snapshot. See the [framework review](FRAMEWORK-REVIEW.md) for the alpha.3 review and current validation.
+
 Prepared 29 November 2026. Final target: .NET 10 / net10.0-windows; validation host: Linux x64 with SDK 10.0.100 and Windows Desktop reference pack 10.0.0. This report distinguishes executed checks from implemented Windows-only checks. The source solution is the deliverable; generated binaries and build intermediates are intentionally omitted.
 
 ## Result and scope

@@ -12,7 +12,7 @@
         <Setter Property="Foreground"
                 Value="{DynamicResource Substrate.Brush.Foreground}" />
         <Setter Property="Padding"
-                Value="12,8" />
+                Value="{DynamicResource Substrate.Spacing.Normal}" />
         <Setter Property="HorizontalContentAlignment"
                 Value="Stretch" />
         <Setter Property="VerticalContentAlignment"
@@ -25,7 +25,7 @@
                     <Border x:Name="Root"
                             Background="{TemplateBinding Background}"
                             Padding="{TemplateBinding Padding}"
-                            CornerRadius="3"
+                            CornerRadius="{Binding Path=(s:SubstrateComboBoxItem.CornerRadius), RelativeSource={RelativeSource TemplatedParent}}"
                             Margin="2"
                             TextElement.Foreground="{TemplateBinding Foreground}">
 
@@ -56,6 +56,11 @@
                                     Value="{DynamicResource Substrate.Brush.SelectionForeground}" />
                         </Trigger>
 
+                        <Trigger Property="IsKeyboardFocusWithin" Value="True">
+                            <Setter TargetName="Root" Property="BorderBrush" Value="{DynamicResource Substrate.Brush.Focus}" />
+                            <Setter TargetName="Root" Property="BorderThickness" Value="1" />
+                        </Trigger>
+
                         <Trigger Property="IsEnabled"
                                  Value="False">
                             <Setter TargetName="Root"
@@ -69,6 +74,10 @@
         </Setter>
     </Style>
 
+    <Style TargetType="{x:Type s:SubstrateComboBoxItem}"
+           BasedOn="{StaticResource SubstrateComboBoxItemStyle}">
+        <Setter Property="CornerRadius" Value="{DynamicResource Substrate.CornerRadius}" />
+    </Style>
 
     <!-- Dropdown toggle -->
 
@@ -138,7 +147,9 @@
         <Setter Property="SelectionBrush"
                 Value="{DynamicResource Substrate.Brush.Selection}" />
         <Setter Property="SelectionOpacity"
-                Value="0.3" />
+                Value="1" />
+        <Setter Property="SelectionTextBrush"
+                Value="{DynamicResource Substrate.Brush.SelectionForeground}" />
         <Setter Property="CaretBrush"
                 Value="{DynamicResource Substrate.Brush.Foreground}" />
 
@@ -169,6 +180,9 @@
 
         <Setter Property="BorderThickness"
                 Value="1" />
+        <Setter Property="CornerRadius" Value="{DynamicResource Substrate.CornerRadius}" />
+        <Setter Property="HoverBackground" Value="{DynamicResource Substrate.Brush.Surface}" />
+        <Setter Property="HoverForeground" Value="{DynamicResource Substrate.Brush.Foreground}" />
         <Setter Property="Padding"
                 Value="16,10" />
         <Setter Property="MinHeight"
@@ -179,14 +193,13 @@
         <Setter Property="VerticalContentAlignment"
                 Value="Center" />
 
-        <Setter Property="ItemContainerStyle"
-                Value="{StaticResource SubstrateComboBoxItemStyle}" />
-
         <Setter Property="ScrollViewer.VerticalScrollBarVisibility"
                 Value="Auto" />
 
         <Setter Property="ScrollViewer.HorizontalScrollBarVisibility"
                 Value="Auto" />
+        <Setter Property="ScrollViewer.CanContentScroll" Value="True" />
+        <Setter Property="ScrollViewer.PanningMode" Value="Both" />
 
         <Setter Property="MaxDropDownHeight"
                 Value="320" />
@@ -201,7 +214,7 @@
                                 Background="{TemplateBinding Background}"
                                 BorderBrush="{TemplateBinding BorderBrush}"
                                 BorderThickness="{TemplateBinding BorderThickness}"
-                                CornerRadius="4">
+                                CornerRadius="{TemplateBinding CornerRadius}">
 
                             <Grid>
 
@@ -249,21 +262,23 @@
                                IsOpen="{TemplateBinding IsDropDownOpen}"
                                AllowsTransparency="True"
                                Focusable="False"
-                               PopupAnimation="Fade">
+                               PopupAnimation="{DynamicResource {x:Static SystemParameters.ComboBoxPopupAnimationKey}}">
 
                             <Border x:Name="DropDownBorder"
                                     Background="{DynamicResource Substrate.Brush.Surface}"
                                     BorderBrush="{DynamicResource Substrate.Brush.Border}"
                                     BorderThickness="1"
-                                    CornerRadius="4"
-                                    Padding="3"
+                                    CornerRadius="{TemplateBinding CornerRadius}"
+                                    Padding="{DynamicResource Substrate.Spacing.Small}"
                                     Margin="0,3,0,0"
                                     MinWidth="{TemplateBinding ActualWidth}"
                                     MaxHeight="{TemplateBinding MaxDropDownHeight}">
 
-                                <ScrollViewer VerticalScrollBarVisibility="Auto"
-                                              HorizontalScrollBarVisibility="Auto"
-                                              CanContentScroll="True">
+                                <ScrollViewer x:Name="DropDownScrollViewer"
+                                              VerticalScrollBarVisibility="{TemplateBinding ScrollViewer.VerticalScrollBarVisibility}"
+                                              HorizontalScrollBarVisibility="{TemplateBinding ScrollViewer.HorizontalScrollBarVisibility}"
+                                              CanContentScroll="{TemplateBinding ScrollViewer.CanContentScroll}"
+                                              PanningMode="{TemplateBinding ScrollViewer.PanningMode}">
 
                                     <ItemsPresenter KeyboardNavigation.DirectionalNavigation="Contained" />
 
@@ -281,6 +296,9 @@
 
                         <Trigger Property="IsMouseOver"
                                  Value="True">
+                            <Setter TargetName="Root" Property="Background"
+                                    Value="{Binding HoverBackground, RelativeSource={RelativeSource TemplatedParent}}" />
+                            <Setter Property="Foreground" Value="{Binding HoverForeground, RelativeSource={RelativeSource Self}}" />
                             <Setter TargetName="Root"
                                     Property="BorderBrush"
                                     Value="{DynamicResource Substrate.Brush.Hover}" />
@@ -343,7 +361,7 @@
 
                             <Setter TargetName="Root"
                                     Property="BorderBrush"
-                                    Value="Red" />
+                                    Value="{DynamicResource Substrate.Brush.Error}" />
 
                             <Setter Property="ToolTip"
                                     Value="{Binding RelativeSource={RelativeSource Self},

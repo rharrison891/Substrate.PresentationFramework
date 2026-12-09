@@ -46,6 +46,8 @@
     <Color x:Key="Substrate.Color.SelectionForeground">#FFFFFFFF</Color>
     <SolidColorBrush x:Key="Substrate.Brush.SelectionForeground"
                      Color="{StaticResource Substrate.Color.SelectionForeground}" />
+    <SolidColorBrush x:Key="Substrate.Brush.PressedForeground"
+                     Color="{StaticResource Substrate.Color.SelectionForeground}" />
     <Color x:Key="Substrate.Color.Focus">#FF9B5B0D</Color>
     <SolidColorBrush x:Key="Substrate.Brush.Focus"
                      Color="{StaticResource Substrate.Color.Focus}" />

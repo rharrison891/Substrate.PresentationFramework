@@ -35,7 +35,11 @@ Your project should target Windows and enable WPF:
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:s="https://substrate.dev/wpf"
         Title="Example">
-    <s:SubstrateButton Content="Save" Width="120" Height="36" />
+    <s:SubstrateModernTextBox
+        Placeholder="Search"
+        AutomationProperties.Name="Search query"
+        LeadingIcon="{s:Material Icon=Search}"
+        Text="{Binding Query, UpdateSourceTrigger=PropertyChanged}" />
 </Window>
 ```
 
@@ -49,16 +53,25 @@ using Substrate.PresentationFramework.Themes;
 ThemeManager.Initialize(Theme.Dark);
 ```
 
-`ThemeManager` also supports registering custom themes and switching palettes at runtime. Theme resources are consumed through WPF resource dictionaries.
+`ThemeManager` also supports registering custom themes and switching palettes
+at runtime. WPF discovers default control styles automatically. The assembly
+embeds the compiled resource dictionaries and Material Symbols fonts.
 
 ## Dependency properties
 
-The framework provides `Property.Register<T, TOwner>()` and generated control helpers such as `Get<T>()` and `Set(...)` for handwritten partial controls. WPF remains the source of truth for dependency-property values, bindings and metadata.
+The framework provides `Property.Register<T, TOwner>()` and generated
+control helpers such as `Get<T>()` and `Set(value)`. WPF owns the effective
+values, bindings and metadata. Use `SetCurrent` or WPF's `SetCurrentValue`
+for internal updates that need to preserve a binding.
 
-## New in 0.1.0-alpha.2
+## Modern editing and overlays
 
-This preview includes ModernTextBox with deferred and numeric editing, Clock,
-LabelledContent, updated built-in palettes and migrated framework control styles.
+`SubstrateModernTextBox` supports native text binding, deferred editing
+through `CommittedText`, and integer or decimal editing through
+`NumericValue`. Use `SubstrateClock` and `SubstrateLabelledContent` for
+display. `SubstrateWindow` hosts movable, resizable
+`SubstrateDockableControl` overlays. Register them in `OverlayItems` or
+through `RegisterOverlay`, then use the window's typed visibility helpers.
 
 Material Symbols Outlined is distributed under Apache 2.0. The package includes
 the licence and attribution in its `licenses/` directory.

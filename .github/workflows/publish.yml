@@ -4,12 +4,11 @@ on:
   workflow_dispatch:
     inputs:
       publish:
-        description: 'Publish packages to NuGet.org (unchecked = dry run)'
+        description: 'Publish the selected release tag to NuGet.org (unchecked = dry run)'
         type: boolean
         default: false
   push:
-    tags:
-      - 'v*'
+    tags: ['v*']
 
 permissions:
   contents: read
@@ -21,141 +20,73 @@ concurrency:
 jobs:
   build:
     runs-on: windows-latest
-
     steps:
       - uses: actions/checkout@v4
-
       - uses: actions/setup-dotnet@v4
         with:
           dotnet-version: '10.0.x'
-
-      - name: Verify framework
+      - name: Verify, pack and test a fresh NuGet consumer
+        id: pack
         shell: pwsh
-        run: ./scripts/verify.ps1
-
-      - name: Clean artifacts
-        shell: pwsh
+        env:
+          PUBLISH_REQUESTED: ${{ inputs.publish }}
+          RELEASE_BRANCH: ${{ github.event.repository.default_branch }}
         run: |
-          if (Test-Path artifacts) {
-            Remove-Item artifacts -Recurse -Force
+          $options = @{}
+          if ($env:GITHUB_REF_TYPE -eq 'tag') {
+            $options.ReleaseTag = $env:GITHUB_REF_NAME
           }
-
-      - name: Pack Release
-        shell: pwsh
-        run: |
-          dotnet pack Substrate.sln -c Release -o artifacts
-          if ($LASTEXITCODE -ne 0) {
-            throw 'Package build failed'
+          if ($env:PUBLISH_REQUESTED -eq 'true') {
+            if ($env:GITHUB_REF_TYPE -ne 'tag') {
+              throw 'Explicit publication requires selecting the version tag.'
+            }
+            $options.CheckRemote = $true
+            $options.ReleaseBranch = $env:RELEASE_BRANCH
           }
-
-      - name: Validate packages
-        shell: pwsh
-        run: |
-          $version = (dotnet msbuild Substrate.Core/Substrate.Core.csproj -getProperty:PackageVersion).Trim()
-
-          if ($LASTEXITCODE -ne 0) {
-            throw 'Cannot determine package version'
-          }
-
-          Write-Host "Package version: $version"
-
-          if ($env:GITHUB_REF_TYPE -eq 'tag' -and $env:GITHUB_REF_NAME -ne "v$version") {
-            throw "Release tag must equal v$version"
-          }
-
-          $ids = @(
-            'Substrate.Core',
-            'Substrate.PresentationFramework',
-            'Substrate.DependencyInjection',
-            'Substrate.DeveloperTools'
-          )
-
-          $expected = @($ids | ForEach-Object {
-            "$_.$version.nupkg"
-          })
-
-          $actual = @(Get-ChildItem artifacts -Filter '*.nupkg' |
-            ForEach-Object Name)
-
-          Write-Host 'Expected packages:'
-          $expected | ForEach-Object { Write-Host "  $_" }
-
-          Write-Host 'Actual packages:'
-          $actual | ForEach-Object { Write-Host "  $_" }
-
-          if ($expected.Count -ne $actual.Count) {
-            throw "Unexpected package count: $($actual.Count)"
-          }
-
-          if (Compare-Object $expected $actual) {
-            throw "Unexpected package set: $actual"
-          }
-
-          Write-Host 'Package validation successful'
-
+          $directory = ./scripts/release.ps1 @options
+          "directory=$directory" >> $env:GITHUB_OUTPUT
       - uses: actions/upload-artifact@v4
         with:
           name: substrate-nuget
-          path: artifacts/*.nupkg
+          path: ${{ steps.pack.outputs.directory }}
           if-no-files-found: error
 
   publish:
     needs: build
-    if: github.ref_type == 'tag' || (github.event_name == 'workflow_dispatch' && inputs.publish)
+    if: github.event_name == 'workflow_dispatch' && github.ref_type == 'tag' && inputs.publish
     runs-on: windows-latest
     environment: nuget
-
     permissions:
       contents: read
       id-token: write
-
     steps:
+      - uses: actions/checkout@v4
       - uses: actions/setup-dotnet@v4
         with:
           dotnet-version: '10.0.x'
-
       - uses: actions/download-artifact@v4
         with:
           name: substrate-nuget
-          path: artifacts
-
+          path: artifacts/approved
+      - name: Verify the tag, artifact and available package versions
+        shell: pwsh
+        env:
+          RELEASE_BRANCH: ${{ github.event.repository.default_branch }}
+        run: |
+          ./scripts/release.ps1 -ArtifactDirectory artifacts/approved -ReleaseTag $env:GITHUB_REF_NAME -ReleaseBranch $env:RELEASE_BRANCH
       - name: NuGet login
         uses: NuGet/login@v1
         id: login
         with:
           user: ${{ secrets.NUGET_USER }}
-
-      - name: Publish packages
+      - name: Publish verified packages
         shell: pwsh
         env:
           NUGET_API_KEY: ${{ steps.login.outputs.NUGET_API_KEY }}
         run: |
-          $ids = @(
-            'Substrate.Core',
-            'Substrate.PresentationFramework',
-            'Substrate.DependencyInjection',
-            'Substrate.DeveloperTools'
-          )
-
-          foreach ($id in $ids) {
-            $packages = @(Get-ChildItem artifacts -Filter "$id.*.nupkg" |
-              Where-Object {
-                $_.Name -match ('^' + [regex]::Escape($id) + '\.\d')
-              })
-
-            if ($packages.Count -ne 1) {
-              throw "Expected one package for $id"
-            }
-
-            Write-Host "Publishing $($packages[0].Name)"
-
-            dotnet nuget push $packages[0].FullName `
-              --api-key $env:NUGET_API_KEY `
-              --source https://api.nuget.org/v3/index.json
-
-            if ($LASTEXITCODE -ne 0) {
-              throw "Publishing $id failed"
-            }
+          $manifest = Get-Content -LiteralPath artifacts/approved/manifest.json -Raw | ConvertFrom-Json
+          foreach ($package in $manifest.Packages) {
+            $path = Join-Path artifacts/approved $package.File
+            dotnet nuget push $path --api-key $env:NUGET_API_KEY --source https://api.nuget.org/v3/index.json
+            if ($LASTEXITCODE -ne 0) { throw "Publishing $($package.Id) failed." }
           }
-
-          Write-Host 'All packages published successfully'

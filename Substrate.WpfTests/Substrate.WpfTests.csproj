@@ -6,5 +6,6 @@
 	</PropertyGroup>
 	<ItemGroup>
 		<ProjectReference Include="../Substrate.PresentationFramework/Substrate.PresentationFramework.csproj" />
+		<ProjectReference Include="../Substrate.DependencyInjection/Substrate.DependencyInjection.csproj" />
 	</ItemGroup>
 </Project>

@@ -11,16 +11,17 @@
         <Setter Property="BorderThickness"
                 Value="1" />
         <Setter Property="Padding"
-                Value="10" />
+                Value="{DynamicResource Substrate.Spacing.Normal}" />
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="{x:Type Expander}">
-                    <Border Background="{TemplateBinding Background}"
+                    <Border x:Name="ExpanderBorder"
+                            Background="{TemplateBinding Background}"
                             BorderBrush="{TemplateBinding BorderBrush}"
                             BorderThickness="{TemplateBinding BorderThickness}"
-                            CornerRadius="{DynamicResource Substrate.CornerRadius}">
+                            CornerRadius="{Binding Path=(s:SubstrateExpander.CornerRadius), RelativeSource={RelativeSource TemplatedParent}}">
                         <DockPanel>
-                            <ToggleButton x:Name="HeaderToggle"
+                            <ToggleButton x:Name="HeaderSite"
                                           DockPanel.Dock="Top"
                                           IsChecked="{Binding IsExpanded, RelativeSource={RelativeSource TemplatedParent}, Mode=TwoWay}"
                                           Foreground="{TemplateBinding Foreground}"
@@ -29,7 +30,9 @@
                                     <ControlTemplate TargetType="ToggleButton">
                                         <Border x:Name="HeaderRoot"
                                                 Background="Transparent"
-                                                Padding="{TemplateBinding Padding}">
+                                                Padding="{TemplateBinding Padding}"
+                                                BorderThickness="1"
+                                                CornerRadius="{DynamicResource Substrate.CornerRadius}">
                                             <DockPanel>
                                                 <Path x:Name="Arrow"
                                                       DockPanel.Dock="Right"
@@ -60,6 +63,12 @@
                                                         Property="Background"
                                                         Value="{DynamicResource Substrate.Brush.Background}" />
                                             </Trigger>
+                                            <Trigger Property="IsPressed" Value="True">
+                                                <Setter TargetName="HeaderRoot" Property="BorderBrush" Value="{DynamicResource Substrate.Brush.Pressed}" />
+                                            </Trigger>
+                                            <Trigger Property="IsKeyboardFocused" Value="True">
+                                                <Setter TargetName="HeaderRoot" Property="BorderBrush" Value="{DynamicResource Substrate.Brush.Focus}" />
+                                            </Trigger>
                                         </ControlTemplate.Triggers>
                                     </ControlTemplate>
                                 </ToggleButton.Template>
@@ -81,21 +90,24 @@
                         </Trigger>
                         <Trigger Property="ExpandDirection"
                                  Value="Up">
-                            <Setter TargetName="HeaderToggle"
+                            <Setter TargetName="HeaderSite"
                                     Property="DockPanel.Dock"
                                     Value="Bottom" />
                         </Trigger>
                         <Trigger Property="ExpandDirection"
                                  Value="Left">
-                            <Setter TargetName="HeaderToggle"
+                            <Setter TargetName="HeaderSite"
                                     Property="DockPanel.Dock"
                                     Value="Right" />
                         </Trigger>
                         <Trigger Property="ExpandDirection"
                                  Value="Right">
-                            <Setter TargetName="HeaderToggle"
+                            <Setter TargetName="HeaderSite"
                                     Property="DockPanel.Dock"
                                     Value="Left" />
+                        </Trigger>
+                        <Trigger Property="IsEnabled" Value="False">
+                            <Setter TargetName="ExpanderBorder" Property="Opacity" Value="0.55" />
                         </Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>
@@ -103,5 +115,7 @@
         </Setter>
     </Style>
     <Style TargetType="{x:Type s:SubstrateExpander}"
-           BasedOn="{StaticResource {x:Type Expander}}" />
+           BasedOn="{StaticResource {x:Type Expander}}">
+        <Setter Property="CornerRadius" Value="{DynamicResource Substrate.CornerRadius}" />
+    </Style>
 </ResourceDictionary>

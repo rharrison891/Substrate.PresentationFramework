@@ -3,10 +3,6 @@
                     xmlns:s="clr-namespace:Substrate.PresentationFramework.Controls"
                     xmlns:i="clr-namespace:Substrate.PresentationFramework.Icons">
 
-    <!--<ResourceDictionary.MergedDictionaries>
-        <ResourceDictionary Source="/Substrate.PresentationFramework;component/Themes/Palettes/Light.xaml" />
-    </ResourceDictionary.MergedDictionaries>-->
-
     <Style TargetType="{x:Type s:SubstrateTitleBar}">
         <Setter Property="Background"
                 Value="{DynamicResource Substrate.Brush.Selection}" />
@@ -82,18 +78,24 @@
                                 <StackPanel Orientation="Horizontal"
                                             VerticalAlignment="Center">
                                     <s:IconButton Icon="{i:Mdl2 Icon=ChromeMinimize}"
+                                                  AutomationProperties.Name="Minimise"
                                                   Foreground="{DynamicResource Substrate.Brush.SelectionForeground}"
-                                                  HoverForeground="{DynamicResource Substrate.Brush.Background}"
+                                                  HoverBackground="{DynamicResource Substrate.Brush.Surface}"
+                                                  HoverForeground="{DynamicResource Substrate.Brush.Foreground}"
                                                   Command="{x:Static SystemCommands.MinimizeWindowCommand}" />
                                     <s:IconButton Icon="{i:Mdl2 Icon=ChromeMaximize}"
+                                                  AutomationProperties.Name="Maximise"
                                                   Foreground="{DynamicResource Substrate.Brush.SelectionForeground}"
                                                   Margin="2,0"
                                                   x:Name="PART_MaxResIcon"
-                                                  HoverForeground="{DynamicResource Substrate.Brush.Background}"
+                                                  HoverBackground="{DynamicResource Substrate.Brush.Surface}"
+                                                  HoverForeground="{DynamicResource Substrate.Brush.Foreground}"
                                                   Command="{x:Static SystemCommands.MaximizeWindowCommand}" />
                                     <s:IconButton Icon="{i:Mdl2 Icon=ChromeClose}"
+                                                  AutomationProperties.Name="Close"
                                                   Foreground="{DynamicResource Substrate.Brush.SelectionForeground}"
-                                                  HoverForeground="Red"
+                                                  HoverBackground="{DynamicResource Substrate.Brush.Error}"
+                                                  HoverForeground="{DynamicResource Substrate.Brush.PressedForeground}"
                                                   Command="{x:Static SystemCommands.CloseWindowCommand}" />
                                 </StackPanel>
                             </StackPanel>
@@ -114,6 +116,9 @@
                             <Setter TargetName="PART_MaxResIcon"
                                     Property="Command"
                                     Value="{x:Static SystemCommands.RestoreWindowCommand}" />
+                            <Setter TargetName="PART_MaxResIcon"
+                                    Property="AutomationProperties.Name"
+                                    Value="Restore" />
                         </Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>

@@ -12,15 +12,13 @@ using Substrate.PresentationFramework.Controls;
 using Substrate.PresentationFramework.Themes;
 using P=Substrate.PresentationFramework.Properties.Property;
 namespace Substrate.WpfTests;
-internal static class Program
+internal static partial class Program
 {
     [STAThread]
     private static int Main()
     {
         var app=new Application { ShutdownMode=ShutdownMode.OnExplicitShutdown }; var failed=0; var count=0;
-        void Assert(bool result,string message="Assertion failed") { if(!result) throw new Exception(message); }
         void Test(string name,Action test) { count++; try { test(); Console.WriteLine("PASS "+name); } catch(Exception e) { failed++; Console.WriteLine("FAIL "+name+": "+e); } }
-        void Pump()=>Dispatcher.CurrentDispatcher.Invoke(()=>{},DispatcherPriority.ApplicationIdle);
         Test("Native DP defaults, access, callback, coercion, validation, inheritance and clear",()=>{
             var p=new DerivedProbe(); Assert(p.Number==3); p.Number=7; Assert(p.Number==7 && p.LastOld==3 && p.LastNew==7);
             p.Number=40; Assert(p.Number==10); try { p.Number=-1; throw new Exception("Validation ignored"); } catch(ArgumentException) { }
@@ -126,6 +124,15 @@ internal static class Program
             box.CancelEdit();
             Assert(box.Text == "edited" && !box.HasPendingChanges);
         });
+        Test("Generated styles resolve through Generic.xaml", VerifyGeneratedStyles);
+        Test("Native editor templates preserve editing, scrolling and bindings", VerifyEditors);
+        Test("Button variants and tab headers use native automation and content", VerifyButtonsAndTabs);
+        Test("List and tree templates preserve container selectors and virtualisation", VerifyItemsControls);
+        Test("ComboBox editing, selection and popup scrolling retain their native parts", VerifyComboBox);
+        Test("Expander preserves directional placement and automation", VerifyExpander);
+        Test("Deferred ModernTextBox commits preserve the source binding", VerifyDeferredBinding);
+        Test("A window detaches overlays on template replacement and close", VerifyOverlayLifecycle);
+        Test("Scoped windows and developer consoles are independent", VerifyWindowScopes);
         Test("Nested navigation hosts use independent services and detach on unload", () =>
         {
             var outerService = new NavigationService();
@@ -165,10 +172,12 @@ internal static class Program
         Test("All palettes load and update existing controls at runtime", () =>
         {
             ThemeManager.Initialize();
-            var window = new SubstrateWindow { Width = 400, Height = 300, ShowInTaskbar = false };
+            var button = new PressedButtonProbe { Content = "Pressed", PressedBackground = Brushes.Purple };
+            var window = new SubstrateWindow { Content = button, Width = 400, Height = 300, ShowInTaskbar = false };
             try
             {
                 window.Show();
+                button.SetPressed();
                 foreach (var theme in ThemeManager.Themes)
                 {
                     ThemeManager.Apply(theme.Name);
@@ -180,6 +189,11 @@ internal static class Program
                     Assert(window.Background is SolidColorBrush actual
                         && palette["Substrate.Brush.Background"] is SolidColorBrush expected
                         && actual.Color == expected.Color, theme.Name + " did not update window background");
+                    var chrome = (Border)button.Template.FindName("Root", button);
+                    Assert(chrome.Background == Brushes.Purple
+                        && chrome.GetValue(System.Windows.Documents.TextElement.ForegroundProperty) is SolidColorBrush pressed
+                        && palette["Substrate.Brush.PressedForeground"] is SolidColorBrush expectedPressed
+                        && pressed.Color == expectedPressed.Color, theme.Name + " did not update the pressed state");
                     Assert(app.Resources.MergedDictionaries.Count == 1);
                 }
             }
@@ -187,6 +201,15 @@ internal static class Program
         });
         app.Shutdown(); Console.WriteLine($"{count-failed}/{count} Windows WPF tests passed."); return failed==0?0:1;
     }
+
+    private static void Assert(bool result, string message = "Assertion failed")
+    {
+        if (!result)
+            throw new InvalidOperationException(message);
+    }
+
+    private static void Pump() =>
+        Dispatcher.CurrentDispatcher.Invoke(() => { }, DispatcherPriority.ApplicationIdle);
 }
 internal class Probe : SubstrateButton
 {

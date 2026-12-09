@@ -55,6 +55,8 @@
                      Color="{StaticResource Substrate.Color.Selection}" />
     <SolidColorBrush x:Key="Substrate.Brush.SelectionForeground"
                      Color="{StaticResource Substrate.Color.SelectionForeground}" />
+    <SolidColorBrush x:Key="Substrate.Brush.PressedForeground"
+                     Color="{StaticResource Substrate.Color.SelectionForeground}" />
     <SolidColorBrush x:Key="Substrate.Brush.Focus"
                      Color="{StaticResource Substrate.Color.Focus}" />
     <SolidColorBrush x:Key="Substrate.Brush.Disabled"

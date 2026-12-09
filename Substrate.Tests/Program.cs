@@ -2,7 +2,9 @@ using System.Runtime.CompilerServices;
 using System.Text.Json;
 using System.Xml.Linq;
 using Substrate.Core;
+using Substrate.Core.Overlays;
 using Substrate.Core.Services;
+using Substrate.PresentationFramework.Overlays;
 using Substrate.Tools.Generation;
 static bool IsSolutionRoot(string path) =>
     File.Exists(Path.Combine(path, "Substrate.sln")) &&
@@ -50,6 +52,77 @@ Test("Callback signature diagnostics",()=>{
 Test("Observable instances are collectible",()=>{
     var weak=MakeWeak(); for(var i=0;i<5 && weak.IsAlive;i++) { GC.Collect(); GC.WaitForPendingFinalizers(); GC.Collect(); }
     Assert(!weak.IsAlive,"Static registry retains instance");
+});
+Test("Observable callbacks run at the documented storage boundaries", () =>
+{
+    var probe = new CallbackProbe();
+    probe.PropertyChanged += (_, args) => probe.Trace.Add($"notify {args.PropertyName}={probe.Level}");
+    Assert(probe.Level == 2 && probe.Trace.Count == 0);
+    probe.Level = 20;
+    Assert(probe.Trace.SequenceEqual(new[]
+    {
+        "coerce 20", "changing 2 to 10, current 2", "changed 2 to 10, current 10", "notify Level=10"
+    }));
+    probe.Trace.Clear();
+    probe.Level = 11;
+    Assert(probe.Trace.SequenceEqual(new[] { "coerce 11" }), "Equal coerced values raised change notifications.");
+    probe.Trace.Clear();
+    try
+    {
+        probe.Level = -1;
+        throw new InvalidOperationException("The invalid input reached storage.");
+    }
+    catch (ArgumentException)
+    {
+        Assert(probe.Level == 10 && probe.Trace.Count == 0, "Validation should precede coercion and notifications.");
+    }
+});
+Test("Commands enforce parameter types and cooperate with cancellation", () =>
+{
+    int total = 0;
+    var command = new SubstrateCommand<int>(value => total += value, value => value > 0);
+    command.Execute("4");
+    command.Execute(null);
+    command.Execute(-1);
+    command.Execute(4);
+    Assert(total == 4);
+
+    var executions = 0;
+    var asyncCommand = new AsyncSubstrateCommand<int>(async (value, token) =>
+    {
+        Assert(value == 3);
+        executions++;
+        await Task.Delay(Timeout.Infinite, token);
+    });
+    var running = asyncCommand.ExecuteAsync(3);
+    Assert(asyncCommand.IsExecuting && asyncCommand.CanCancel && !asyncCommand.CanExecute(3));
+    asyncCommand.ExecuteAsync(3).GetAwaiter().GetResult();
+    Assert(executions == 1);
+    asyncCommand.Cancel();
+    running.GetAwaiter().GetResult();
+    Assert(!asyncCommand.IsExecuting && !asyncCommand.CanCancel && asyncCommand.CanExecute(3));
+});
+Test("Overlays register by identity and dispatch visibility operations", () =>
+{
+    var service = new OverlayService();
+    var first = new OverlayProbe();
+    var second = new OverlayProbe();
+    int registrations = 0;
+    int visibilityChanges = 0;
+    service.OverlaysChanged += (_, _) => registrations++;
+    Assert(first == second);
+    Assert(service.Register(first) && !service.Register(first) && service.Register(second));
+    first.VisibilityChanged += (_, _) => visibilityChanges++;
+    Assert(registrations == 2 && ReferenceEquals(service.Get<OverlayProbe>(), first));
+    Assert(service.GetAll<OverlayProbe>().SequenceEqual(new[] { first, second }, ReferenceEqualityComparer.Instance));
+    Assert(service.Show<OverlayProbe>() && first.IsVisible && !second.IsVisible);
+    Assert(service.Toggle<OverlayProbe>() && !first.IsVisible && visibilityChanges == 2);
+    first.Show();
+    second.Show();
+    service.HideAll();
+    Assert(!first.IsVisible && !second.IsVisible && registrations == 2);
+    Assert(service.Unregister(first) && !service.Unregister(first) && service.Unregister(second));
+    Assert(registrations == 4 && !service.Toggle<OverlayProbe>());
 });
 var refs=ReferenceCatalog.Find(); var controls=new Discovery().Discover(refs);
 Test("Roslyn inherited discovery and exclusions",()=>{
@@ -169,6 +242,7 @@ Test("Built-in palettes expose the complete semantic contract",()=>{
         "Substrate.Brush.Hover",
         "Substrate.Color.Pressed",
         "Substrate.Brush.Pressed",
+        "Substrate.Brush.PressedForeground",
         "Substrate.Color.Selection",
         "Substrate.Brush.Selection",
         "Substrate.Color.SelectionForeground",
@@ -204,6 +278,20 @@ Test("Built-in palettes expose the complete semantic contract",()=>{
         foreach(var key in new[]{"Theme.DisplayName","Theme.Description","Theme.Author"})
             Assert(!string.IsNullOrWhiteSpace(entries.Single(e=>e.Attribute(x+"Key")!.Value==key).Value),p+": empty "+key);
     }
+    foreach (var directory in new[] { "Themes", "Controls", "Generated" })
+    {
+        foreach (var file in Directory.EnumerateFiles(Path.Combine(framework, directory), "*.xaml", SearchOption.AllDirectories))
+        {
+            var attributes = XDocument.Load(file).Descendants().Attributes().ToArray();
+            Assert(!attributes.Any(a => a.IsNamespaceDeclaration && a.Value == "https://substrate.dev/wpf"),
+                $"{file} uses the public namespace in a framework dictionary.");
+            const string prefix = "{DynamicResource Substrate.";
+            var keys = attributes.Select(a => a.Value)
+                .Where(value => value.StartsWith(prefix, StringComparison.Ordinal) && value.EndsWith('}'))
+                .Select(value => value["{DynamicResource ".Length..^1]);
+            Assert(keys.All(baseline!.ContainsKey), $"{file}: missing palette keys {string.Join(", ", keys.Where(key => !baseline!.ContainsKey(key)))}");
+        }
+    }
     XDocument.Parse(plan.Files[1].Content); XDocument.Load(Path.Combine(framework,"Themes","Generic.xaml"));
 });
 Test("Navigation history, parameters and veto",()=>{
@@ -233,6 +321,42 @@ class Person : SubstrateObject
     private static bool OnAgeValidate(int value)=>value>=0;
 }
 sealed class ChildPerson : Person { }
+
+sealed class CallbackProbe : SubstrateObject
+{
+    private static readonly ObservableProperty<int> LevelProperty =
+        ObservableProperty.Register<int, CallbackProbe>(
+            2,
+            changing: (owner, oldValue, value) => owner.Trace.Add($"changing {oldValue} to {value}, current {owner.Level}"),
+            changed: (owner, oldValue, value) => owner.Trace.Add($"changed {oldValue} to {value}, current {owner.Level}"),
+            coerce: (owner, value) =>
+            {
+                owner.Trace.Add($"coerce {value}");
+                return Math.Min(value, 10);
+            },
+            validate: value => value >= 0);
+
+    public List<string> Trace { get; } = [];
+    public int Level { get => Get<int>(); set => Set(value); }
+}
+
+sealed record OverlayProbe : IOverlayable
+{
+    public bool IsVisible { get; private set; }
+    public event EventHandler? VisibilityChanged;
+
+    public void Show() => SetVisibility(true);
+    public void Hide() => SetVisibility(false);
+
+    private void SetVisibility(bool visible)
+    {
+        if (IsVisible == visible)
+            return;
+
+        IsVisible = visible;
+        VisibilityChanged?.Invoke(this, EventArgs.Empty);
+    }
+}
 
 sealed class NavigationProbe : SubstrateViewModel
 {

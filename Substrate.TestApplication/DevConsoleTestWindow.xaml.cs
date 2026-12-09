@@ -16,6 +16,9 @@ public partial class DevConsoleTestWindow : SubstrateWindow
         IDeveloperConsole? developerConsole = null)
         : base(overlayService, overlays, developerConsole)
     {
+#if DEBUG
+        SetCurrentValue(CanShowDevConsoleProperty, developerConsole is not null);
+#endif
         InitializeComponent();
     }
 }

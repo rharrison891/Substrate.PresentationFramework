@@ -6,7 +6,7 @@
         <Setter Property="Foreground"
                 Value="{DynamicResource Substrate.Brush.Foreground}" />
         <Setter Property="CornerRadius"
-                Value="3" />
+                Value="{DynamicResource Substrate.CornerRadius}" />
         <Setter Property="FontSize"
                 Value="16" />
         <Setter Property="HorizontalContentAlignment"
@@ -39,12 +39,17 @@
     </Style>
 
     <Style TargetType="{x:Type s:IconButton}">
+        <Setter Property="Background" Value="Transparent" />
         <Setter Property="Foreground"
                 Value="{DynamicResource Substrate.Brush.Foreground}" />
+        <Setter Property="BorderBrush" Value="Transparent" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="HoverBackground" Value="{DynamicResource Substrate.Brush.Hover}" />
         <Setter Property="HoverForeground"
-                Value="{DynamicResource Substrate.Brush.Hover}" />
+                Value="{DynamicResource Substrate.Brush.SelectionForeground}" />
+        <Setter Property="PressedBackground" Value="{DynamicResource Substrate.Brush.Pressed}" />
         <Setter Property="CornerRadius"
-                Value="3" />
+                Value="{DynamicResource Substrate.CornerRadius}" />
         <Setter Property="FontSize"
                 Value="16" />
         <Setter Property="HorizontalContentAlignment"
@@ -52,7 +57,7 @@
         <Setter Property="VerticalContentAlignment"
                 Value="Center" />
         <Setter Property="Padding"
-                Value="5" />
+                Value="{DynamicResource Substrate.Spacing.Small}" />
 
         <Setter Property="Template">
             <Setter.Value>
@@ -62,22 +67,53 @@
                             BorderBrush="{TemplateBinding BorderBrush}"
                             Background="{TemplateBinding Background}"
                             Padding="{TemplateBinding Padding}"
-                            CornerRadius="{TemplateBinding CornerRadius}">
-
-                        <s:IconBlock x:Name="PART_Icon"
-                                   Icon="{TemplateBinding Icon}"
-                                   FontSize="{TemplateBinding FontSize}"
-                                   Foreground="{TemplateBinding Foreground}"
-                                   HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
-                                   VerticalAlignment="{TemplateBinding VerticalContentAlignment}" />
-
+                            CornerRadius="{TemplateBinding CornerRadius}"
+                            TextElement.Foreground="{TemplateBinding Foreground}">
+                        <DockPanel HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                   VerticalAlignment="{TemplateBinding VerticalContentAlignment}">
+                            <s:IconBlock x:Name="PART_Icon"
+                                         DockPanel.Dock="Left"
+                                         Icon="{TemplateBinding Icon}"
+                                         FontSize="{TemplateBinding FontSize}"
+                                         Foreground="{TemplateBinding Foreground}"
+                                         VerticalAlignment="Center" />
+                            <ContentPresenter x:Name="LabelPresenter"
+                                              VerticalAlignment="Center"
+                                              RecognizesAccessKey="True" />
+                        </DockPanel>
                     </Border>
                     <ControlTemplate.Triggers>
+                        <Trigger Property="HasContent" Value="True">
+                            <Setter TargetName="LabelPresenter" Property="Margin" Value="4,0,0,0" />
+                        </Trigger>
+                        <Trigger Property="Icon" Value="{x:Null}">
+                            <Setter TargetName="PART_Icon" Property="Visibility" Value="Collapsed" />
+                            <Setter TargetName="LabelPresenter" Property="Margin" Value="0" />
+                        </Trigger>
                         <Trigger Property="IsMouseOver"
                                  Value="True">
+                            <Setter TargetName="PART_OuterBorder" Property="Background"
+                                    Value="{Binding HoverBackground, RelativeSource={RelativeSource TemplatedParent}}" />
+                            <Setter TargetName="PART_OuterBorder" Property="TextElement.Foreground"
+                                    Value="{Binding HoverForeground, RelativeSource={RelativeSource TemplatedParent}}" />
                             <Setter TargetName="PART_Icon"
                                     Property="Foreground"
                                     Value="{Binding HoverForeground, RelativeSource={RelativeSource Mode=TemplatedParent}}" />
+                        </Trigger>
+                        <Trigger Property="IsPressed" Value="True">
+                            <Setter TargetName="PART_OuterBorder" Property="Background"
+                                    Value="{Binding PressedBackground, RelativeSource={RelativeSource TemplatedParent}}" />
+                            <Setter TargetName="PART_OuterBorder" Property="TextElement.Foreground"
+                                    Value="{DynamicResource Substrate.Brush.PressedForeground}" />
+                            <Setter TargetName="PART_Icon" Property="Foreground"
+                                    Value="{DynamicResource Substrate.Brush.PressedForeground}" />
+                        </Trigger>
+                        <Trigger Property="IsKeyboardFocused" Value="True">
+                            <Setter TargetName="PART_OuterBorder" Property="BorderBrush"
+                                    Value="{DynamicResource Substrate.Brush.Focus}" />
+                        </Trigger>
+                        <Trigger Property="IsEnabled" Value="False">
+                            <Setter TargetName="PART_OuterBorder" Property="Opacity" Value="0.55" />
                         </Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>

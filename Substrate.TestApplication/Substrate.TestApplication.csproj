@@ -7,7 +7,12 @@
 	<ItemGroup>
 		<ProjectReference Include="../Substrate.PresentationFramework/Substrate.PresentationFramework.csproj" />
 		<ProjectReference Include="..\Substrate.DependencyInjection\Substrate.DependencyInjection.csproj" />
+	</ItemGroup>
+	<ItemGroup Condition="'$(Configuration)' == 'Debug'">
 		<ProjectReference Include="..\Substrate.DeveloperTools\Substrate.DeveloperTools.csproj" />
+	</ItemGroup>
+	<ItemGroup Condition="'$(Configuration)' != 'Debug'">
+		<Compile Remove="DeveloperTools\ApplicationInfoProvider.cs" />
 	</ItemGroup>
 	<ItemGroup>
 	  <Folder Include="Controls\" />

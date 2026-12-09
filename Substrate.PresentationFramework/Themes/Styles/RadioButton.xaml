@@ -10,6 +10,7 @@
                 Value="{DynamicResource Substrate.Brush.Border}" />
         <Setter Property="Padding"
                 Value="0,4" />
+        <Setter Property="VerticalContentAlignment" Value="Center" />
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="{x:Type RadioButton}">
@@ -39,7 +40,8 @@
                             </Border>
                             <ContentPresenter Grid.Column="1"
                                               Margin="8,0,0,0"
-                                              VerticalAlignment="Center"
+                                              HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                              VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
                                               RecognizesAccessKey="True" />
                         </Grid>
                     </Border>
@@ -58,6 +60,9 @@
                             <Setter TargetName="Box"
                                     Property="BorderBrush"
                                     Value="{DynamicResource Substrate.Brush.Hover}" />
+                        </Trigger>
+                        <Trigger Property="IsPressed" Value="True">
+                            <Setter TargetName="Box" Property="BorderBrush" Value="{DynamicResource Substrate.Brush.Pressed}" />
                         </Trigger>
                         <Trigger Property="IsKeyboardFocused"
                                  Value="True">
