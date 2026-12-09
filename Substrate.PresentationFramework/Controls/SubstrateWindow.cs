@@ -1,3 +1,4 @@
+using Substrate.Core.Overlays;
 using Substrate.PresentationFramework.Properties;
 using Substrate.PresentationFramework.Themes;
 using System.Collections.ObjectModel;
@@ -6,6 +7,9 @@ using System.Windows.Input;
 using System.Windows.Shell;
 
 namespace Substrate.PresentationFramework.Controls;
+
+
+
 /// <summary>Handwritten extension point for future window functionality.</summary>
 public partial class SubstrateWindow
 {
@@ -23,7 +27,20 @@ public partial class SubstrateWindow
             GlassFrameThickness = new(0),
             CornerRadius = CornerRadius,
         });
+        InitializeOverlays();
     }
+    public SubstrateWindow(
+        IOverlayService overlayService,
+        IEnumerable<IOverlayable> overlays,
+        IDeveloperConsole? developerConsole = null)
+        : this()
+    {
+        ConfigureOverlays(
+            overlayService,
+            overlays,
+            developerConsole);
+    }
+
     public static DependencyProperty ShowThemeSwitchProperty = Property.Register<bool, SubstrateWindow>(false);
     public static DependencyProperty LeftTitleBarContentProperty = Property.Register<object, SubstrateWindow>();
     public static DependencyProperty LeftTitleBarContentTemplateProperty = Property.Register<DataTemplate, SubstrateWindow>();
@@ -35,6 +52,22 @@ public partial class SubstrateWindow
     public DataTemplate? LeftTitleBarContentTemplate { get => Get<DataTemplate>(); set => Set(value); }
     public object? RightTitleBarContent { get => Get<object>(); set => Set(value); }
     public DataTemplate? RightTitleBarContentTemplate { get => Get<DataTemplate>(); set => Set(value); }
+
+    partial void BeforeApplyTemplate();
+    partial void AfterApplyTemplate();
+
+    public override void OnApplyTemplate()
+    {
+        BeforeApplyTemplate();
+        base.OnApplyTemplate();
+        AfterApplyTemplate();
+    }
+    partial void AfterPreviewKeyDown(KeyEventArgs e);
+    protected override void OnPreviewKeyDown(KeyEventArgs e)
+    {
+        base.OnPreviewKeyDown(e);
+        AfterPreviewKeyDown(e);
+    }
 }
 
 public partial class SubstrateTitleBar : SubstrateControl
@@ -94,8 +127,8 @@ public partial class SubstrateTitleBar : SubstrateControl
     public static DependencyProperty WindowStateProperty = Property.Register<WindowState, SubstrateTitleBar>();
     public static readonly DependencyProperty ThemesProperty = Property.Register<ReadOnlyObservableCollection<Theme>, SubstrateTitleBar>();
     public static readonly DependencyProperty SelectedThemeProperty = Property.Register<Theme, SubstrateTitleBar>(callbacks: Core.PropertyCallbacks.Changed);
-    
-    
+
+
     public ReadOnlyObservableCollection<Theme> Themes { get => Get<ReadOnlyObservableCollection<Theme>>(); private set => Set(value); }
     public Theme? SelectedTheme { get => Get<Theme>(); set => Set(value); }
     public string? Title { get => Get<string>(); set => Set(value); }

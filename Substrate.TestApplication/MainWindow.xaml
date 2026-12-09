@@ -7,37 +7,58 @@
                    ShowThemeSwitch="True"
                    Width="680"
                    Height="440">
-    <StackPanel Margin="24">
-        <TextBlock FontSize="22"
-                   Text="Substrate.PresentationFramework"
-                   Margin="0,0,0,16" />
-        <TextBlock Text="Native templates, automatic styles, standard binding and ICommand."
-                   TextWrapping="Wrap" />
-        <s:IconBlock FontSize="48"
-                     Icon="{i:Material Icon=Settings}"
-                     HorizontalContentAlignment="Left" />
-        <s:SubstrateLabelledContent Label="Clock">
-            <s:SubstrateClock HorizontalAlignment="Left" />
-        </s:SubstrateLabelledContent>
-        <s:SubstrateModernTextBox Placeholder="Enter a value"
-                                 InputMode="Decimal"
-                                 ShowCharacterCount="True"
-                                 Margin="0,8" />
-        <s:SubstrateTextBox Margin="0,16,0,8"
-                            Text="{Binding Name, UpdateSourceTrigger=PropertyChanged}"
-                            TextChangedCommand="{Binding ChangedCommand}" />
-        <s:SubstrateButton Margin="0,8"
-                           Content="Execute event command"
-                           ClickCommand="{Binding ClickedCommand}" />
-        <s:SubstrateCheckBox Margin="0,8"
-                             Content="Native checkbox template" />
-        <s:SubstrateComboBox Margin="0,8"
-                             SelectedIndex="0">
-            <s:SubstrateComboBoxItem>First item</s:SubstrateComboBoxItem>
-            <s:SubstrateComboBoxItem>Second item</s:SubstrateComboBoxItem>
-        </s:SubstrateComboBox>
-        <TextBlock Text="{Binding Status}"
-                   Margin="0,16,0,0" />
-        <TextBlock Text="{Binding Name}" />
-    </StackPanel>
+    <Grid>
+        
+        <StackPanel Margin="24">
+            <TextBlock FontSize="22"
+                       Text="Substrate.PresentationFramework"
+                       Margin="0,0,0,16" />
+            <TextBlock Text="Native templates, automatic styles, standard binding and ICommand."
+                       TextWrapping="Wrap" />
+            <s:IconBlock FontSize="48"
+                         Icon="{i:Material Icon=Settings}"
+                         HorizontalContentAlignment="Left" />
+            <s:SubstrateLabelledContent Label="Clock">
+                <s:SubstrateClock HorizontalAlignment="Left" />
+            </s:SubstrateLabelledContent>
+            <s:SubstrateModernTextBox Placeholder="Enter a value"
+                                      InputMode="Decimal"
+                                      ShowCharacterCount="True"
+                                      Margin="0,8" />
+            <s:SubstrateTextBox Margin="0,16,0,8"
+                                Text="{Binding Name, UpdateSourceTrigger=PropertyChanged}"
+                                TextChangedCommand="{Binding ChangedCommand}" />
+            <s:SubstrateButton Margin="0,8"
+                               Content="Execute event command"
+                               ClickCommand="{Binding ClickedCommand}" />
+            <s:SubstrateCheckBox Margin="0,8"
+                                 Content="Native checkbox template" />
+            <s:SubstrateComboBox Margin="0,8"
+                                 SelectedIndex="0">
+                <s:SubstrateComboBoxItem>First item</s:SubstrateComboBoxItem>
+                <s:SubstrateComboBoxItem>Second item</s:SubstrateComboBoxItem>
+            </s:SubstrateComboBox>
+            <TextBlock Text="{Binding Status}"
+                       Margin="0,16,0,0" />
+            <TextBlock Text="{Binding Name}" />
+        </StackPanel>
+
+        <s:SubstrateOverlayPresenter>
+
+            <s:SubstrateDockableControl Title="Developer Console"
+                                        Bounds="40,40,500,350">
+
+                <TextBlock Text="Developer Console" />
+
+            </s:SubstrateDockableControl>
+
+            <s:SubstrateDockableControl Title="Properties"
+                                        Bounds="300,150,350,250">
+
+                <TextBlock Text="Properties Panel" />
+
+            </s:SubstrateDockableControl>
+
+        </s:SubstrateOverlayPresenter>
+    </Grid>
 </s:SubstrateWindow>

@@ -1,7 +1,7 @@
 ﻿
 Microsoft Visual Studio Solution File, Format Version 12.00
 # Visual Studio Version 18
-VisualStudioVersion = 18.10.12224.181 stable
+VisualStudioVersion = 18.10.12224.181
 MinimumVisualStudioVersion = 10.0.40219.1
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Substrate.Core", "Substrate.Core\Substrate.Core.csproj", "{5BB75A57-8F9B-443D-A416-69BDCB77E17D}"
 EndProject
@@ -18,6 +18,8 @@ EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Substrate.WpfTests", "Substrate.WpfTests\Substrate.WpfTests.csproj", "{496FC68C-805E-4259-B83C-CE3762B03829}"
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Substrate.DependencyInjection", "Substrate.DependencyInjection\Substrate.DependencyInjection.csproj", "{30EE3E42-8D84-4DDF-AAC5-3F63A019601C}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Substrate.DeveloperTools", "Substrate.DeveloperTools\Substrate.DeveloperTools.csproj", "{3017935B-6F89-4E0D-8784-5577BC55B64E}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
@@ -57,6 +59,10 @@ Global
 		{30EE3E42-8D84-4DDF-AAC5-3F63A019601C}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{30EE3E42-8D84-4DDF-AAC5-3F63A019601C}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{30EE3E42-8D84-4DDF-AAC5-3F63A019601C}.Release|Any CPU.Build.0 = Release|Any CPU
+		{3017935B-6F89-4E0D-8784-5577BC55B64E}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{3017935B-6F89-4E0D-8784-5577BC55B64E}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{3017935B-6F89-4E0D-8784-5577BC55B64E}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{3017935B-6F89-4E0D-8784-5577BC55B64E}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE

@@ -1,0 +1,206 @@
+﻿using Substrate.Core.Overlays;
+using Substrate.PresentationFramework.Overlays;
+using Substrate.PresentationFramework.Properties;
+using System.Collections.ObjectModel;
+using System.Collections.Specialized;
+using System.Windows;
+using System.Windows.Input;
+
+
+namespace Substrate.PresentationFramework.Controls;
+
+
+/// <summary>
+/// Partial class for handling the Overlay
+/// </summary>
+
+[TemplatePart(Name = "PART_OverlayPresenter", Type = typeof(SubstrateOverlayPresenter))]
+public partial class SubstrateWindow
+{
+	#region Overlay Infrastructure
+
+	private const string PartOverlayPresenter = "PART_OverlayPresenter";
+
+	private SubstrateOverlayPresenter? _overlayPresenter;
+
+    public ObservableCollection<SubstrateDockableControl> OverlayItems { get; } = [];
+
+    public IOverlayService OverlayService { get; private set; }
+		= new OverlayService();
+
+	public static readonly DependencyProperty CanShowDevConsoleProperty =
+		Property.Register<bool, SubstrateWindow>(
+			defaultValue: false);
+
+	public bool CanShowDevConsole
+	{
+		get => Get<bool>();
+		set => Set(value);
+	}
+
+	private void InitializeOverlays()
+	{
+		OverlayItems.CollectionChanged += OnOverlayItemsCollectionChanged;
+
+#if DEBUG
+        SetCurrentValue(CanShowDevConsoleProperty, true);
+#endif
+	}
+
+	private void ApplyOverlayTemplate()
+	{
+
+		_overlayPresenter =
+			GetTemplateChild(PartOverlayPresenter)
+			as SubstrateOverlayPresenter;
+
+		if (_overlayPresenter is null)
+			return;
+
+		_overlayPresenter.OverlayService = OverlayService;
+
+		SynchronizeOverlayItems();
+	}
+
+	private void OnOverlayItemsCollectionChanged(
+		object? sender,
+		NotifyCollectionChangedEventArgs e)
+	{
+		SynchronizeOverlayItems();
+	}
+
+	private void SynchronizeOverlayItems()
+	{
+		if (_overlayPresenter is null)
+			return;
+
+		// Remove overlays no longer in the collection.
+		foreach (var overlay in _overlayPresenter.Children
+			.OfType<SubstrateDockableControl>()
+			.ToArray())
+		{
+			if (!OverlayItems.Contains(overlay))
+				_overlayPresenter.RemoveOverlay(overlay);
+		}
+
+		// Attach newly added overlays.
+		foreach (var overlay in OverlayItems)
+		{
+			if (!_overlayPresenter.Children.Contains(overlay))
+				_overlayPresenter.AddOverlay(overlay);
+		}
+	}
+
+	public void ShowOverlay<T>()
+		where T : class, IOverlayable
+	{
+		if (OverlayService.Get<T>() is not { } overlay)
+			return;
+
+		overlay.Show();
+
+		if (overlay is UIElement element)
+			_overlayPresenter?.BringToFront(element);
+	}
+
+	public void HideOverlay<T>()
+		where T : class, IOverlayable
+	{
+		OverlayService.Hide<T>();
+	}
+
+	public void ToggleOverlay<T>()
+		where T : class, IOverlayable
+	{
+		if (OverlayService.Get<T>() is not { } overlay)
+			return;
+
+		if (overlay.IsVisible)
+			overlay.Hide();
+		else
+			ShowOverlay<T>();
+	}
+
+    #endregion
+
+    #region Dependency Injection
+
+    /// <summary>
+    /// Configures the overlay infrastructure using externally
+    /// supplied services and overlay instances.
+    /// </summary>
+    protected void ConfigureOverlays(
+        IOverlayService service,
+        IEnumerable<IOverlayable> overlays,
+        IDeveloperConsole? developerConsole = null)
+    {
+        ArgumentNullException.ThrowIfNull(service);
+        ArgumentNullException.ThrowIfNull(overlays);
+
+        OverlayService = service;
+
+        if (_overlayPresenter is not null)
+            _overlayPresenter.OverlayService = service;
+
+        foreach (var overlay in overlays)
+            RegisterOverlay(overlay);
+
+        if (developerConsole is not null)
+            RegisterOverlay(developerConsole);
+    }
+
+    /// <summary>
+    /// Attaches an overlay to the window.
+    /// </summary>
+    public void RegisterOverlay(IOverlayable overlay)
+    {
+        ArgumentNullException.ThrowIfNull(overlay);
+
+        if (overlay is not SubstrateDockableControl control)
+        {
+            throw new ArgumentException(
+                "The overlay must derive from SubstrateDockableControl.",
+                nameof(overlay));
+        }
+
+        if (!OverlayItems.Contains(control))
+            OverlayItems.Add(control);
+    }
+
+    /// <summary>
+    /// Removes an overlay from the window.
+    /// </summary>
+    public void UnregisterOverlay(IOverlayable overlay)
+    {
+        if (overlay is SubstrateDockableControl control)
+            OverlayItems.Remove(control);
+    }
+
+    #endregion
+    partial void BeforeApplyTemplate()
+	{
+		_overlayPresenter?.Children.Clear();
+		_overlayPresenter = null;
+	}
+
+	partial void AfterApplyTemplate()
+	{
+		ApplyOverlayTemplate();
+	}
+
+	partial void AfterPreviewKeyDown(KeyEventArgs e)
+	{
+		if (e.Handled || e.IsRepeat)
+			return;
+
+		if (e.Key == Key.F12 && CanShowDevConsole)
+		{
+			if (OverlayService.Get<IDeveloperConsole>() is null)
+				return;
+
+			ToggleOverlay<IDeveloperConsole>();
+
+			e.Handled = true;
+		}
+	}
+}

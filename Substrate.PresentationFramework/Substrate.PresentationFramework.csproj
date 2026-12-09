@@ -45,4 +45,5 @@
 			<CopyToOutputDirectory>Never</CopyToOutputDirectory>
 		</Resource>
 	</ItemGroup>
+
 </Project>

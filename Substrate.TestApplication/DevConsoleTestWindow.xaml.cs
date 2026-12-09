@@ -1,0 +1,21 @@
+﻿using Substrate.Core.Overlays;
+using Substrate.PresentationFramework.Controls;
+
+namespace Substrate.TestApplication;
+
+public partial class DevConsoleTestWindow : SubstrateWindow
+{
+    public DevConsoleTestWindow()
+    {
+        InitializeComponent();
+    }
+
+    public DevConsoleTestWindow(
+        IOverlayService overlayService,
+        IEnumerable<IOverlayable> overlays,
+        IDeveloperConsole? developerConsole = null)
+        : base(overlayService, overlays, developerConsole)
+    {
+        InitializeComponent();
+    }
+}

@@ -1,0 +1,5 @@
+C:\Users\rharr\source\Substrate\Kitten
+
+dotnet nuget add source "C:\Users\rharr\source\Substrate\KittenNuGet\Local" --name Local
+
+dotnet pack -c Release -o C:\Users\rharr\source\Substrate\KittenNuGet\Local

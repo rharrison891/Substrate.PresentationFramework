@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+	<PropertyGroup>
+		<TargetFramework>net10.0-windows</TargetFramework>
+		<UseWPF>true</UseWPF>
+
+		<!-- Packaging -->
+		<IsPackable>true</IsPackable>
+		<PackageId>Substrate.DeveloperTools</PackageId>
+		<Description>
+			Optional developer console and extensible
+			diagnostic tools for Substrate WPF applications.
+		</Description>
+		<PackageTags>Substrate;WPF;Diagnostics;DeveloperTools</PackageTags>
+	</PropertyGroup>
+
+	<ItemGroup>
+		<ProjectReference Include="..\Substrate.Core\Substrate.Core.csproj" />
+		<ProjectReference Include="..\Substrate.PresentationFramework\Substrate.PresentationFramework.csproj" />
+		<ProjectReference Include="..\Substrate.DependencyInjection\Substrate.DependencyInjection.csproj" />
+	</ItemGroup>
+
+</Project>

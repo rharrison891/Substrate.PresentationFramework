@@ -1,0 +1,138 @@
+﻿<s:SubstrateDockableControl x:Class="Substrate.DeveloperTools.Controls.DeveloperConsole"
+                            xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                            xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                            xmlns:s="https://substrate.dev/wpf"
+                            xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+                            xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+                            mc:Ignorable="d"
+                            Title="Substrate Developer Console"
+                            Bounds="40,40,900,550"
+                            MinWidth="500"
+                            MinHeight="300"
+                            Padding="0"
+                            Visibility="Collapsed">
+
+    <Grid>
+
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="240"
+                              MinWidth="180" />
+            <ColumnDefinition Width="5" />
+            <ColumnDefinition Width="*" />
+        </Grid.ColumnDefinitions>
+
+        <!-- Navigation -->
+
+        <Grid Grid.Column="0">
+
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="*" />
+                <RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
+
+            <s:SubstrateModernTextBox Grid.Row="0"
+                                      Margin="8"
+                                      ToolTip="Search developer tools"
+                                      Text="{Binding SearchText,
+                               UpdateSourceTrigger=PropertyChanged}" />
+
+            <s:SubstrateComboBox Grid.Row="1"
+                                 Margin="8,0,8,8"
+                                 ItemsSource="{Binding Categories}"
+                                 SelectedItem="{Binding SelectedCategory,
+                                       Mode=TwoWay}" />
+
+            <s:SubstrateListBox Grid.Row="2"
+                                Margin="4"
+                                ItemsSource="{Binding FilteredEntries}"
+                                SelectedItem="{Binding SelectedEntry,
+                                       Mode=TwoWay}"
+                                BorderThickness="0">
+
+                <ListBox.ItemTemplate>
+                    <DataTemplate>
+
+                        <Grid Margin="8">
+
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="28" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+
+                            <s:IconBlock Grid.Column="0"
+                                         Icon="{Binding Icon}"
+                                         FontSize="16"
+                                         VerticalAlignment="Center" />
+
+                            <StackPanel Grid.Column="1">
+
+                                <TextBlock Text="{Binding Name}"
+                                           FontWeight="SemiBold" />
+
+                                <TextBlock Text="{Binding Category}"
+                                           FontSize="11"
+                                           Opacity="0.6" />
+
+                            </StackPanel>
+
+                        </Grid>
+
+                    </DataTemplate>
+                </ListBox.ItemTemplate>
+
+            </s:SubstrateListBox>
+
+            <TextBlock Grid.Row="3"
+                       Text="Substrate Developer Tools"
+                       Margin="12"
+                       FontSize="11"
+                       Opacity="0.5" />
+
+        </Grid>
+
+        <!-- Navigation splitter -->
+
+        <GridSplitter Grid.Column="1"
+                      HorizontalAlignment="Stretch"
+                      VerticalAlignment="Stretch"
+                      Background="{Binding BorderBrush,
+                RelativeSource={RelativeSource AncestorType={x:Type s:SubstrateDockableControl}}}"
+                      ResizeDirection="Columns"
+                      ResizeBehavior="PreviousAndNext"
+                      ShowsPreview="True" />
+
+        <!-- Selected tool -->
+
+        <Grid Grid.Column="2">
+
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="*" />
+            </Grid.RowDefinitions>
+
+            <StackPanel Margin="16">
+
+                <TextBlock Text="{Binding SelectedEntry.Name}"
+                           FontSize="24"
+                           FontWeight="SemiBold" />
+
+                <TextBlock Text="{Binding SelectedEntry.Description}"
+                           Margin="0,4,0,0"
+                           TextWrapping="Wrap"
+                           Opacity="0.7" />
+
+            </StackPanel>
+
+            <ContentControl Grid.Row="1"
+                            Margin="16,0,16,16"
+                            HorizontalContentAlignment="Stretch"
+                            VerticalContentAlignment="Stretch"
+                            Content="{Binding CurrentView}" />
+
+        </Grid>
+
+    </Grid>
+
+</s:SubstrateDockableControl>

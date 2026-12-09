@@ -1,0 +1,21 @@
+﻿<s:SubstrateWindow x:Class="Substrate.TestApplication.DevConsoleTestWindow"
+                   xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                   xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                   xmlns:s="https://substrate.dev/wpf"
+                   Title="Substrate — native WPF verification"
+                   xmlns:i="clr-namespace:Substrate.PresentationFramework.Icons;assembly=Substrate.PresentationFramework"
+                   ShowThemeSwitch="True"
+                   Width="680"
+                   Height="440"
+                   CanShowDevConsole="True">
+
+    <!-- Normal application content -->
+    <Grid>
+
+        <s:SubstrateButton Content="Underlying Application"
+                           HorizontalAlignment="Center"
+                           VerticalAlignment="Center" />
+
+    </Grid>
+        
+</s:SubstrateWindow>

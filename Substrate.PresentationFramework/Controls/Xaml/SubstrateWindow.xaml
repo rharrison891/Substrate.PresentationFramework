@@ -121,6 +121,7 @@
         </Setter>
 
     </Style>
+    
     <Style TargetType="{x:Type s:SubstrateWindow}"
            BasedOn="{StaticResource {x:Type Window}}">
         <Setter Property="Background"
@@ -152,9 +153,12 @@
                                                      RightTitleBarContent="{TemplateBinding RightTitleBarContent}"
                                                      LeftTitleBarContentTemplate="{TemplateBinding LeftTitleBarContentTemplate}"
                                                      RightTitleBarContentTemplate="{TemplateBinding RightTitleBarContentTemplate}" />
-                                <ContentPresenter Grid.Row="1"
-                                                  Content="{TemplateBinding Content}"
-                                                  ContentTemplate="{TemplateBinding ContentTemplate}" />
+                                <Grid Grid.Row="1">
+                                    <ContentPresenter Content="{TemplateBinding Content}"
+                                                      ContentTemplate="{TemplateBinding ContentTemplate}" />
+                                    <s:SubstrateOverlayPresenter x:Name="PART_OverlayPresenter"
+                                                                 Panel.ZIndex="100" />
+                                </Grid>
                             </Grid>
                         </Border>
                     </Border>
