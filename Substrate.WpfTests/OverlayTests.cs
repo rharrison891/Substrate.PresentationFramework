@@ -2,6 +2,7 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Data;
 using System.Windows.Input;
+using System.Windows.Threading;
 using Microsoft.Extensions.DependencyInjection;
 using Substrate.Core;
 using Substrate.Core.Overlays;
@@ -23,8 +24,8 @@ internal static partial class Program
         Assert(window.OverlayItems.Count == 2);
         try
         {
-            window.Show();
-            Pump();
+            InitializeDetached(window);
+            window.ApplyTemplate();
             var original = (SubstrateOverlayPresenter)window.Template.FindName("PART_OverlayPresenter", window);
             Assert(original.Children.Count == 2 && window.OverlayService.Overlays.Count == 2);
             window.ShowOverlay<SubstrateDockableControl>();
@@ -56,7 +57,7 @@ internal static partial class Program
         Assert(window.OverlayService.Overlays.Count == 0, "Closing the window retained registrations.");
     }
 
-    private static void VerifyWindowScopes()
+    private static void VerifyWindowScopes(bool desktop)
     {
         var registrations = new ServiceCollection();
         registrations.AddSubstrate()
@@ -77,27 +78,43 @@ internal static partial class Program
             && first.OverlayService != second.OverlayService);
         try
         {
-            first.Show();
-            second.Show();
-            Pump();
+            if (desktop)
+            {
+                first.Show();
+                second.Show();
+                RunDispatcherThrough(DispatcherPriority.Loaded);
+            }
+            else
+            {
+                InitializeDetached(first);
+                InitializeDetached(second);
+                first.ApplyTemplate();
+                second.ApplyTemplate();
+            }
             Assert(first.OverlayService.GetAll<DockProbe>().Count() == 1 && second.OverlayService.GetAll<DockProbe>().Count() == 1);
             var firstConsole = first.OverlayService.Get<IDeveloperConsole>()!;
             var secondConsole = second.OverlayService.Get<IDeveloperConsole>()!;
             Assert(firstConsole != secondConsole && !firstConsole.IsVisible && !secondConsole.IsVisible);
+            if (desktop)
+            {
 #if DEBUG
-            Assert(first.CanShowDevConsole && first.PressF12() && firstConsole.IsVisible);
+                Assert(first.CanShowDevConsole && first.PressF12() && firstConsole.IsVisible);
 #else
-            Assert(!first.CanShowDevConsole && !first.PressF12() && !firstConsole.IsVisible);
-            first.CanShowDevConsole = true;
-            Assert(first.PressF12() && firstConsole.IsVisible);
+                Assert(!first.CanShowDevConsole && !first.PressF12() && !firstConsole.IsVisible);
+                first.CanShowDevConsole = true;
+                Assert(first.PressF12() && firstConsole.IsVisible);
 #endif
-            Assert(!secondConsole.IsVisible && first.PressF12() && !firstConsole.IsVisible);
+                Assert(!secondConsole.IsVisible && first.PressF12() && !firstConsole.IsVisible);
+            }
         }
         finally
         {
             first.Close();
-            Assert(first.OverlayService.Overlays.Count == 0 && second.OverlayService.Overlays.Count == 2);
-            second.Close();
+            try
+            {
+                Assert(first.OverlayService.Overlays.Count == 0 && second.OverlayService.Overlays.Count == 2);
+            }
+            finally { second.Close(); }
         }
         Assert(second.OverlayService.Overlays.Count == 0);
     }

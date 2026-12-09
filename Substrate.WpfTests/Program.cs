@@ -5,6 +5,7 @@ using System.Windows.Data;
 using System.Windows.Media;
 using System.Windows.Media.Animation;
 using System.Windows.Input;
+using System.Windows.Interop;
 using System.Windows.Threading;
 using Substrate.Core;
 using Substrate.Core.Services;
@@ -18,11 +19,23 @@ internal static partial class Program
     private static readonly TimeSpan TestTimeout = TimeSpan.FromSeconds(60);
 
     [STAThread]
-    private static int Main()
+    private static int Main(string[] args)
     {
-        var app=new Application { ShutdownMode=ShutdownMode.OnExplicitShutdown }; var failed=0; var count=0;
-        void Test(string name, Action test)
+        if (args.Length > 1 || (args.Length == 1 && args[0] != "--desktop"))
         {
+            Console.Error.WriteLine("Usage: Substrate.WpfTests [--desktop]");
+            return 2;
+        }
+
+        bool desktop = args.Length == 1;
+        using var process = Process.GetCurrentProcess();
+        Console.WriteLine($"WPF suite: {(desktop ? "CI and desktop" : "CI")} (user interactive: {Environment.UserInteractive}, session: {process.SessionId})");
+        var app=new Application { ShutdownMode=ShutdownMode.OnExplicitShutdown }; var failed=0; var count=0;
+        void Test(string name, Action test, bool requiresDesktop = false)
+        {
+            if (requiresDesktop && !desktop)
+                return;
+
             count++;
             Console.WriteLine($"START {name} (timeout {TestTimeout.TotalSeconds:F0}s)");
             Console.Out.Flush();
@@ -74,8 +87,8 @@ internal static partial class Program
         Test("Native two-way bindings and SetCurrentValue preservation",()=>{
             var model=new Model { Number=5 }; var p=new Probe();
             BindingOperations.SetBinding(p,Probe.NumberProperty,new Binding(nameof(Model.Number)) { Source=model,Mode=BindingMode.TwoWay,UpdateSourceTrigger=UpdateSourceTrigger.PropertyChanged });
-            Assert(p.Number==5); p.SetCurrentNumber(6); Pump(); Assert(BindingOperations.IsDataBound(p,Probe.NumberProperty) && model.Number==6);
-            model.Number=8; Pump(); Assert(p.Number==8);
+            Assert(p.Number==5); p.SetCurrentNumber(6); Assert(BindingOperations.IsDataBound(p,Probe.NumberProperty) && model.Number==6);
+            model.Number=8; Assert(p.Number==8);
         });
         Test("Style setters and triggers use native precedence",()=>{
             var p=new Probe(); var style=new Style(typeof(Probe)); style.Setters.Add(new Setter(Probe.NumberProperty,4));
@@ -97,52 +110,9 @@ internal static partial class Program
             button.ClickCommand=null; button.RaiseEvent(new RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent)); Assert(second.Count==1 && events==5);
             var box=new SubstrateTextBox { TextChangedCommand=first }; box.Text="search"; Assert(first.Count>2 && first.Last is TextChangedEventArgs);
         });
-        Test("Automatic Generic.xaml templates without an application palette", () =>
-        {
-            Assert(app.Resources.MergedDictionaries.Count == 0);
-            var controls = new Control[]
-            {
-                new SubstrateButton { Content = "Button" },
-                new SubstrateTextBox { Text = "Text" },
-                new SubstrateCheckBox { Content = "Check" },
-                new SubstrateComboBox(),
-                new SubstrateContentControl { Content = "Content" },
-                new SubstrateUserControl { Content = new TextBlock { Text = "User content" } },
-                new SubstrateLabelledContent { Label = "Label", Content = "Value" },
-                new SubstrateModernTextBox { Placeholder = "Text" },
-                new SubstrateClock { IsRunning = false },
-                new SubstrateNavigationHost(),
-                new IconBlock(),
-                new IconButton()
-            };
-            var panel = new StackPanel();
-            foreach (var control in controls)
-                panel.Children.Add(control);
-
-            var window = new SubstrateWindow
-            {
-                Content = panel, Width = 400, Height = 500, ShowInTaskbar = false
-            };
-            try
-            {
-                window.Show();
-                Pump();
-                foreach (var control in controls.Prepend(window))
-                {
-                    control.ApplyTemplate();
-                    Assert(control.Template != null, control.GetType().Name + " has no default template");
-                    Assert(control.ReadLocalValue(FrameworkElement.StyleProperty) == DependencyProperty.UnsetValue);
-                }
-
-                var modern = controls.OfType<SubstrateModernTextBox>().Single();
-                var labelled = controls.OfType<SubstrateLabelledContent>().Single();
-                Assert(modern.Template.FindName("PART_ContentHost", modern) is ScrollViewer);
-                Assert(labelled.Template.FindName("LabelContainer", labelled) is Border);
-                // Theme styles must work before any application palette is applied.
-                Assert(app.Resources.MergedDictionaries.Count == 0);
-            }
-            finally { window.Close(); }
-        });
+        Test("Automatic Generic.xaml templates without an application palette", () => VerifyAutomaticTemplates(app, showWindow: false));
+        Test("Automatic Generic.xaml templates in a shown window without an application palette",
+            () => VerifyAutomaticTemplates(app, showWindow: true), requiresDesktop: true);
         Test("Clock text tracks native dependency-property updates", () =>
         {
             var clock = new SubstrateClock { IsRunning = false, DateFormat = "yyyy-MM-dd", TimeFormat = "HH:mm" };
@@ -171,11 +141,14 @@ internal static partial class Program
         Test("Native editor templates preserve editing, scrolling and bindings", VerifyEditors);
         Test("Button variants and tab headers use native automation and content", VerifyButtonsAndTabs);
         Test("List and tree templates preserve container selectors and virtualisation", VerifyItemsControls);
-        Test("ComboBox editing, selection and popup scrolling retain their native parts", VerifyComboBox);
+        Test("ComboBox editing, selection and popup template retain their native parts", VerifyComboBox);
+        Test("ComboBox opens its native popup with themed item containers", VerifyComboBoxPopup, requiresDesktop: true);
         Test("Expander preserves directional placement and automation", VerifyExpander);
         Test("Deferred ModernTextBox commits preserve the source binding", VerifyDeferredBinding);
         Test("A window detaches overlays on template replacement and close", VerifyOverlayLifecycle);
-        Test("Scoped windows and developer consoles are independent", VerifyWindowScopes);
+        Test("Scoped windows and developer consoles are independent", () => VerifyWindowScopes(desktop: false));
+        Test("F12 developer console toggling is scoped to its own window",
+            () => VerifyWindowScopes(desktop: true), requiresDesktop: true);
         Test("Nested navigation hosts use independent services and detach on unload", () =>
         {
             var outerService = new NavigationService();
@@ -189,42 +162,50 @@ internal static partial class Program
                 VisualTree = new FrameworkElementFactory(typeof(ContentControl), "NestedContent")
             };
             outer.ContentTemplate = template;
-            var window = new Window { Width = 400, Height = 300, Content = outer, ShowInTaskbar = false };
+            // Native Loaded/Unloaded delivery needs a presentation source.
+            using var source = new HwndSource(new HwndSourceParameters("Navigation lifecycle")
+            {
+                Width = 400, Height = 300, WindowStyle = 0
+            });
             try
             {
-                window.Show();
-                Pump();
+                source.RootVisual = outer;
+                Layout(outer, new Size(400, 300));
+                RunDispatcherThrough(DispatcherPriority.Loaded);
                 Assert(ReferenceEquals(outerService.Presenter, outer));
-                Assert(outerService.NavigateToAsync(outerView).GetAwaiter().GetResult());
-                Pump();
+                AssertCompletedNavigation(outerService.NavigateToAsync(outerView));
+                Layout(outer, new Size(400, 300));
                 var presenter = (ContentPresenter)outer.Template.FindName("PART_Presenter", outer);
                 var nestedContent = (ContentControl)template.FindName("NestedContent", presenter);
                 nestedContent.Content = inner;
-                Pump();
+                Layout(outer, new Size(400, 300));
+                RunDispatcherThrough(DispatcherPriority.Loaded);
                 Assert(ReferenceEquals(innerService.Presenter, inner));
-                Assert(innerService.NavigateToAsync(innerView).GetAwaiter().GetResult());
+                AssertCompletedNavigation(innerService.NavigateToAsync(innerView));
                 Assert(ReferenceEquals(inner.Content, innerView) && ReferenceEquals(outer.Content, outerView));
                 nestedContent.Content = null;
-                Pump();
+                RunDispatcherThrough(DispatcherPriority.Loaded);
                 Assert(innerService.Presenter == null);
             }
-            finally { window.Close(); }
-            Pump();
+            finally { source.RootVisual = null; }
+            RunDispatcherThrough(DispatcherPriority.Loaded);
             Assert(outerService.Presenter == null);
         });
         Test("All palettes load and update existing controls at runtime", () =>
         {
             ThemeManager.Initialize();
             var button = new PressedButtonProbe { Content = "Pressed", PressedBackground = Brushes.Purple };
-            var window = new SubstrateWindow { Content = button, Width = 400, Height = 300, ShowInTaskbar = false };
+            var window = new SubstrateWindow { Content = button };
             try
             {
-                window.Show();
+                InitializeDetached(window);
+                window.ApplyTemplate();
+                Layout(button, new Size(400, 300));
                 button.SetPressed();
                 foreach (var theme in ThemeManager.Themes)
                 {
                     ThemeManager.Apply(theme.Name);
-                    Pump();
+                    button.UpdateLayout();
                     var palette = new ResourceDictionary { Source = theme.ResourceDictionaryUri };
                     Assert(palette["Substrate.Brush.Foreground"] is Brush && palette["Substrate.CornerRadius"] is CornerRadius, theme.Name);
                     Assert(!string.IsNullOrWhiteSpace(theme.DisplayName) && theme.Description != null && theme.Author != null && theme.Icon != null, theme.Name);
@@ -245,14 +226,137 @@ internal static partial class Program
         app.Shutdown(); Console.WriteLine($"{count-failed}/{count} Windows WPF tests passed."); return failed==0?0:1;
     }
 
+    private static void VerifyAutomaticTemplates(Application app, bool showWindow)
+    {
+        TraceStep("Check application palette resources");
+        Assert(app.Resources.MergedDictionaries.Count == 0);
+        var controls = new Control[]
+        {
+            CreateControl(nameof(SubstrateButton), () => new SubstrateButton { Content = "Button" }),
+            CreateControl(nameof(SubstrateTextBox), () => new SubstrateTextBox { Text = "Text" }),
+            CreateControl(nameof(SubstrateCheckBox), () => new SubstrateCheckBox { Content = "Check" }),
+            CreateControl(nameof(SubstrateComboBox), () => new SubstrateComboBox()),
+            CreateControl(nameof(SubstrateContentControl), () => new SubstrateContentControl { Content = "Content" }),
+            CreateControl(nameof(SubstrateUserControl), () => new SubstrateUserControl { Content = new TextBlock { Text = "User content" } }),
+            CreateControl(nameof(SubstrateLabelledContent), () => new SubstrateLabelledContent { Label = "Label", Content = "Value" }),
+            CreateControl(nameof(SubstrateModernTextBox), () => new SubstrateModernTextBox { Placeholder = "Text" }),
+            CreateControl(nameof(SubstrateClock), () => new SubstrateClock { IsRunning = false }),
+            CreateControl(nameof(SubstrateNavigationHost), () => new SubstrateNavigationHost()),
+            CreateControl(nameof(IconBlock), () => new IconBlock()),
+            CreateControl(nameof(IconButton), () => new IconButton())
+        };
+        var panel = new StackPanel();
+        foreach (var control in controls)
+        {
+            TraceStep($"Parent {control.GetType().Name} in the control tree");
+            panel.Children.Add(control);
+        }
+
+        TraceStep("Construct SubstrateWindow");
+        var window = new SubstrateWindow
+        {
+            Width = 400, Height = 500, ShowInTaskbar = false
+        };
+        try
+        {
+            if (showWindow)
+            {
+                TraceStep("Attach the control tree to SubstrateWindow");
+                window.Content = panel;
+                window.SourceInitialized += (_, _) => TraceStep("Window.SourceInitialized");
+                window.Activated += (_, _) => TraceStep("Window.Activated");
+                window.Loaded += (_, _) => TraceStep("Window.Loaded");
+                window.ContentRendered += (_, _) => TraceStep("Window.ContentRendered");
+                TraceStep("Enter Window.Show()");
+                window.Show();
+                TraceStep("Window.Show() returned. Enter ApplicationIdle dispatcher wait");
+                RunDispatcherThrough(DispatcherPriority.ApplicationIdle);
+                TraceStep("ApplicationIdle dispatcher wait returned");
+            }
+            else
+            {
+                TraceStep("Initialize SubstrateWindow without creating a window handle");
+                InitializeDetached(window);
+            }
+
+            foreach (var control in controls.Prepend(window))
+            {
+                TraceStep($"{control.GetType().Name}.ApplyTemplate()");
+                control.ApplyTemplate();
+                TraceStep($"{control.GetType().Name}: verify template and style source");
+                Assert(control.Template != null, control.GetType().Name + " has no default template");
+                Assert(control.ReadLocalValue(FrameworkElement.StyleProperty) == DependencyProperty.UnsetValue);
+            }
+
+            TraceStep("Measure the control tree");
+            panel.Measure(new Size(400, 500));
+            TraceStep("Arrange the control tree");
+            panel.Arrange(new Rect(0, 0, 400, 500));
+            TraceStep("Update control tree layout");
+            panel.UpdateLayout();
+
+            TraceStep("Verify window, editor and labelled content template parts");
+            Assert(window.Template.FindName("PART_OverlayPresenter", window) is SubstrateOverlayPresenter);
+            if (!showWindow)
+                Assert(new WindowInteropHelper(window).Handle == IntPtr.Zero, "Template verification created a window handle.");
+
+            var modern = controls.OfType<SubstrateModernTextBox>().Single();
+            var labelled = controls.OfType<SubstrateLabelledContent>().Single();
+            Assert(modern.Template.FindName("PART_ContentHost", modern) is ScrollViewer);
+            Assert(labelled.Template.FindName("LabelContainer", labelled) is Border);
+            // Theme styles must work before any application palette is applied.
+            TraceStep("Recheck application palette resources");
+            Assert(app.Resources.MergedDictionaries.Count == 0);
+        }
+        finally
+        {
+            TraceStep("Enter Window.Close()");
+            window.Close();
+            TraceStep("Window.Close() returned");
+        }
+    }
+
     private static void Assert(bool result, string message = "Assertion failed")
     {
         if (!result)
             throw new InvalidOperationException(message);
     }
 
-    private static void Pump() =>
-        Dispatcher.CurrentDispatcher.Invoke(() => { }, DispatcherPriority.ApplicationIdle);
+    private static void Layout(FrameworkElement element, Size size)
+    {
+        element.ApplyTemplate();
+        element.Measure(size);
+        element.Arrange(new Rect(size));
+        element.UpdateLayout();
+    }
+
+    // Standalone elements have no parent to trigger WPF's initialization.
+    private static void InitializeDetached(FrameworkElement element)
+    {
+        element.BeginInit();
+        element.EndInit();
+    }
+
+    private static void RunDispatcherThrough(DispatcherPriority priority) =>
+        Dispatcher.CurrentDispatcher.Invoke(() => { }, priority, CancellationToken.None, TimeSpan.FromSeconds(10));
+
+    private static void AssertCompletedNavigation(Task<bool> navigation)
+    {
+        Assert(navigation.IsCompleted, "Navigation with transitions disabled queued asynchronous work.");
+        Assert(navigation.GetAwaiter().GetResult());
+    }
+
+    private static void TraceStep(string message)
+    {
+        Console.WriteLine($"  {message}");
+        Console.Out.Flush();
+    }
+
+    private static Control CreateControl(string name, Func<Control> create)
+    {
+        TraceStep($"Construct {name}");
+        return create();
+    }
 }
 internal class Probe : SubstrateButton
 {

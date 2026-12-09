@@ -56,8 +56,31 @@ Run on Windows with the .NET 10 SDK.
 
 The first command builds and runs both regression executables plus staged
 generation validation. The second builds Release, packs the libraries and
-tests a fresh package consumer in Debug and Release. WPF checks require a
-Windows desktop.
+tests a fresh package consumer in Debug and Release.
+
+The default WPF suite runs on a Windows STA and is the suite used by GitHub
+Actions. It discovers `Generic.xaml` styles without an application palette,
+applies the templates, and lays out detached controls. It verifies native
+editing, automation, virtualization, overlay cleanup, and palette updates.
+Navigation uses a hidden Win32 presentation source to exercise WPF's
+`Loaded` and `Unloaded` events. The default suite needs the Windows WPF
+runtime and a working dispatcher. It does not show or activate a window or
+wait for a rendered frame.
+
+Run the additional window-hosted checks from an interactive Windows desktop.
+
+```powershell
+dotnet run --project Substrate.WpfTests -- --desktop
+```
+
+This mode exercises the template discovery scenario in a shown
+`SubstrateWindow`, opens the native ComboBox popup, and sends a synthetic F12
+event through the window's keyboard handler. The template test flushes
+checkpoints around construction, template application, layout and close.
+Desktop mode also logs entry and return for `Window.Show()` and the
+`ApplicationIdle` dispatcher wait, along with any source initialization,
+activation, load and content-rendered events. Both modes report each test's
+duration and keep the 60-second per-test watchdog.
 
 `Substrate.Tools.Generation` and `Substrate.Tools.Console` own the checked-in
 control output. Use the generator's `preview` and `validate --build` commands
