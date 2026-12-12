@@ -50,6 +50,7 @@
         <Setter Property="BorderBrush"
                 Value="{DynamicResource Substrate.Brush.Border}" />
 
+        <Setter Property="CornerRadius" Value="6" />
         <Setter Property="BorderThickness"
                 Value="1" />
         <Setter Property="Padding"
@@ -69,7 +70,7 @@
                         <Border Background="{TemplateBinding Background}"
                                 BorderBrush="{TemplateBinding BorderBrush}"
                                 BorderThickness="{TemplateBinding BorderThickness}"
-                                CornerRadius="6">
+                                CornerRadius="{TemplateBinding CornerRadius}">
 
                             <Grid>
 
@@ -115,9 +116,7 @@
                                 <!-- Content -->
                                 <ContentPresenter Grid.Row="1"
                                                   Margin="{TemplateBinding Padding}"
-                                                  Content="{TemplateBinding Content}"
-                                                  ContentTemplate="{TemplateBinding ContentTemplate}"
-                                                  ContentTemplateSelector="{TemplateBinding ContentTemplateSelector}"
+                                                  ContentSource="Content"
                                                   HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
                                                   VerticalAlignment="{TemplateBinding VerticalContentAlignment}" />
 

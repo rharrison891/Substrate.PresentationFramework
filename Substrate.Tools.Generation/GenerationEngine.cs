@@ -28,11 +28,17 @@ public sealed class GenerationEngine
             var user=new HashSet<string>(manual?.Members ?? [],StringComparer.Ordinal);
             var emitted=new HashSet<string>(StringComparer.Ordinal);
             source.AppendLine($"/// <summary>Substrate extension of {c.FullName}; native behaviour is retained.</summary>\npublic partial class {name} : global::{c.FullName}\n{{");
+            // Some WPF controls do not expose a theme style under their CLR type.
+            // Keep their native key and avoid an unresolvable BasedOn in Generic.xaml.
+            var useNativeKey = c.FullName is "System.Windows.Controls.Control"
+                or "System.Windows.Controls.FlowDocumentPageViewer" or "System.Windows.Controls.FlowDocumentReader"
+                or "System.Windows.Controls.FlowDocumentScrollViewer" or "System.Windows.Controls.HeaderedItemsControl";
             if(c.FullName is not ("System.Windows.Window" or "System.Windows.Controls.Control"))
             {
                 if(manual?.Constructors.Any(text=>text.TrimStart().StartsWith("static ",StringComparison.Ordinal)) == true)
                     diagnostics.Add(new("SG011",$"{name} has a handwritten static constructor. Move its body to a handwritten static partial hook or exclude this control before generation; style metadata must be set exactly once."));
-                source.AppendLine($"static {name}() {{ DefaultStyleKeyProperty.OverrideMetadata(typeof({name}), new global::System.Windows.FrameworkPropertyMetadata(typeof({name}))); OnSubstrateInitialized(); }}\n/// <summary>Optional handwritten static initialization after style metadata is registered.</summary>\nstatic partial void OnSubstrateInitialized();");
+                var styleMetadata = useNativeKey ? "" : $"DefaultStyleKeyProperty.OverrideMetadata(typeof({name}), new global::System.Windows.FrameworkPropertyMetadata(typeof({name}))); ";
+                source.AppendLine($"static {name}() {{ {styleMetadata}OnSubstrateInitialized(); }}\n/// <summary>Optional handwritten static initialization after style metadata is registered.</summary>\nstatic partial void OnSubstrateInitialized();");
             }
             source.AppendLine("#region Property accessors");
             var helpers=new Dictionary<string,string> {
@@ -83,12 +89,11 @@ public sealed class GenerationEngine
                 foreach(var m in group) emitted.Add(m);
             }
             source.AppendLine("#endregion\n}");
-            // Window keeps its native key; other controls use Generic.xaml with native BasedOn styles.
-            if(c.FullName=="System.Windows.Controls.Control")
+            if(useNativeKey)
                 styles.AppendLine($"  <Style x:Key=\"{{x:Type s:{name}}}\" TargetType=\"{{x:Type s:{name}}}\">");
             else
             styles.AppendLine($"  <Style x:Key=\"{{x:Type s:{name}}}\" TargetType=\"{{x:Type s:{name}}}\" BasedOn=\"{{StaticResource {{x:Type native{names.Count}:{c.Name}}}}}\" xmlns:native{names.Count}=\"clr-namespace:{c.Namespace};assembly=PresentationFramework\">\n");
-            if(emitted.Contains("HoverForeground")) styles.AppendLine("    <Setter Property=\"HoverForeground\" Value=\"{DynamicResource Substrate.Brush.Hover}\" />");
+            if(emitted.Contains("HoverForeground")) styles.AppendLine("    <Setter Property=\"HoverForeground\" Value=\"{DynamicResource Substrate.Brush.Foreground}\" />");
             if(emitted.Contains("HoverBackground")) styles.AppendLine("    <Setter Property=\"HoverBackground\" Value=\"{DynamicResource Substrate.Brush.Hover}\" />");
             if(emitted.Contains("PressedBackground")) styles.AppendLine("    <Setter Property=\"PressedBackground\" Value=\"{DynamicResource Substrate.Brush.Pressed}\" />");
             styles.AppendLine("  </Style>");

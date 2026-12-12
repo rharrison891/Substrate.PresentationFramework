@@ -766,7 +766,6 @@ public partial class SubstrateFlowDocumentPageViewer : global::System.Windows.Co
 {
     static SubstrateFlowDocumentPageViewer()
     {
-        DefaultStyleKeyProperty.OverrideMetadata(typeof(SubstrateFlowDocumentPageViewer), new global::System.Windows.FrameworkPropertyMetadata(typeof(SubstrateFlowDocumentPageViewer)));
         OnSubstrateInitialized();
     }
 
@@ -809,7 +808,6 @@ public partial class SubstrateFlowDocumentReader : global::System.Windows.Contro
 {
     static SubstrateFlowDocumentReader()
     {
-        DefaultStyleKeyProperty.OverrideMetadata(typeof(SubstrateFlowDocumentReader), new global::System.Windows.FrameworkPropertyMetadata(typeof(SubstrateFlowDocumentReader)));
         OnSubstrateInitialized();
     }
 
@@ -852,7 +850,6 @@ public partial class SubstrateFlowDocumentScrollViewer : global::System.Windows.
 {
     static SubstrateFlowDocumentScrollViewer()
     {
-        DefaultStyleKeyProperty.OverrideMetadata(typeof(SubstrateFlowDocumentScrollViewer), new global::System.Windows.FrameworkPropertyMetadata(typeof(SubstrateFlowDocumentScrollViewer)));
         OnSubstrateInitialized();
     }
 
@@ -1184,7 +1181,6 @@ public partial class SubstrateHeaderedItemsControl : global::System.Windows.Cont
 {
     static SubstrateHeaderedItemsControl()
     {
-        DefaultStyleKeyProperty.OverrideMetadata(typeof(SubstrateHeaderedItemsControl), new global::System.Windows.FrameworkPropertyMetadata(typeof(SubstrateHeaderedItemsControl)));
         OnSubstrateInitialized();
     }
 

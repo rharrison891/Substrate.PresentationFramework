@@ -8,6 +8,7 @@
                 Value="{DynamicResource Substrate.Brush.Surface}" />
         <Setter Property="BorderBrush"
                 Value="{DynamicResource Substrate.Brush.Border}" />
+        <Setter Property="BorderThickness" Value="1" />
         <Setter Property="Padding"
                 Value="0,4" />
         <Setter Property="VerticalContentAlignment" Value="Center" />
@@ -29,7 +30,7 @@
                                     CornerRadius="{Binding Path=(s:SubstrateCheckBox.CornerRadius), RelativeSource={RelativeSource TemplatedParent}}"
                                     Background="{TemplateBinding Background}"
                                     BorderBrush="{TemplateBinding BorderBrush}"
-                                    BorderThickness="1">
+                                    BorderThickness="{TemplateBinding BorderThickness}">
                                 <Grid>
                                     <Path x:Name="Mark"
                                           Data="M 3,8 L 7,12 L 14,4"

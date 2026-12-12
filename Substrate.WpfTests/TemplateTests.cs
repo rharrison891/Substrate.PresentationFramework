@@ -24,8 +24,39 @@ internal static partial class Program
             part.Source.OriginalString.EndsWith("/Generated/DefaultStyles.xaml", StringComparison.Ordinal));
         var keys = generated.Keys.OfType<Type>().ToArray();
         Assert(keys.Length == 59, $"Expected 59 generated style keys, found {keys.Length}.");
-        foreach (var key in keys)
+        var failures = new List<string>();
+        foreach (var key in keys.OrderBy(type => type.Name))
+        {
             Assert(dictionary[key] is Style style && style.TargetType == key, $"Missing default style for {key.Name}.");
+            var control = (Control)Activator.CreateInstance(key)!;
+            try
+            {
+                InitializeDetached(control);
+                Assert(control.ReadLocalValue(FrameworkElement.DataContextProperty) == DependencyProperty.UnsetValue, key.Name);
+                if (Activator.CreateInstance(key.BaseType!) is Control native)
+                {
+                    try
+                    {
+                        InitializeDetached(native);
+                        if (native.Template != null)
+                        {
+                            Assert(control.Template != null, $"Lost native template for {key.Name}");
+                            control.ApplyTemplate();
+                            foreach (var part in key.BaseType!.GetCustomAttributes(typeof(TemplatePartAttribute), true).Cast<TemplatePartAttribute>())
+                            {
+                                native.ApplyTemplate();
+                                if (native.Template.FindName(part.Name, native) != null)
+                                    Assert(part.Type.IsInstanceOfType(control.Template!.FindName(part.Name, control)), $"Missing {part.Name}");
+                            }
+                        }
+                    }
+                    finally { if (native is Window window) window.Close(); }
+                }
+            }
+            catch (Exception ex) { failures.Add($"{key.Name} {ex.GetBaseException().Message}"); }
+            finally { if (control is Window window) window.Close(); }
+        }
+        Assert(failures.Count == 0, string.Join(Environment.NewLine, failures));
     }
 
     private static void VerifyEditors()

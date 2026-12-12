@@ -138,6 +138,10 @@ internal static partial class Program
             Assert(box.Text == "edited" && !box.HasPendingChanges);
         });
         Test("Generated styles resolve through Generic.xaml", VerifyGeneratedStyles);
+        Test("Native and labelled content propagate CRM binding contexts", VerifyCustomerContexts);
+        Test("Nested item and presenter templates follow selection", VerifyCustomerSelection);
+        Test("Composite templates honour local corner radii and content settings", VerifyCompositeTemplates);
+        Test("Native inheritance, dynamic resources and dispatcher access", VerifyPropertyInheritance);
         Test("Native editor templates preserve editing, scrolling and bindings", VerifyEditors);
         Test("Button variants and tab headers use native automation and content", VerifyButtonsAndTabs);
         Test("List and tree templates preserve container selectors and virtualisation", VerifyItemsControls);
@@ -360,6 +364,7 @@ internal static partial class Program
 }
 internal class Probe : SubstrateButton
 {
+    public static readonly DependencyProperty InheritedProperty=P.Register<int,Probe>(flags:FrameworkPropertyMetadataOptions.Inherits);
     public static readonly DependencyProperty NumberProperty=P.Register<int,Probe>(3,callbacks:PropertyCallbacks.Changed|PropertyCallbacks.Coerce|PropertyCallbacks.Validate,flags:FrameworkPropertyMetadataOptions.BindsTwoWayByDefault);
     private static readonly DependencyPropertyKey CountPropertyKey=P.RegisterReadOnly<int,Probe>();
     public static readonly DependencyProperty CountProperty=CountPropertyKey.DependencyProperty;

@@ -3,6 +3,7 @@ using Substrate.PresentationFramework.Properties;
 using Substrate.PresentationFramework.Themes;
 using System.Collections.ObjectModel;
 using System.Windows;
+using System.Windows.Data;
 using System.Windows.Input;
 using System.Windows.Shell;
 
@@ -21,12 +22,14 @@ public partial class SubstrateWindow
     }
     public SubstrateWindow()
     {
-        WindowChrome.SetWindowChrome(this, new()
+        var chrome = new WindowChrome
         {
             CaptionHeight = 30d,
-            GlassFrameThickness = new(0),
-            CornerRadius = CornerRadius,
-        });
+            GlassFrameThickness = new(0)
+        };
+        BindingOperations.SetBinding(chrome, WindowChrome.CornerRadiusProperty,
+            new Binding(nameof(CornerRadius)) { Source = this, Mode = BindingMode.OneWay });
+        WindowChrome.SetWindowChrome(this, chrome);
         InitializeOverlays();
     }
     public SubstrateWindow(

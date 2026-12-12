@@ -129,6 +129,8 @@
     
     <Style TargetType="{x:Type s:SubstrateWindow}"
            BasedOn="{StaticResource {x:Type Window}}">
+        <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+        <Setter Property="VerticalContentAlignment" Value="Stretch" />
         <Setter Property="Background"
                 Value="{DynamicResource Substrate.Brush.Background}" />
         <Setter Property="BorderBrush"
@@ -159,8 +161,9 @@
                                                      LeftTitleBarContentTemplate="{TemplateBinding LeftTitleBarContentTemplate}"
                                                      RightTitleBarContentTemplate="{TemplateBinding RightTitleBarContentTemplate}" />
                                 <Grid Grid.Row="1">
-                                    <ContentPresenter Content="{TemplateBinding Content}"
-                                                      ContentTemplate="{TemplateBinding ContentTemplate}" />
+                                    <ContentPresenter ContentSource="Content"
+                                                      HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                                      VerticalAlignment="{TemplateBinding VerticalContentAlignment}" />
                                     <s:SubstrateOverlayPresenter x:Name="PART_OverlayPresenter"
                                                                  Panel.ZIndex="100" />
                                 </Grid>

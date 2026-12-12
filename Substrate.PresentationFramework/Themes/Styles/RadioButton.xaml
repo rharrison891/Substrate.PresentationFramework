@@ -8,6 +8,7 @@
                 Value="{DynamicResource Substrate.Brush.Surface}" />
         <Setter Property="BorderBrush"
                 Value="{DynamicResource Substrate.Brush.Border}" />
+        <Setter Property="BorderThickness" Value="1" />
         <Setter Property="Padding"
                 Value="0,4" />
         <Setter Property="VerticalContentAlignment" Value="Center" />
@@ -29,7 +30,7 @@
                                     CornerRadius="9"
                                     Background="{TemplateBinding Background}"
                                     BorderBrush="{TemplateBinding BorderBrush}"
-                                    BorderThickness="1">
+                                    BorderThickness="{TemplateBinding BorderThickness}">
                                 <Grid>
                                     <Ellipse x:Name="Mark"
                                              Width="8"
