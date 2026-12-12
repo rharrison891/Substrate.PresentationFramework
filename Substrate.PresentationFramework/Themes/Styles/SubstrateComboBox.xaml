@@ -38,6 +38,7 @@
 
                         <Trigger Property="IsHighlighted"
                                  Value="True">
+                            <Setter TargetName="Root" Property="Style" Value="{DynamicResource Substrate.HighlightedItem}" />
                             <Setter TargetName="Root"
                                     Property="Background"
                                     Value="{DynamicResource Substrate.Brush.Hover}" />
@@ -48,6 +49,7 @@
 
                         <Trigger Property="IsSelected"
                                  Value="True">
+                            <Setter TargetName="Root" Property="Style" Value="{DynamicResource Substrate.HighlightedItem}" />
                             <Setter TargetName="Root"
                                     Property="Background"
                                     Value="{DynamicResource Substrate.Brush.Selection}" />

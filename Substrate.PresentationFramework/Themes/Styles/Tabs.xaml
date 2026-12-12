@@ -82,10 +82,12 @@
                     </Border>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="TabBorder" Property="Style" Value="{DynamicResource Substrate.HighlightedItem}" />
                             <Setter TargetName="TabBorder" Property="Background" Value="{Binding HoverBackground, RelativeSource={RelativeSource TemplatedParent}}" />
                             <Setter TargetName="TabBorder" Property="TextElement.Foreground" Value="{Binding HoverForeground, RelativeSource={RelativeSource TemplatedParent}}" />
                         </Trigger>
                         <Trigger Property="IsSelected" Value="True">
+                            <Setter TargetName="TabBorder" Property="Style" Value="{DynamicResource Substrate.HighlightedItem}" />
                             <Setter TargetName="TabBorder" Property="Background" Value="{DynamicResource Substrate.Brush.Selection}" />
                             <Setter TargetName="TabBorder" Property="TextElement.Foreground" Value="{DynamicResource Substrate.Brush.SelectionForeground}" />
                         </Trigger>

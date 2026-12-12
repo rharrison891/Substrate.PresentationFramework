@@ -59,13 +59,16 @@ public abstract class SubstrateObject : INotifyPropertyChanged
         values.Add(name, (typeof(T),value)); return value!;
     }
     protected bool Set<T>(T value, [CallerMemberName] string name = "")
+        => SetCore(value, name, EqualityComparer<T>.Default);
+
+    private protected bool SetCore<T>(T value, string name, IEqualityComparer<T> comparer)
     {
         var property = ObservableProperty.Resolve<T>(GetType(),name);
         if (property?.Validate != null && !property.Validate(value)) throw new ArgumentException($"Invalid value for {name}.");
         if (property?.Coerce != null) value = property.Coerce(this,value);
         if (property?.Validate != null && !property.Validate(value)) throw new ArgumentException($"Invalid coerced value for {name}.");
         var old = Get<T>(name);
-        if (EqualityComparer<T>.Default.Equals(old,value)) return false;
+        if (comparer.Equals(old,value)) return false;
         property?.Changing?.Invoke(this,old,value);
         values[name] = (typeof(T),value);
         property?.Changed?.Invoke(this,old,value);

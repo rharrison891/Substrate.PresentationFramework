@@ -74,6 +74,8 @@ internal static partial class Program
         using var secondScope = provider.CreateScope();
         var first = firstScope.ServiceProvider.GetRequiredService<WindowProbe>();
         var second = secondScope.ServiceProvider.GetRequiredService<WindowProbe>();
+        var editor = new TextBox { Text = "customer" };
+        first.Content = editor;
         Assert(first.OverlayService == firstScope.ServiceProvider.GetRequiredService<IOverlayService>()
             && first.OverlayService != second.OverlayService);
         try
@@ -97,6 +99,8 @@ internal static partial class Program
             Assert(firstConsole != secondConsole && !firstConsole.IsVisible && !secondConsole.IsVisible);
             if (desktop)
             {
+                first.Activate();
+                Assert(editor.Focus());
 #if DEBUG
                 Assert(first.CanShowDevConsole && first.PressF12() && firstConsole.IsVisible);
 #else
@@ -104,7 +108,16 @@ internal static partial class Program
                 first.CanShowDevConsole = true;
                 Assert(first.PressF12() && firstConsole.IsVisible);
 #endif
+                RunDispatcherThrough(DispatcherPriority.ContextIdle);
+                Assert(((ConsoleProbe)firstConsole).IsKeyboardFocusWithin, "F12 left focus outside the console");
                 Assert(!secondConsole.IsVisible && first.PressF12() && !firstConsole.IsVisible);
+                RunDispatcherThrough(DispatcherPriority.ContextIdle);
+                Assert(editor.IsKeyboardFocused, "Closing the console did not restore focus");
+                Assert(first.PressF12());
+                RunDispatcherThrough(DispatcherPriority.ContextIdle);
+                firstConsole.Hide();
+                RunDispatcherThrough(DispatcherPriority.ContextIdle);
+                Assert(editor.IsKeyboardFocused);
             }
         }
         finally
@@ -123,7 +136,7 @@ internal static partial class Program
 
     private sealed class ConsoleProbe : SubstrateDockableControl, IDeveloperConsole
     {
-        public ConsoleProbe() => Hide();
+        public ConsoleProbe() { Content = new TextBox(); Hide(); }
     }
 
     private sealed class WindowProbe : SubstrateWindow

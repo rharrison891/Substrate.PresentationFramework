@@ -294,6 +294,46 @@ Test("Built-in palettes expose the complete semantic contract",()=>{
     }
     XDocument.Parse(plan.Files[1].Content); XDocument.Load(Path.Combine(framework,"Themes","Generic.xaml"));
 });
+Test("Concurrent async calls start one operation and failure releases the command", () =>
+{
+    using var entered = new Barrier(2);
+    var release = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+    int count = 0;
+    var command = new AsyncSubstrateCommand<int>(_ =>
+    {
+        Interlocked.Increment(ref count);
+        return release.Task;
+    }, _ => entered.SignalAndWait(TimeSpan.FromSeconds(5)));
+    var calls = Enumerable.Range(0, 2).Select(_ => Task.Run(() => command.ExecuteAsync(1))).ToArray();
+    try { Assert(Task.WaitAny(calls, 6000) >= 0 && SpinWait.SpinUntil(() => Volatile.Read(ref count) == 1, 1000) && command.IsExecuting); }
+    finally { release.SetResult(); Task.WaitAll(calls); }
+    Assert(!command.IsExecuting && count == 1);
+    int changes = 0;
+    var fault = new AsyncSubstrateCommand(() => Task.FromException(new FormatException()));
+    fault.CanExecuteChanged += (_, _) => changes++;
+    try { fault.ExecuteAsync().GetAwaiter().GetResult(); throw new Exception("Exception lost"); }
+    catch (FormatException) { Assert(changes == 2 && fault.CanExecute(null)); }
+    Exception? reported = null;
+    fault.ExecutionFailed += (_, error) => reported = error;
+    fault.Execute(null);
+    Assert(reported is FormatException && changes == 4);
+    object? argument = new();
+    new SubstrateCommand<string>(value => argument = value).Execute(null);
+    Assert(argument == null);
+});
+Test("Navigation retains exact instance identity and rolls back failed replacements", () =>
+{
+    var service = new NavigationService();
+    var first = new EqualView();
+    var other = new EqualView();
+    bool Run(Task<bool> task) => task.GetAwaiter().GetResult();
+    Assert(Run(service.NavigateToAsync(first)) && Run(service.NavigateToAsync(other)));
+    Assert(ReferenceEquals(other, service.CurrentViewModel) && ReferenceEquals(other, service.CurrentEntry!.ViewModel));
+    Assert(Run(service.GoBackAsync()) && Run(service.RefreshAsync()) && service.CanGoForward);
+    try { Run(service.ReplaceAsync(new BrokenView())); throw new Exception("Failure lost"); }
+    catch (FormatException) { Assert(!service.IsNavigating && service.CanGoForward && ReferenceEquals(service.CurrentViewModel, first)); }
+    Assert(Run(service.ReplaceAsync(other)) && !service.CanGoForward && !service.CanGoBack);
+});
 Test("Navigation history, parameters and veto",()=>{
     var service=new NavigationService(); var first=new NavigationProbe(); var second=new NavigationProbe();
     bool Run(Task<bool> task)=>task.GetAwaiter().GetResult();
@@ -321,6 +361,16 @@ class Person : SubstrateObject
     private static bool OnAgeValidate(int value)=>value>=0;
 }
 sealed class ChildPerson : Person { }
+
+sealed class EqualView : SubstrateViewModel
+{
+    public override bool Equals(object? other) => other is EqualView;
+    public override int GetHashCode() => 0;
+}
+sealed class BrokenView : SubstrateViewModel
+{
+    public override Task OnNavigatedToAsync(object? parameter) => throw new FormatException();
+}
 
 sealed class CallbackProbe : SubstrateObject
 {

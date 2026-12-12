@@ -25,7 +25,11 @@
                                           RecognizesAccessKey="True" />
                     </Border>
                     <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="Root" Property="Style" Value="{DynamicResource Substrate.HighlightedItem}" />
+                        </Trigger>
                         <Trigger Property="IsSelected" Value="True">
+                            <Setter TargetName="Root" Property="Style" Value="{DynamicResource Substrate.HighlightedItem}" />
                             <Setter TargetName="Root" Property="Background" Value="{DynamicResource Substrate.Brush.Selection}" />
                             <Setter TargetName="Root" Property="TextElement.Foreground" Value="{DynamicResource Substrate.Brush.SelectionForeground}" />
                         </Trigger>
@@ -34,6 +38,7 @@
                                 <Condition Property="IsSelected" Value="True" />
                                 <Condition Property="Selector.IsSelectionActive" Value="False" />
                             </MultiTrigger.Conditions>
+                            <Setter TargetName="Root" Property="Style" Value="{x:Null}" />
                             <Setter TargetName="Root" Property="Background" Value="{DynamicResource Substrate.Brush.Secondary}" />
                             <Setter TargetName="Root" Property="TextElement.Foreground" Value="{DynamicResource Substrate.Brush.Foreground}" />
                         </MultiTrigger>

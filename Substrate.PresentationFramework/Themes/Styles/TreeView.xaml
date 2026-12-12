@@ -136,10 +136,12 @@
                             <Setter TargetName="ItemsHost" Property="Visibility" Value="Visible" />
                         </Trigger>
                         <Trigger SourceName="HeaderBorder" Property="IsMouseOver" Value="True">
+                            <Setter TargetName="HeaderBorder" Property="Style" Value="{DynamicResource Substrate.HighlightedItem}" />
                             <Setter TargetName="HeaderBorder" Property="Background" Value="{Binding HoverBackground, RelativeSource={RelativeSource TemplatedParent}}" />
                             <Setter TargetName="HeaderBorder" Property="TextElement.Foreground" Value="{Binding HoverForeground, RelativeSource={RelativeSource TemplatedParent}}" />
                         </Trigger>
                         <Trigger Property="IsSelected" Value="True">
+                            <Setter TargetName="HeaderBorder" Property="Style" Value="{DynamicResource Substrate.HighlightedItem}" />
                             <Setter TargetName="HeaderBorder" Property="Background" Value="{DynamicResource Substrate.Brush.Selection}" />
                             <Setter TargetName="HeaderBorder" Property="TextElement.Foreground" Value="{DynamicResource Substrate.Brush.SelectionForeground}" />
                         </Trigger>
@@ -148,6 +150,7 @@
                                 <Condition Property="IsSelected" Value="True" />
                                 <Condition Property="Selector.IsSelectionActive" Value="False" />
                             </MultiTrigger.Conditions>
+                            <Setter TargetName="HeaderBorder" Property="Style" Value="{x:Null}" />
                             <Setter TargetName="HeaderBorder" Property="Background" Value="{DynamicResource Substrate.Brush.Secondary}" />
                             <Setter TargetName="HeaderBorder" Property="TextElement.Foreground" Value="{DynamicResource Substrate.Brush.Foreground}" />
                         </MultiTrigger>

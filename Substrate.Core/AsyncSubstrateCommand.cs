@@ -40,10 +40,10 @@ public class AsyncSubstrateCommand<T> :
 
     #region Properties
 
-    public bool IsExecuting => _cancellationSource is not null;
+    public bool IsExecuting => Volatile.Read(ref _cancellationSource) is not null;
 
     public bool CanCancel =>
-        _cancellationSource is
+        Volatile.Read(ref _cancellationSource) is
         {
             IsCancellationRequested: false
         };
@@ -77,10 +77,11 @@ public class AsyncSubstrateCommand<T> :
         }
         catch (Exception exception)
         {
-            if (ExecutionFailed is null)
+            var failed = ExecutionFailed;
+            if (failed is null)
                 throw;
 
-            ExecutionFailed.Invoke(this, exception);
+            failed.Invoke(this, exception);
         }
     }
 
@@ -98,7 +99,9 @@ public class AsyncSubstrateCommand<T> :
 
         using var source = new CancellationTokenSource();
 
-        _cancellationSource = source;
+        // Two callers can both pass CanExecute before either claims the command.
+        if (Interlocked.CompareExchange(ref _cancellationSource, source, null) is not null)
+            return;
 
         try
         {
@@ -113,7 +116,7 @@ public class AsyncSubstrateCommand<T> :
         }
         finally
         {
-            _cancellationSource = null;
+            Interlocked.Exchange(ref _cancellationSource, null);
 
             NotifyExecutionStateChanged();
         }
@@ -121,7 +124,15 @@ public class AsyncSubstrateCommand<T> :
 
     public void Cancel()
     {
-        _cancellationSource?.Cancel();
+        var source = Volatile.Read(ref _cancellationSource);
+        if (source is null || source.IsCancellationRequested)
+            return;
+        try { source.Cancel(); }
+        catch (ObjectDisposedException) when (source != Volatile.Read(ref _cancellationSource))
+        {
+            // Execution finished between reading its source and requesting cancellation.
+            return;
+        }
 
         OnPropertyChanged(nameof(CanCancel));
     }

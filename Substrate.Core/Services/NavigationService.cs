@@ -27,7 +27,8 @@ public class NavigationService : SubstrateObject, INavigationService
     public SubstrateViewModel? CurrentViewModel
     {
         get => Get<SubstrateViewModel>();
-        private set => Set(value);
+        // Navigation entries identify instances even if two models compare equal.
+        private set => SetCore<SubstrateViewModel?>(value, nameof(CurrentViewModel), ReferenceEqualityComparer.Instance);
     }
 
     public NavigationEntry? CurrentEntry

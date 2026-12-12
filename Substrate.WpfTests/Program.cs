@@ -195,6 +195,9 @@ internal static partial class Program
             RunDispatcherThrough(DispatcherPriority.Loaded);
             Assert(outerService.Presenter == null);
         });
+        Test("Navigation respects scoped DI registrations and disposal", VerifyNavigationScopes);
+        Test("Navigation templates use the nearest WPF resource", VerifyTemplateScope, requiresDesktop: true);
+        Test("Animation cancellation, reversal, completion and bindings", VerifyAnimationLifetime);
         Test("All palettes load and update existing controls at runtime", () =>
         {
             ThemeManager.Initialize();
@@ -227,6 +230,7 @@ internal static partial class Program
             }
             finally { window.Close(); }
         });
+        Test("Selected item secondary text and popup theme changes", VerifyPaletteContrast, requiresDesktop: true);
         app.Shutdown(); Console.WriteLine($"{count-failed}/{count} Windows WPF tests passed."); return failed==0?0:1;
     }
 

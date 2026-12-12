@@ -22,6 +22,7 @@ public partial class SubstrateWindow
 	private const string PartOverlayPresenter = "PART_OverlayPresenter";
 
 	private SubstrateOverlayPresenter? _overlayPresenter;
+    private WeakReference<UIElement>? _beforeConsole;
 
     public ObservableCollection<SubstrateDockableControl> OverlayItems { get; } = [];
 
@@ -189,6 +190,9 @@ public partial class SubstrateWindow
 
 	private void DetachOverlayPresenter()
 	{
+        if (OverlayService.Get<IDeveloperConsole>() is { } console)
+            console.VisibilityChanged -= RestoreConsoleFocus;
+        _beforeConsole = null;
 		var presenter = _overlayPresenter;
 		_overlayPresenter = null;
 		presenter?.Children.Clear();
@@ -206,12 +210,43 @@ public partial class SubstrateWindow
 
 		if (e.Key == Key.F12 && CanShowDevConsole)
 		{
-			if (OverlayService.Get<IDeveloperConsole>() is null)
+			if (OverlayService.Get<IDeveloperConsole>() is not { } console)
 				return;
 
+            if (!console.IsVisible && console is SubstrateDockableControl panel)
+            {
+                if (Keyboard.FocusedElement is UIElement previous && GetWindow(previous) == this)
+                    _beforeConsole = new(previous);
+                console.VisibilityChanged -= RestoreConsoleFocus;
+                console.VisibilityChanged += RestoreConsoleFocus;
+                // Wait for the formerly collapsed content to receive its template.
+                Dispatcher.InvokeAsync(() =>
+                {
+                    if (IsActive && panel.IsVisible && GetWindow(panel) == this && !panel.IsKeyboardFocusWithin)
+                        panel.MoveFocus(new TraversalRequest(FocusNavigationDirection.First));
+                }, System.Windows.Threading.DispatcherPriority.Input);
+            }
 			ToggleOverlay<IDeveloperConsole>();
 
 			e.Handled = true;
 		}
 	}
+
+    private void RestoreConsoleFocus(object? sender, EventArgs args)
+    {
+        if (sender is not IDeveloperConsole console || console is UIElement { IsVisible: true })
+            return;
+        console.VisibilityChanged -= RestoreConsoleFocus;
+        var before = _beforeConsole;
+        _beforeConsole = null;
+        if (before is null) return;
+        Dispatcher.InvokeAsync(() =>
+        {
+            if (IsActive && before.TryGetTarget(out var previous) && previous.IsVisible &&
+                previous.IsEnabled && GetWindow(previous) == this && !console.IsVisible &&
+                (Keyboard.FocusedElement is null || Keyboard.FocusedElement == this ||
+                 console is UIElement { IsKeyboardFocusWithin: true }))
+                previous.Focus();
+        }, System.Windows.Threading.DispatcherPriority.Input);
+    }
 }

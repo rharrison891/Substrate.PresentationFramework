@@ -15,10 +15,10 @@
     <Color x:Key="Substrate.Color.Surface">#FFE2E7ED</Color>
     <Color x:Key="Substrate.Color.Secondary">#FFD4DCE5</Color>
     <Color x:Key="Substrate.Color.Border">#FFB9C4D0</Color>
-    <Color x:Key="Substrate.Color.MutedForeground">#FF637083</Color>
+    <Color x:Key="Substrate.Color.MutedForeground">#FF536073</Color>
     <Color x:Key="Substrate.Color.Pressed">#FF1D4E91</Color>
     <Color x:Key="Substrate.Color.Disabled">#FFE8EBEF</Color>
-    <Color x:Key="Substrate.Color.DisabledForeground">#FF687584</Color>
+    <Color x:Key="Substrate.Color.DisabledForeground">#FF5E6B7A</Color>
     <Color x:Key="Substrate.Color.Primary">#FF2868BC</Color>
     <Color x:Key="Substrate.Color.Accent">#FF2868BC</Color>
     <Color x:Key="Substrate.Color.Foreground">#FF20252B</Color>
@@ -77,4 +77,10 @@
     <Thickness x:Key="Substrate.Spacing.Large">16</Thickness>
     <FontFamily x:Key="Substrate.FontFamily">Segoe UI</FontFamily>
     <sys:Double x:Key="Substrate.FontSize">14</sys:Double>
+    <!-- Scope secondary text to the selection foreground on highlighted items. -->
+    <Style x:Key="Substrate.HighlightedItem" TargetType="Border">
+        <Style.Resources>
+            <SolidColorBrush x:Key="Substrate.Brush.MutedForeground" Color="{StaticResource Substrate.Color.SelectionForeground}" />
+        </Style.Resources>
+    </Style>
 </ResourceDictionary>

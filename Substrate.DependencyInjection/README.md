@@ -44,7 +44,19 @@ its `IEnumerable<IOverlayable>` and optional `IDeveloperConsole` in the same
 scope. Dispose the scope after the window closes. The developer console
 implementation lives in the optional `Substrate.DeveloperTools` package.
 
-Register your own view models and application services with the same service collection. This package does not require a WPF application; the WPF navigation host lives in `Substrate.PresentationFramework`.
+The factory resolves registered destinations using their configured lifetime.
+It constructs unregistered types with DI constructor arguments. Register
+disposable destinations so the container tracks them. The singleton factory
+uses the root provider. For window-scoped models, register both services
+before calling `AddSubstrate()`.
+
+```csharp
+services.AddScoped<IViewModelFactory, Substrate.DependencyInjection.Services.ServiceProviderViewModelFactory>();
+services.AddScoped<INavigationService, NavigationService>();
+```
+
+Resolve navigation in that window's scope. This package does not require a
+WPF application. The WPF navigation host lives in `Substrate.PresentationFramework`.
 
 ## Related packages
 

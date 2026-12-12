@@ -92,6 +92,12 @@ exposes `IsExecuting`, `CanCancel` and `Cancel()`. A caller awaiting
 faults through `ExecutionFailed` when it has a subscriber and otherwise
 propagates them through the async context.
 
+While an async command is running, another call returns without starting or
+queuing work. Cancellation requests the supplied token. The operation must
+observe it. A matching cancellation ends normally. Use UI commands on the UI
+thread, as notifications run on the calling or captured context. Untyped and
+nullable parameters accept null. A non-nullable value type rejects null.
+
 Use native `Button.Command` for normal button actions. Generated event
 commands such as `TextChangedCommand` or `SelectionChangedCommand` also
 support native CLR event subscribers. By default the command parameter is the
@@ -107,6 +113,10 @@ a palette or make its semantic brushes available to application styles, call
 Use `ThemeManager.Apply("Light")` to update existing controls. Register custom
 palettes with `ThemeManager.Register(new Theme(name, dictionaryUri))`. Use the
 same keys and value types as the [built-in palettes](../Substrate.PresentationFramework/Themes/Palettes).
+The built-in item templates use the palette's `Substrate.HighlightedItem`
+border style to scope `Substrate.Brush.MutedForeground` for active selections
+and hover. Use dynamic resources for secondary text that should follow these
+states. Local colours and brushes captured with StaticResource stay local.
 
 Use `<s:IconBlock Icon="{s:Material Icon=Search}" />` or
 `<s:IconBlock Icon="{s:Mdl2 Icon=Setting}" />`. C# can use
@@ -168,6 +178,23 @@ factory supplies its constructor dependencies. Override
 `CanNavigateFromAsync()` to veto leaving a view. Await back, forward,
 refresh, and replace operations as well. Use distinct service instances
 when nesting navigation hosts.
+
+Invoke navigation on the UI dispatcher when a presenter is attached. Await
+transitions without blocking that dispatcher. Put implicit data templates
+on the host, containing window or application before navigation. The nearest
+matching template wins for the same data type. Leave the host's Content to
+the service. The surrounding DataContext remains the shell's, while a data
+template sees the destination instance. Do not set the view's DataContext
+to a second view model. To navigate an existing object, pass it directly to
+`NavigateToAsync(instance)`.
+
+Registered destinations follow their DI lifetimes. Use scoped registrations
+for a shared editor in one window, or transient for a fresh view model on
+each new navigation. Unregistered destinations use constructor activation.
+History holds references. Back, forward and refresh reuse instances. Replace
+discards the current entry and forward history. Navigation never disposes
+view models. Dispose the DI scope when its window closes and manage externally
+created objects yourself. Register disposable models so DI tracks them.
 
 ## Overlays and developer console
 

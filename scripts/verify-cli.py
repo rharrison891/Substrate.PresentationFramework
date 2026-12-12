@@ -6,7 +6,17 @@ if not host: raise RuntimeError('Install the .NET 10 SDK and put dotnet on PATH 
 cli=[host,str(root/'Substrate.Tools.Console/bin/Debug/net10.0/Substrate.Tools.Console.dll')]
 if not pathlib.Path(cli[1]).is_file(): raise RuntimeError('Run dotnet build Substrate.sln -m:1 first (Debug configuration).')
 def run(*args):return subprocess.run(cli+list(args),cwd=root,env=env,capture_output=True,text=True,timeout=90)
-def snapshot():return {str(p.relative_to(root)):hashlib.sha256(p.read_bytes()).hexdigest() for p in root.rglob('*') if p.is_file() and not {'bin','obj','.git'}.intersection(p.parts) and not p.name.endswith('.lock')}
+def snapshot():
+    # Skip build products and Visual Studio's exclusively locked indexes.
+    files = {}
+    for path, dirs, names in os.walk(root):
+        dirs[:] = [d for d in dirs if d not in {'bin', 'obj', '.git', '.vs', 'artifacts', 'Packages'}]
+        for name in names:
+            if name.endswith('.lock'):
+                continue
+            p = pathlib.Path(path, name)
+            files[str(p.relative_to(root))] = hashlib.sha256(p.read_bytes()).hexdigest()
+    return files
 before=snapshot()
 p=run('inspect','System.Windows.Controls.TextBox');assert p.returncode==0,p.stderr
 x=json.loads(p.stdout);assert any(v['Name']=='Foreground' for v in x['Control']['Properties']);assert any(v['Name']=='HoverForeground' for v in x['ApplicableRules'])

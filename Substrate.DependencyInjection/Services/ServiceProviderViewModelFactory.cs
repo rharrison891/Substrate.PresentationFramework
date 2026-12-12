@@ -16,7 +16,7 @@ public sealed class ServiceProviderViewModelFactory(
                 nameof(viewModelType));
 
         return (SubstrateViewModel)
-            ActivatorUtilities.CreateInstance(
+            ActivatorUtilities.GetServiceOrCreateInstance(
                 serviceProvider, viewModelType);
     }
 }

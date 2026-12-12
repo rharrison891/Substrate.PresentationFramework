@@ -66,3 +66,59 @@ was premature. Neither a Kitten defect nor a reason to change control
 metadata was established. The exact earlier failing CRM source revision
 is unavailable here. Current CRM uses Borders. No Kitten files were changed.
 Milestone verification passed 20/20 portable tests in both configurations, 24/24 Debug STA and 27/27 Release STA including desktop tests, plus staged generation. Both builds had zero warnings and errors.
+
+## Milestone 2
+
+Compatibility decision before changing DI activation. Keep the documented
+singleton navigation default and existing scoped opt-in. Respect explicit
+view model registrations instead of constructing a duplicate outside DI.
+Consumers expecting a new registered instance per navigation should use
+transient registration. A singleton navigator cannot resolve scoped models
+from the root with scope validation enabled. Register both navigator and
+factory scoped for that use. Unregistered models retain constructor activation.
+
+### Reliability findings
+
+* The factory bypassed registration. A scoped destination was duplicated
+  and outside container disposal. GetServiceOrCreateInstance now honors
+  registrations and the two-scope test verifies identity and disposal.
+  Navigation never takes ownership of a supplied instance.
+* Navigation entries used reference identity but the observable current
+  model compared values. Distinct equal instances left the two properties
+  inconsistent. Only that setter now requests reference comparison. Tests
+  cover veto, history, replacement, refresh and failed navigation rollback.
+* The shown-window test found the nearest implicit template on host, window
+  and application, including a real animated transition. No global resource
+  requirement or template lookup defect was reproduced. The prior CRM
+  failure cannot be attributed from the available revision. Run navigation
+  inside the WPF dispatcher context. A standalone STA without that context
+  can resume an awaited transition on a worker.
+* Simultaneous async callers both passed CanExecute. The command now claims
+  execution atomically. A barrier test verifies one invocation. Other tests
+  cover cancellation, invalid parameters, fault propagation, event handling
+  and state restoration. The observable API retains ordinary equality,
+  validation before and after coercion, pre/post storage callbacks and
+  per-instance values. Callback exceptions propagate. A throwing post-write
+  callback can prevent notification after storage.
+* Muted text had only 1.01 to 1.25 contrast against active selection.
+  A palette-specific border style now scopes the dynamic muted brush to
+  selection foreground for highlighted list, combo, tab and tree content.
+  Minor muted and disabled colour adjustments improve inactive readability.
+  Tests use 4.5 as the minimum for the tested opaque brush pairs, including
+  actual selected item text across seven palettes. Active lists, new buttons
+  and open context menus update. Custom local colours, disabled opacity
+  compositing and high contrast display modes need visual checks.
+* F12 toggled visibility but left keyboard focus behind. The active window
+  moves focus inside and remembers its previous editor weakly. Hiding or
+  closing restores eligible focus. Tests cover two windows, opt-in Release
+  activation, close, reopen and template replacement.
+* Real clocks completed and detached on cancellation and reversal. Parallel
+  transform and opacity operations, disabled animation destinations, system
+  preference gating and later binding updates passed. Animations use the
+  current value and replace existing clocks on the targeted property.
+
+Both builds were clean. Portable checks passed 22/22 twice, STA checks
+26/26 in Debug and 31/31 including desktop in Release. Staged generation
+passed. The supplemental CLI checks passed 5/5 after excluding IDE indexes
+and build products from source hashes. An open VS index was exclusively
+locked. Byte-for-byte generation and invalid input protection remain tested.
