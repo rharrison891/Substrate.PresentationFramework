@@ -16,7 +16,7 @@ Optional `Microsoft.Extensions.DependencyInjection` integration for Substrate ap
 ## Install
 
 ```powershell
-dotnet add package Substrate.DependencyInjection --version 0.1.0-preview.1
+dotnet add package Substrate.DependencyInjection --version 0.1.0-preview.2
 ```
 
 ## Register services
@@ -57,6 +57,10 @@ services.AddScoped<INavigationService, NavigationService>();
 
 Resolve navigation in that window's scope. This package does not require a
 WPF application. The WPF navigation host lives in `Substrate.PresentationFramework`.
+
+## Licence
+
+Substrate.DependencyInjection is licensed under MIT. The package includes the full text in `LICENSE`.
 
 ## Related packages
 

@@ -16,7 +16,7 @@ A native-WPF-based presentation framework for .NET 10 Windows applications.
 ## Install
 
 ```powershell
-dotnet add package Substrate.PresentationFramework --version 0.1.0-preview.1
+dotnet add package Substrate.PresentationFramework --version 0.1.0-preview.2
 ```
 
 Your project should target Windows and enable WPF:
@@ -79,8 +79,11 @@ display. `SubstrateWindow` hosts movable, resizable
 `SubstrateDockableControl` overlays. Register them in `OverlayItems` or
 through `RegisterOverlay`, then use the window's typed visibility helpers.
 
-Material Symbols Outlined is distributed under Apache 2.0. The package includes
-the licence and attribution in its `licenses/` directory.
+## Licensing
+
+Substrate.PresentationFramework is licensed under MIT. The package includes
+the full text in `LICENSE`. The bundled Material Symbols Outlined fonts retain
+their Apache 2.0 licence and attribution in `licenses/Icons/Fonts/`.
 
 ## Preview limitations
 

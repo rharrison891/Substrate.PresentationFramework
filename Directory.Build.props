@@ -12,18 +12,21 @@
 
 		<!-- Versioning -->
 		<VersionPrefix>0.1.0</VersionPrefix>
-		<VersionSuffix>preview.1</VersionSuffix>
+		<VersionSuffix>preview.2</VersionSuffix>
 
 		<!-- Package metadata -->
 		<Authors>Substrate</Authors>
 		<Company>Substrate</Company>
 		<Product>Substrate Framework</Product>
-		<Copyright>Copyright © 2026</Copyright>
+		<Copyright>Copyright © 2026 Substrate contributors</Copyright>
+		<PackageLicenseExpression>MIT</PackageLicenseExpression>
 		<PackageProjectUrl>https://substratesolutions.co.uk</PackageProjectUrl>
 		<RepositoryUrl>https://github.com/rharrison891/Substrate.PresentationFramework</RepositoryUrl>
 		<RepositoryType>git</RepositoryType>
 		<PublishRepositoryUrl>true</PublishRepositoryUrl>
 		<PackageReleaseNotes>
+			Includes the MIT licence for Substrate and retains the Apache 2.0
+			notices for the embedded Material Symbols fonts.
 			Restores native WPF templates, improves selection contrast and console
 			focus, and preserves registered view model lifetimes during navigation.
 			Repeated asynchronous commands ignore overlapping execution.
@@ -41,4 +44,7 @@
 		<ContinuousIntegrationBuild Condition="'$(Configuration)' == 'Release'">true</ContinuousIntegrationBuild>
 
 	</PropertyGroup>
+	<ItemGroup Condition="'$(IsPackable)' == 'true'">
+		<None Include="$(MSBuildThisFileDirectory)LICENSE" Pack="true" PackagePath="/" />
+	</ItemGroup>
 </Project>

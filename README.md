@@ -2,7 +2,7 @@
 
 Substrate is a modular .NET 10 foundation for WPF applications. It combines
 observable view models, native WPF controls, theme palettes, icons, navigation
-and overlays. This checkout builds the local `0.1.0-preview.1` candidate.
+and overlays. This checkout builds the local `0.1.0-preview.2` candidate.
 
 | Package | Purpose |
 | --- | --- |
@@ -20,7 +20,7 @@ the preview packages. The WPF template targets `net10.0-windows` with
 ```powershell
 dotnet new wpf -n PreviewApp -f net10.0
 Set-Location PreviewApp
-dotnet add package Substrate.PresentationFramework --version 0.1.0-preview.1
+dotnet add package Substrate.PresentationFramework --version 0.1.0-preview.2
 ```
 
 ```xml
@@ -99,6 +99,12 @@ to review changes. Add control behavior in handwritten partials and compose
 styles in the handwritten dictionaries. Consumers use the compiled assemblies
 and resources.
 
-The bundled Material Symbols fonts carry the Apache 2.0 licence and attribution
-in the PresentationFramework package. The repository needs an explicit
-licence for the framework before public source redistribution.
+## Licensing
+
+Substrate is available under the [MIT licence](LICENSE). Each NuGet package
+declares the MIT expression and includes the licence text at its root.
+
+The bundled Material Symbols Outlined fonts retain their
+[Apache 2.0 licence](Substrate.PresentationFramework/Icons/Fonts/Apache-2.0.txt)
+and [attribution](Substrate.PresentationFramework/Icons/Fonts/THIRD-PARTY-NOTICES.txt).
+The PresentationFramework package includes both files under `licenses/Icons/Fonts/`.

@@ -4,7 +4,7 @@ Optional WPF developer console for .NET 10 applications. It presents searchable
 tools in a movable, resizable overlay attached to a `SubstrateWindow`.
 
 ```xml
-<PackageReference Include="Substrate.DeveloperTools" Version="0.1.0-preview.1"
+<PackageReference Include="Substrate.DeveloperTools" Version="0.1.0-preview.2"
                   Condition="'$(Configuration)' == 'Debug'" />
 ```
 
@@ -33,3 +33,7 @@ F12 moves focus inside the active console. Closing restores the previous
 editor when it is still available. Each tool view is cached per console.
 Bind dynamic content to observable state and release resources with the
 window's service scope.
+
+## Licence
+
+Substrate.DeveloperTools is licensed under MIT. The package includes the full text in `LICENSE`.

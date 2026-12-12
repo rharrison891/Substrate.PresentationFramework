@@ -17,7 +17,7 @@ Presentation-independent infrastructure for applications built with Substrate.
 ## Install
 
 ```powershell
-dotnet add package Substrate.Core --version 0.1.0-preview.1
+dotnet add package Substrate.Core --version 0.1.0-preview.2
 ```
 
 ## Observable properties
@@ -64,6 +64,10 @@ propagate to the captured context.
 ## Navigation
 
 `INavigationService` exposes asynchronous navigation operations and history state. Applications can use it directly or register the services via the optional `Substrate.DependencyInjection` package.
+
+## Licence
+
+Substrate.Core is licensed under MIT. The package includes the full text in `LICENSE`.
 
 ## Related packages
 

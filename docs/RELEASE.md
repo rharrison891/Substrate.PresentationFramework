@@ -10,6 +10,8 @@ The WPF checks create and exercise real windows.
   release notes before preparing a release.
 - `Directory.Packages.props` pins external dependencies. The solution's
   project references supply dependencies between Substrate packages.
+- `Directory.Build.props` sets `PackageLicenseExpression` to `MIT` and packs
+  the repository [LICENSE](../LICENSE) at the root of each archive.
 
 ## Local verification
 
@@ -23,6 +25,10 @@ and WPF checks. The second rebuilds in Release, runs the same checks, and
 packs solution projects whose evaluated `IsPackable` is true. It inspects
 each archive's package ID, version, target frameworks, dependencies, repository,
 README, assembly and XML documentation layout and bundled font notices.
+Verification requires a single `<license type="expression">MIT</license>`
+in each nuspec. It compares the packaged licence text against the repository
+copy and checks the Apache 2.0 licence and attribution for Material Symbols
+in the PresentationFramework package.
 Unexpected entries, empty required files, common local build paths and
 private configuration markers fail verification. Release builds normalize
 compiler paths. The candidate ships compiled libraries with XML documentation.
@@ -53,9 +59,6 @@ remote release-branch tip must all identify the same commit. `-Remote`
 defaults to `origin`.
 
 ## Approved publication
-
-Confirm the framework licence and package licence metadata with the owner
-before public distribution. The third-party notices cover the fonts only.
 
 1. Obtain explicit approval before pushing the candidate changes or creating
    and pushing the release tag. Verify the approved commit with the remote

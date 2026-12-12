@@ -125,9 +125,9 @@ locked. Byte-for-byte generation and invalid input protection remain tested.
 
 ## Milestone 3
 
-The first two checkpoints are 4b39ba6 and 700f31f. The release manifest
-identifies the exact commit built for the third checkpoint. The candidate
-is 0.1.0-preview.1 across all four libraries.
+The three checkpoints are 4b39ba6, 700f31f and 2a3b74d. The third built
+0.1.0-preview.1. The licensing update advances all four libraries to
+0.1.0-preview.2. The release manifest records the exact source commit.
 
 * The final milestone passed 22/22 portable tests in both builds, 27/27
   Debug STA tests and 32/32 Release STA tests including the desktop cases.
@@ -175,10 +175,12 @@ is 0.1.0-preview.1 across all four libraries.
 
 ### Release decision
 
-**Not ready for public distribution** pending a framework licence decision.
-The repository supplies the Apache licence and notices for Material Symbols
-only. The candidate has no framework licence metadata. Do not infer a grant
-from the font licence. Local technical evaluation can proceed with the
-limitations above. Future work includes manual designer, accessibility and
-high-contrast checks, deeper XML documentation and testing of shutdown with
-outstanding animations. No public publish or remote push was performed.
+**Ready with limitations.** The [MIT licence](../LICENSE) resolves the
+framework licensing blocker from preview.1. The release checks require the
+MIT expression and licence text in all four packages and preserve the
+separate Apache 2.0 licence and attribution for Material Symbols.
+
+Outstanding checks include interactive Visual Studio designer behaviour,
+accessibility, high-contrast display modes and shutdown with outstanding
+animations. XML documentation remains partial. No public publish or remote
+push was performed.

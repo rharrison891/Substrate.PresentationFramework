@@ -100,7 +100,12 @@ function Assert-PackageContents($File, $Metadata, $Frameworks) {
         $Metadata.readme -cne 'README.md' -or !$Metadata.description -or !$Metadata.authors -or !$Metadata.projectUrl) {
         throw "Missing or incorrect package metadata for $id."
     }
-    $required = @('_rels/.rels', '[Content_Types].xml', "$id.nuspec", 'README.md')
+    $licenses = $Metadata.SelectNodes("./*[local-name()='license']")
+    if ($licenses.Count -ne 1 -or $licenses[0].GetAttribute('type') -cne 'expression' -or
+        $licenses[0].InnerText -cne 'MIT') {
+        throw "Expected the MIT licence expression in $id."
+    }
+    $required = @('_rels/.rels', '[Content_Types].xml', "$id.nuspec", 'README.md', 'LICENSE')
     foreach ($tfm in $Frameworks) {
         $required += "lib/$tfm/$id.dll", "lib/$tfm/$id.xml"
     }
@@ -123,6 +128,15 @@ function Assert-PackageContents($File, $Metadata, $Frameworks) {
                 try { $stream.CopyTo($memory); $bytes = $memory.ToArray() } finally { $memory.Dispose() }
             } finally { $stream.Dispose() }
             $text = [Text.Encoding]::UTF8.GetString($bytes)
+            if ($name -ceq 'LICENSE' -or $name.StartsWith('licenses/')) {
+                $source = if ($name -ceq 'LICENSE') { 'LICENSE' } else {
+                    Join-Path 'Substrate.PresentationFramework' $name.Substring('licenses/'.Length)
+                }
+                $original = [IO.File]::ReadAllText((Resolve-Path -LiteralPath $source).Path)
+                if ($text.Replace("`r`n", "`n") -cne $original.Replace("`r`n", "`n")) {
+                    throw "Packaged $name differs from the repository copy in $id."
+                }
+            }
             # Look for common absolute build paths and accidentally embedded configuration.
             if ($text -match '(?i)[A-Z]:[\\/](Users|a|agent|build|work)[\\/]|/(home|Users)/[^/]+/|-----BEGIN [A-Z ]*PRIVATE KEY-----|<packageSourceCredentials>' -or
                 $text.Contains((Get-Location).Path)) {
