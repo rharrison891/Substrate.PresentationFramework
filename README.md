@@ -2,7 +2,7 @@
 
 Substrate is a modular .NET 10 foundation for WPF applications. It combines
 observable view models, native WPF controls, theme palettes, icons, navigation
-and overlays. The published baseline for this repository is `0.1.0-alpha.3`.
+and overlays. This checkout builds the local `0.1.0-preview.1` candidate.
 
 | Package | Purpose |
 | --- | --- |
@@ -13,30 +13,40 @@ and overlays. The published baseline for this repository is `0.1.0-alpha.3`.
 
 ## Quick start
 
-Target `net10.0-windows` and set `<UseWPF>true</UseWPF>` in the application
-project.
+On Windows, install the .NET 10 SDK and configure a NuGet source containing
+the preview packages. The WPF template targets `net10.0-windows` with
+`UseWPF` enabled. The presentation package brings in Core automatically.
 
 ```powershell
-dotnet add package Substrate.PresentationFramework --version 0.1.0-alpha.3
+dotnet new wpf -n PreviewApp -f net10.0
+Set-Location PreviewApp
+dotnet add package Substrate.PresentationFramework --version 0.1.0-preview.1
 ```
 
 ```xml
-<Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+<Window x:Class="PreviewApp.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:s="https://substrate.dev/wpf"
         Title="Search" Width="400" Height="160">
     <StackPanel Margin="16">
-        <s:SubstrateModernTextBox Placeholder="Search"
-                                  AutomationProperties.Name="Search query"
-                                  LeadingIcon="{s:Material Icon=Search}"
-                                  ShowClearButton="True" />
+        <s:SubstrateLabelledContent Label="Customer">
+            <s:SubstrateModernTextBox Placeholder="Search"
+                                      AutomationProperties.Name="Search query"
+                                      LeadingIcon="{s:Material Icon=Search}"
+                                      ShowClearButton="True" />
+        </s:SubstrateLabelledContent>
     </StackPanel>
 </Window>
 ```
 
-Controls discover their default styles through WPF. Call
-`ThemeManager.Initialize(Theme.Dark)` at startup to apply a palette to the
-application, then switch at runtime with `ThemeManager.Apply("Light")`.
+Replace `MainWindow.xaml` with the example above, keep its generated
+code-behind and run `dotnet run`. WPF discovers the default styles.
+To share palette keys with application content, import
+`Substrate.PresentationFramework.Themes` and call
+`ThemeManager.Initialize(Theme.Dark)` in `App.OnStartup` before opening
+windows. Switch later with `ThemeManager.Apply("Light")`. DI, developer
+tools and Kitten are optional.
 
 ## Guides
 
@@ -44,6 +54,7 @@ application, then switch at runtime with `ThemeManager.Apply("Light")`.
 - [Observable and dependency property infrastructure](docs/PROPERTY-INFRASTRUCTURE.md)
 - [Framework review and control coverage](docs/FRAMEWORK-REVIEW.md)
 - [Verification and release process](docs/RELEASE.md)
+- [Preview findings, checks and limitations](docs/PREVIEW-REVIEW.md)
 
 ## Build and verify
 
@@ -73,9 +84,9 @@ Run the additional window-hosted checks from an interactive Windows desktop.
 dotnet run --project Substrate.WpfTests -- --desktop
 ```
 
-This mode exercises the template discovery scenario in a shown
-`SubstrateWindow`, opens the native ComboBox popup, and sends a synthetic F12
-event through the window's keyboard handler. The template test flushes
+This mode exercises implicit navigation templates, live selection contrast,
+a context menu, a native ComboBox popup and F12 focus transfer in shown
+windows. F12 is delivered through the window's keyboard handler. The template test flushes
 checkpoints around construction, template application, layout and close.
 Desktop mode also logs entry and return for `Window.Show()` and the
 `ApplicationIdle` dispatcher wait, along with any source initialization,

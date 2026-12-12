@@ -2,20 +2,42 @@
                    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
                    xmlns:s="https://substrate.dev/wpf"
-                   Width="320"
-                   Height="240"
+                   xmlns:local="clr-namespace:PackageConsumer"
+                   xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+                   xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+                   mc:Ignorable="d"
+                   d:DataContext="{d:DesignInstance Type=local:SearchModel}"
+                   Width="650"
+                   Height="460"
                    ShowInTaskbar="False">
+    <s:SubstrateWindow.Resources>
+        <DataTemplate DataType="{x:Type local:DetailsModel}">
+            <TextBlock Text="{Binding Heading}" />
+        </DataTemplate>
+    </s:SubstrateWindow.Resources>
     <StackPanel>
         <s:SubstrateModernTextBox x:Name="Editor"
                                   Placeholder="Search"
                                   LeadingIcon="{s:Material Icon=Search}"
                                   ShowClearButton="True"
                                   Text="{Binding Query, UpdateSourceTrigger=PropertyChanged}" />
-        <s:SubstrateButton x:Name="ApplyButton" Content="_Apply" />
+        <s:SubstrateButton x:Name="ApplyButton" Content="_Apply" Command="{Binding Apply}" />
         <s:SubstrateTextBox x:Name="NativeEditor" Text="Packaged editor" />
         <s:SubstrateTabControl>
             <s:SubstrateTabItem x:Name="PackagedTab" Header="Details" Content="Packaged tab" />
         </s:SubstrateTabControl>
         <s:IconBlock x:Name="SearchIcon" Icon="{s:Material Icon=Search}" />
+        <DockPanel Margin="10">
+            <s:SubstrateListBox x:Name="Master" ItemsSource="{Binding Customers}"
+                                DisplayMemberPath="FirstName" SelectedItem="{Binding SelectedCustomer}" Width="180" />
+            <s:SubstrateLabelledContent Label="Customer" LabelPlacement="Top">
+                <StackPanel DataContext="{Binding SelectedCustomer}">
+                    <s:SubstrateLabelledContent Label="First name">
+                        <TextBox x:Name="Detail" Text="{Binding FirstName, UpdateSourceTrigger=PropertyChanged}" />
+                    </s:SubstrateLabelledContent>
+                </StackPanel>
+            </s:SubstrateLabelledContent>
+        </DockPanel>
+        <s:SubstrateNavigationHost x:Name="Host" NavigationService="{Binding Navigation}" Transition="None" />
     </StackPanel>
 </s:SubstrateWindow>

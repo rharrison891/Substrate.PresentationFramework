@@ -9,6 +9,7 @@ namespace Substrate.PresentationFramework.Properties;
 public static class Property
 {
     private static readonly ConcurrentDictionary<(Type Owner,string Name),DependencyProperty> Registry = new();
+    /// <summary>Registers a native dependency property, normally from a static field named after the property with a Property suffix.</summary>
     public static DependencyProperty Register<T, TOwner>(T? defaultValue = default,
         Action<TOwner,T,T>? changed = null, Func<TOwner,T,T>? coerce = null, Predicate<T>? validate = null,
         FrameworkPropertyMetadataOptions flags = FrameworkPropertyMetadataOptions.None,
@@ -41,6 +42,7 @@ public static class Property
         if (!Registry.TryAdd((typeof(TOwner),name),dp)) throw new InvalidOperationException($"Duplicate {typeof(TOwner).FullName}.{name}.");
         return (dp,key);
     }
+    /// <summary>Finds a helper-registered identifier on this owner or its base types.</summary>
     public static DependencyProperty Resolve(Type ownerType,string name)
     {
         for (Type? t=ownerType;t!=null;t=t.BaseType)

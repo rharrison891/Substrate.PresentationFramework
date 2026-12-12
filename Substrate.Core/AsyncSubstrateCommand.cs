@@ -56,6 +56,7 @@ public class AsyncSubstrateCommand<T> :
 
     public event PropertyChangedEventHandler? PropertyChanged;
 
+    /// <summary>Receives faults from ICommand.Execute. Without a subscriber, the fault propagates on the captured context.</summary>
     public event EventHandler<Exception>? ExecutionFailed;
 
     #endregion
@@ -89,6 +90,7 @@ public class AsyncSubstrateCommand<T> :
 
     #region Execution
 
+    /// <summary>Runs one operation and propagates faults to the caller. Invalid, disabled and overlapping calls return without queuing.</summary>
     public async Task ExecuteAsync(object? parameter = null)
     {
         if (!CanExecute(parameter)
@@ -122,6 +124,7 @@ public class AsyncSubstrateCommand<T> :
         }
     }
 
+    /// <summary>Requests cooperative cancellation of the current operation.</summary>
     public void Cancel()
     {
         var source = Volatile.Read(ref _cancellationSource);

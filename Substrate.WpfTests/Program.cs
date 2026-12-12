@@ -196,6 +196,30 @@ internal static partial class Program
             Assert(outerService.Presenter == null);
         });
         Test("Navigation respects scoped DI registrations and disposal", VerifyNavigationScopes);
+        Test("Design mode preserves sample state without runtime activation", () =>
+        {
+            var service = new NavigationService();
+            var sample = new Customer { FirstName = "Design sample" };
+            var clock = new SubstrateClock { Time = new DateTime(2000, 1, 1) };
+            var host = new SubstrateNavigationHost { NavigationService = service };
+            var title = new SubstrateTitleBar();
+            var label = new SubstrateLabelledContent { Label = "Sample", Content = new TextBox() };
+            var root = new StackPanel { DataContext = sample, Children = { host, clock, title, label } };
+            System.ComponentModel.DesignerProperties.SetIsInDesignMode(root, true);
+            using var source = new HwndSource(new HwndSourceParameters("Designer probe") { Width = 300, Height = 200, WindowStyle = 0 });
+            try
+            {
+                source.RootVisual = root;
+                Layout(root, new Size(300, 200));
+                RunDispatcherThrough(DispatcherPriority.ContextIdle);
+                Assert(host.IsLoaded && System.ComponentModel.DesignerProperties.GetIsInDesignMode(host));
+                Assert(service.Presenter == null, "The designer activated navigation");
+                Assert(clock.Time.Year == 2000 && label.DataContext == sample && label.Template != null);
+                title.SelectedTheme = Theme.Light;
+                Assert(!ThemeManager.IsInitialized, "The designer applied a runtime theme");
+            }
+            finally { source.RootVisual = null; }
+        });
         Test("Navigation templates use the nearest WPF resource", VerifyTemplateScope, requiresDesktop: true);
         Test("Animation cancellation, reversal, completion and bindings", VerifyAnimationLifetime);
         Test("All palettes load and update existing controls at runtime", () =>

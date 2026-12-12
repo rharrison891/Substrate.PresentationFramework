@@ -2,7 +2,7 @@
 
 A native-WPF-based presentation framework for .NET 10 Windows applications.
 
-**Status:** Alpha. Targets `net10.0-windows` and requires WPF.
+**Developer preview** for `net10.0-windows` with WPF.
 
 ## Features
 
@@ -16,7 +16,7 @@ A native-WPF-based presentation framework for .NET 10 Windows applications.
 ## Install
 
 ```powershell
-dotnet add package Substrate.PresentationFramework --prerelease
+dotnet add package Substrate.PresentationFramework --version 0.1.0-preview.1
 ```
 
 Your project should target Windows and enable WPF:
@@ -35,17 +35,23 @@ Your project should target Windows and enable WPF:
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:s="https://substrate.dev/wpf"
         Title="Example">
-    <s:SubstrateModernTextBox
-        Placeholder="Search"
-        AutomationProperties.Name="Search query"
-        LeadingIcon="{s:Material Icon=Search}"
-        Text="{Binding Query, UpdateSourceTrigger=PropertyChanged}" />
+    <s:SubstrateLabelledContent Label="Customer">
+        <TextBox Text="{Binding SelectedCustomer.FirstName, UpdateSourceTrigger=PropertyChanged}" />
+    </s:SubstrateLabelledContent>
 </Window>
 ```
 
+Keep the application's existing x:Class on the window. Assign its
+DataContext to your model. Labelled content uses the standard Content
+property and inherits context. A local DataContext on a child changes only
+that subtree. Implicit data templates for a SubstrateNavigationHost can
+live in host, window or application resources. Assign a separate navigation
+service to each concurrent host.
+
 ## Themes
 
-Apply a built-in palette at application startup:
+To expose palette resources to your application, call Initialize from
+App.OnStartup before showing your first window.
 
 ```csharp
 using Substrate.PresentationFramework.Themes;
@@ -75,6 +81,13 @@ through `RegisterOverlay`, then use the window's typed visibility helpers.
 
 Material Symbols Outlined is distributed under Apache 2.0. The package includes
 the licence and attribution in its `licenses/` directory.
+
+## Preview limitations
+
+Some generated controls use WPF's native template. Extra appearance
+properties such as HoverBackground and CornerRadius affect a control only
+when its template uses them. Use one committed source for deferred numeric
+editing. The Visual Studio designer does not resolve runtime services.
 
 ## Related packages
 

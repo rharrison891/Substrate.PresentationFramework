@@ -21,9 +21,17 @@ The WPF checks create and exercise real windows.
 The first command builds in Debug and runs the portable, staged generation
 and WPF checks. The second rebuilds in Release, runs the same checks, and
 packs solution projects whose evaluated `IsPackable` is true. It inspects
-each archive's package ID, version, target frameworks and dependency versions.
+each archive's package ID, version, target frameworks, dependencies, repository,
+README, assembly and XML documentation layout and bundled font notices.
+Unexpected entries, empty required files, common local build paths and
+private configuration markers fail verification. Release builds normalize
+compiler paths. The candidate ships compiled libraries with XML documentation.
+There is no source or symbol package in this release workflow.
 The script restores a standalone WPF app in Debug and Release against the
-candidate feed with a fresh package cache. Use `-DependencySource` with an
+candidate feed with a fresh package cache. It compares restored archive
+hashes, runs an MSBuild design-time compile, then runs the WPF consumer.
+This does not open the interactive Visual Studio designer.
+Use `-DependencySource` with an
 absolute path or feed URL if external dependencies must come from another
 source.
 
@@ -45,6 +53,9 @@ remote release-branch tip must all identify the same commit. `-Remote`
 defaults to `origin`.
 
 ## Approved publication
+
+Confirm the framework licence and package licence metadata with the owner
+before public distribution. The third-party notices cover the fonts only.
 
 1. Obtain explicit approval before pushing the candidate changes or creating
    and pushing the release tag. Verify the approved commit with the remote

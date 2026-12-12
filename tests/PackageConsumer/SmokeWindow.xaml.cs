@@ -6,11 +6,13 @@ using System.Windows.Threading;
 using Microsoft.Extensions.DependencyInjection;
 using Substrate.Core;
 using Substrate.Core.Overlays;
+using Substrate.Core.Services;
 using Substrate.DependencyInjection;
 using Substrate.PresentationFramework.Controls;
 using Substrate.PresentationFramework.Themes;
 #if DEBUG
 using Substrate.DeveloperTools.DependencyInjection;
+using Substrate.DeveloperTools.ViewModels;
 #endif
 
 namespace PackageConsumer;
@@ -19,10 +21,13 @@ public partial class SmokeWindow : SubstrateWindow
 {
     private const string FrameworkResources = "/Substrate.PresentationFramework;component/";
 
-    public SmokeWindow(IOverlayService service, IEnumerable<IOverlayable> overlays, IDeveloperConsole? console = null)
+    public SmokeWindow() => InitializeComponent();
+
+    public SmokeWindow(IOverlayService service, IEnumerable<IOverlayable> overlays, SearchModel model, IDeveloperConsole? console = null)
         : base(service, overlays, console)
     {
         InitializeComponent();
+        DataContext = model;
     }
 
     [STAThread]
@@ -31,10 +36,13 @@ public partial class SmokeWindow : SubstrateWindow
         var app = new Application { ShutdownMode = ShutdownMode.OnExplicitShutdown };
         try
         {
+            ThemeManager.Initialize();
+            Require(ThemeManager.CurrentTheme == Theme.Default, "Unexpected startup palette.");
             var services = new ServiceCollection();
-            services.AddSubstrate().AddTransient<SmokeWindow>();
+            services.AddSubstrate().AddScoped<SearchModel>().AddTransient<SmokeWindow>();
+            services.AddSingleton<DetailsModel>();
 #if DEBUG
-            services.AddSubstrateDeveloperTools();
+            services.AddSubstrateDeveloperTools().AddDeveloperTool<StatusTool>().AddDeveloperTool<StatusTool>();
 #endif
             using var provider = services.BuildServiceProvider(new ServiceProviderOptions
             {
@@ -45,7 +53,8 @@ public partial class SmokeWindow : SubstrateWindow
             var window = scope.ServiceProvider.GetRequiredService<SmokeWindow>();
             try
             {
-                window.Verify();
+                window.Verify(scope.ServiceProvider.GetRequiredService<SearchModel>(),
+                    scope.ServiceProvider.GetRequiredService<DetailsModel>());
             }
             finally
             {
@@ -66,12 +75,34 @@ public partial class SmokeWindow : SubstrateWindow
         }
     }
 
-    private void Verify()
+    private void Verify(SearchModel model, DetailsModel destination)
     {
-        var model = new SearchModel { Query = "first" };
-        DataContext = model;
+        Require(DataContext == model, "Window lost its scope's model.");
+        model.Query = "first";
         Show();
         Pump();
+
+        Master.SelectedIndex = 1;
+        Pump();
+        Require(Detail.Text == "Grace" && Detail.DataContext == model.Customers[1], "Wrong master-detail context.");
+        Detail.SelectAll();
+        Detail.SelectedText = "Edited";
+        Pump();
+        Require(model.SelectedCustomer?.FirstName == "Edited", "Native editor did not write to the selected customer.");
+        var peer = new System.Windows.Automation.Peers.ButtonAutomationPeer(ApplyButton);
+        ((System.Windows.Automation.Provider.IInvokeProvider)peer).Invoke();
+        Pump();
+        Require(model.AppliedName == "Edited", "Native command was not executed.");
+        Master.SelectedIndex = 0;
+        Pump();
+        Require(Detail.Text == "Ada", "Changing selection did not refresh the detail.");
+        var navigation = model.Navigation.NavigateToAsync<DetailsModel>();
+        Require(navigation.IsCompletedSuccessfully && navigation.Result, "Non-animated navigation failed.");
+        Pump();
+        var presenter = (ContentPresenter)Host.Template.FindName("PART_Presenter", Host);
+        Require(Host.Content == destination && Host.DataContext == model &&
+            VisualTreeHelper.GetChild(presenter, 0) is TextBlock { Text: "Details" },
+            "The window's implicit template or DI destination did not resolve.");
 
         Require(Editor.Template?.FindName("PART_ContentHost", Editor) is ScrollViewer,
             "ModernTextBox default style did not resolve.");
@@ -131,6 +162,20 @@ public partial class SmokeWindow : SubstrateWindow
         var dock = (SubstrateDockableControl)console!;
         Require(dock.IsVisible && dock.Template?.FindName("PART_Move", dock) is not null,
             "The developer console did not show with its packaged template.");
+        var tools = (DeveloperConsoleViewModel)dock.DataContext;
+        Require(tools.Entries.Count == 1 && tools.CurrentView is TextBlock { Text: "second" }, "Provider discovery failed.");
+        var view = tools.CurrentView;
+        model.Query = "updated";
+        Pump();
+        Require(view is TextBlock { Text: "updated" }, "The tool did not refresh its scoped data.");
+        tools.SearchText = "no match";
+        Require(tools.CurrentView == null, "Filtering retained an unmatched provider.");
+        tools.SearchText = "status";
+        ToggleOverlay<IDeveloperConsole>();
+        Pump();
+        ToggleOverlay<IDeveloperConsole>();
+        Pump();
+        Require(dock.IsVisible && tools.CurrentView == view, "Reopening recreated the tool.");
 #else
         Require(!File.Exists(toolsFile) && !CanShowDevConsole && console is null,
             "DeveloperTools reached a Release consumer without a package reference.");
@@ -146,8 +191,38 @@ public partial class SmokeWindow : SubstrateWindow
             throw new InvalidOperationException(message);
     }
 
-    private sealed class SearchModel : SubstrateObject
+}
+
+public sealed class SearchModel(INavigationService navigation) : SubstrateObject
+{
+    public INavigationService Navigation { get; } = navigation;
+    public string Query { get => Get<string>() ?? ""; set => Set(value); }
+    public Customer[] Customers { get; } = [new() { FirstName = "Ada" }, new() { FirstName = "Grace" }];
+    public Customer? SelectedCustomer { get => Get<Customer?>(); set => Set(value); }
+    public string? AppliedName { get; private set; }
+    private SubstrateCommand? _apply;
+    public SubstrateCommand Apply => _apply ??= new SubstrateCommand(() => AppliedName = SelectedCustomer?.FirstName);
+}
+
+public sealed class Customer : SubstrateObject
+{
+    public string FirstName { get => Get<string>() ?? ""; set => Set(value); }
+}
+
+public sealed class DetailsModel : SubstrateViewModel
+{
+    public string Heading => "Details";
+}
+
+#if DEBUG
+public sealed class StatusTool(SearchModel model) : DeveloperToolProvider
+{
+    public override string Name => "Status";
+    public override FrameworkElement CreateView()
     {
-        public string Query { get => Get<string>(); set => Set(value); }
+        var text = new TextBlock();
+        text.SetBinding(TextBlock.TextProperty, new System.Windows.Data.Binding(nameof(SearchModel.Query)) { Source = model });
+        return text;
     }
 }
+#endif

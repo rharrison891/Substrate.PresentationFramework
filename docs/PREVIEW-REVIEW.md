@@ -122,3 +122,63 @@ Both builds were clean. Portable checks passed 22/22 twice, STA checks
 passed. The supplemental CLI checks passed 5/5 after excluding IDE indexes
 and build products from source hashes. An open VS index was exclusively
 locked. Byte-for-byte generation and invalid input protection remain tested.
+
+## Milestone 3
+
+The first two checkpoints are 4b39ba6 and 700f31f. The release manifest
+identifies the exact commit built for the third checkpoint. The candidate
+is 0.1.0-preview.1 across all four libraries.
+
+* The final milestone passed 22/22 portable tests in both builds, 27/27
+  Debug STA tests and 32/32 Release STA tests including the desktop cases.
+  Debug also passed 32/32 with desktop enabled. Staged generation passed.
+  Single-worker incremental builds took 4.72 s and 1.84 s respectively
+  with zero warnings and zero errors. These times are not a benchmark.
+* The isolated non-Kitten consumer restored all four exact candidate
+  packages in Debug and the three runtime packages in Release. Both passed
+  an MSBuild design-time compile and a normal startup, native and Substrate
+  editing, selection and master-detail transitions, command invocation,
+  DI navigation through a window template, live palette changes, font
+  lookup and cleanup. Debug exercised provider deduplication, live data,
+  filtering and reopening. Release checked the absence of DeveloperTools.
+  The README example compiled in a new WPF project with warnings as errors.
+* A hosted STA design-mode simulation initially attached a real navigation
+  presenter. The navigation host, title bar and clock now avoid service
+  activation, global theme updates and timer startup in design mode.
+  The sample context and clock value survived loading. Interactive Visual
+  Studio rendering, keyboard input from physical devices and assistive
+  technology were not manually verified.
+* A second CRM comparison compiled isolated copies of CustomersView with
+  its actual partial view models, using Kitten.V 0.1.0-alpha.1.1.23 and
+  Substrate 0.1.0-alpha.4. Replacing the four section Borders with labelled
+  controls produced byte-identical 5,772-byte MVVM output, SHA-256
+  `5B2AE29E8F8B78265000F271417F52229A47384D1C26909CC570D3E8ABB63AC4`.
+  No definite Kitten defect was found. Compare the original failing XAML
+  and generator version if they become available.
+* No public signatures were removed or renamed. XML summaries now cover
+  core registration, command failures, navigation and DI lifetimes. Coverage
+  is partial. Existing writable window property identifiers, global
+  DeveloperToolProvider and the overlay registry's historical namespace
+  remain for compatibility. Generic Get can return default(T). Initialize
+  non-nullable references or provide a default. Avoid changing registration
+  owner or wrapper type when extending a generated partial.
+* The old package assemblies recorded absolute build paths. Release path
+  normalization now produces virtual paths. Package inspection checks
+  exact allowed files, dependencies, repository URL and commit, required
+  metadata, XML, README, local paths, private configuration markers and
+  font notices. Restores compare archive hashes. Core and DI target
+  net10.0. PresentationFramework and DeveloperTools use net10.0-windows
+  (net10.0-windows7.0 in the package layout). The only direct external
+  library dependency is Microsoft.Extensions.DependencyInjection 11.0.0.
+  No test programs, build tools, generators, separate source packages or
+  symbols ship in the four archives.
+
+### Release decision
+
+**Not ready for public distribution** pending a framework licence decision.
+The repository supplies the Apache licence and notices for Material Symbols
+only. The candidate has no framework licence metadata. Do not infer a grant
+from the font licence. Local technical evaluation can proceed with the
+limitations above. Future work includes manual designer, accessibility and
+high-contrast checks, deeper XML documentation and testing of shutdown with
+outstanding animations. No public publish or remote push was performed.

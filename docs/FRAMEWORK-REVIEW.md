@@ -1,5 +1,8 @@
 # Framework review and control template coverage
 
+This is the earlier alpha review. See [preview verification](PREVIEW-REVIEW.md)
+for current template, DI, command, contrast and packaging findings.
+
 This review starts from the published `0.1.0-alpha.3` baseline at
 `51ee934`. Its scope includes the production packages, generation tooling,
 verification executables, sample application, and release workflows. The

@@ -11,7 +11,7 @@ namespace Substrate.PresentationFramework.Controls;
 
 
 
-/// <summary>Handwritten extension point for future window functionality.</summary>
+/// <summary>WPF window with custom chrome and an optional window-scoped overlay service.</summary>
 public partial class SubstrateWindow
 {
     static SubstrateWindow()
@@ -148,6 +148,9 @@ public partial class SubstrateTitleBar : SubstrateControl
 
     private void OnLoaded(object sender, RoutedEventArgs e)
     {
+        if (System.ComponentModel.DesignerProperties.GetIsInDesignMode(this))
+            return;
+
         ThemeManager.ThemeChanged -= OnThemeChanged;
         ThemeManager.ThemeChanged += OnThemeChanged;
 
@@ -184,7 +187,7 @@ public partial class SubstrateTitleBar : SubstrateControl
         Theme? oldValue,
         Theme? newValue)
     {
-        if (_isSynchronizingTheme || newValue is null)
+        if (_isSynchronizingTheme || newValue is null || System.ComponentModel.DesignerProperties.GetIsInDesignMode(this))
             return;
 
         if (ReferenceEquals(ThemeManager.CurrentTheme, newValue))

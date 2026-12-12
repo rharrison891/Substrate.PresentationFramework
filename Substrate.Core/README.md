@@ -2,7 +2,7 @@
 
 Presentation-independent infrastructure for applications built with Substrate.
 
-**Status:** Alpha. Requires .NET 10. Does not require WPF.
+**Developer preview** for .NET 10. Core runs independently of WPF.
 
 ## Features
 
@@ -17,7 +17,7 @@ Presentation-independent infrastructure for applications built with Substrate.
 ## Install
 
 ```powershell
-dotnet add package Substrate.Core --prerelease
+dotnet add package Substrate.Core --version 0.1.0-preview.1
 ```
 
 ## Observable properties
@@ -51,6 +51,16 @@ an instance function from the property type to itself, and `Changing` an
 instance callback before storage. Read-only CLR properties can use a private
 setter or an owner method that calls `Set(value, nameof(PropertyName))`.
 
+## Commands
+
+Bind a button to a `SubstrateCommand` or `AsyncSubstrateCommand`. Typed
+commands reject incompatible arguments and reject null for non-nullable
+value types. Call `RaiseCanExecuteChanged()` when a predicate input changes.
+Async commands ignore overlapping calls. `Cancel()` requests cooperative
+cancellation. Await `ExecuteAsync()` for fault handling in code. With
+`ICommand.Execute`, subscribe to `ExecutionFailed` to handle faults or they
+propagate to the captured context.
+
 ## Navigation
 
 `INavigationService` exposes asynchronous navigation operations and history state. Applications can use it directly or register the services via the optional `Substrate.DependencyInjection` package.
@@ -60,6 +70,6 @@ setter or an owner method that calls `Set(value, nameof(PropertyName))`.
 - [Substrate.PresentationFramework](https://www.nuget.org/packages/Substrate.PresentationFramework) — WPF controls, themes and navigation host.
 - [Substrate.DependencyInjection](https://www.nuget.org/packages/Substrate.DependencyInjection) — Microsoft DI integration.
 
-[Documentation](https://substratesolutions.co.uk) · [Project repository](https://substratesolutions.co.uk)
+[Project repository](https://github.com/rharrison891/Substrate.PresentationFramework)
 
-> Prerelease API. Verify compatibility before upgrading between alpha versions.
+> Prerelease API. Verify compatibility before upgrading.

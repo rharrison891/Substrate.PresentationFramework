@@ -11,6 +11,7 @@ public sealed record ObservableProperty<T>(T? DefaultValue, Action<object, T, T>
 public static class ObservableProperty
 {
     private static readonly ConcurrentDictionary<(Type, string), object> Registry = new();
+    /// <summary>Registers shared metadata once on the owner. Keep mutable instance defaults in the owning object.</summary>
     public static ObservableProperty<T> Register<T, TOwner>(T? defaultValue = default,
         Action<TOwner, T, T>? changing = null, Action<TOwner, T, T>? changed = null,
         Func<TOwner, T, T>? coerce = null, Predicate<T>? validate = null,
@@ -51,6 +52,7 @@ public abstract class SubstrateObject : INotifyPropertyChanged
 {
     private readonly Dictionary<string, (Type Type, object? Value)> values = new(StringComparer.Ordinal);
     public event PropertyChangedEventHandler? PropertyChanged;
+    /// <summary>Reads the stored value or initializes it from registered metadata or the default of T.</summary>
     protected T Get<T>([CallerMemberName] string name = "")
     {
         if (values.TryGetValue(name, out var entry)) return entry.Type == typeof(T) ? (T)entry.Value! : throw new InvalidOperationException($"Type mismatch for {name}.");
@@ -58,6 +60,7 @@ public abstract class SubstrateObject : INotifyPropertyChanged
         var value = property == null ? default : property.DefaultValue;
         values.Add(name, (typeof(T),value)); return value!;
     }
+    /// <summary>Validates, coerces and stores a changed value, then notifies subscribers. Returns false for an equal value.</summary>
     protected bool Set<T>(T value, [CallerMemberName] string name = "")
         => SetCore(value, name, EqualityComparer<T>.Default);
 

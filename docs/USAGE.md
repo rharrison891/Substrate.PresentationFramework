@@ -6,6 +6,29 @@ Microsoft DI integration. The controls use the public XAML namespace
 `https://substrate.dev/wpf`. Resource dictionaries inside PresentationFramework
 use CLR namespace declarations when referring to framework types.
 
+## Content and data contexts
+
+`SubstrateLabelledContent` is a ContentControl. A child editor inherits
+the surrounding data context. A local assignment on a descendant affects
+its subtree. A data template sees its item, while an element passed as
+content retains normal WPF inheritance. For example, selecting another
+customer updates both the native editor and the Substrate editor below.
+
+```xml
+<s:SubstrateLabelledContent Label="Customer">
+    <StackPanel DataContext="{Binding SelectedCustomer}">
+        <TextBox Text="{Binding FirstName, UpdateSourceTrigger=PropertyChanged}" />
+        <s:SubstrateModernTextBox Text="{Binding Email}" />
+    </StackPanel>
+</s:SubstrateLabelledContent>
+```
+
+Use `INotifyPropertyChanged` for replacements and edits. Inside a custom
+ControlTemplate, bind internal properties with TemplateBinding or
+RelativeSource TemplatedParent. Keep the inherited DataContext available
+to the caller. A ContextMenu opens in a separate presentation tree.
+Use its PlacementTarget for explicit references to the owner.
+
 ## Bind an editor and a command
 
 ```xml
@@ -83,6 +106,8 @@ In integer or decimal mode, bind `NumericValue` when the model stores a
 `decimal?`. `PendingNumericValue`, `IsNumericValid`, and `NumericError`
 describe the current edit. Use `Minimum`, `Maximum`, `Increment`,
 `DecimalPlaces`, and `ShowSpinButtons` to configure numeric input.
+Choose one authoritative committed binding for deferred numeric edits.
+Two independent WPF source updates cannot be committed atomically.
 
 `SubstrateCommand<T>` and `AsyncSubstrateCommand<T>` accept compatible
 parameters and expose `RaiseCanExecuteChanged()`. Await `ExecuteAsync` from
@@ -140,6 +165,12 @@ add a style to `Themes/Styles/StyleOverrides.xaml`. The generation tool owns
 framework review](FRAMEWORK-REVIEW.md) for the coverage of each control.
 
 ## Dependency injection and navigation
+
+Use `AddSubstrateNavigation()` alone for navigation or
+`AddSubstrateOverlays()` alone for an overlay registry. Resolve window
+dependencies from a window scope. The window's parameterless constructor
+needs no services. For injection, pass the overlay service, overlay
+enumeration and optional console through the base constructor.
 
 `AddSubstrate()` registers a navigation service, a DI-aware view-model factory
 and a scoped overlay service. The navigation service and its factory default
@@ -287,3 +318,19 @@ public sealed class StatusTool : IDeveloperToolProvider
 See the [sample application](../Substrate.TestApplication) for configuration
 with a XAML window and the [package consumer](../tests/PackageConsumer) for a
 conditional NuGet reference.
+
+## Designer and runtime boundaries
+
+Keep a parameterless constructor that calls InitializeComponent for
+XAML-created windows and views. Supply runtime dependencies through startup
+or the navigation service. Use an ignorable `d:DataContext` and
+`d:DesignInstance` for editor hints. The designer does not construct the
+application service provider. Clock updates, title-bar theme changes and
+navigation attachment are suppressed when WPF reports design mode.
+
+The host owns its internal presenter's opacity and render transform during
+navigation. Use `Transition="None"` for immediate navigation. Application
+animations honor `AnimationSettings.IsEnabled` and, by default, the Windows
+client-area animation preference. A new animation on the same property
+cancels the previous task. Cancellation retains the sampled value. Await
+on the UI context and keep the dispatcher running through cleanup.

@@ -8,6 +8,7 @@
     <ManagePackageVersionsCentrally>false</ManagePackageVersionsCentrally>
   </PropertyGroup>
   <ItemGroup>
+    <PackageReference Include="Substrate.Core" Version="[$(SubstratePackageVersion)]" />
     <PackageReference Include="Substrate.PresentationFramework" Version="[$(SubstratePackageVersion)]" />
     <PackageReference Include="Substrate.DependencyInjection" Version="[$(SubstratePackageVersion)]" />
     <PackageReference Include="Substrate.DeveloperTools" Version="[$(SubstratePackageVersion)]" Condition="'$(Configuration)' == 'Debug'" />

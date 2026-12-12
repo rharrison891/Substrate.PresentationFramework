@@ -2,7 +2,7 @@
 
 Optional `Microsoft.Extensions.DependencyInjection` integration for Substrate applications.
 
-**Status:** Alpha. Targets .NET 10.
+**Developer preview** for .NET 10.
 
 ## Features
 
@@ -16,7 +16,7 @@ Optional `Microsoft.Extensions.DependencyInjection` integration for Substrate ap
 ## Install
 
 ```powershell
-dotnet add package Substrate.DependencyInjection --prerelease
+dotnet add package Substrate.DependencyInjection --version 0.1.0-preview.1
 ```
 
 ## Register services

@@ -90,6 +90,13 @@ internal static partial class Program
                     Assert(navigation.Result && !host.IsTransitioning && host.Content == next && host.DataContext == shell);
                     var presenter = (ContentPresenter)host.Template.FindName("PART_Presenter", host);
                     Assert(!presenter.HasAnimatedProperties && presenter.Opacity == 1 && presenter.RenderTransform.Value.IsIdentity);
+                    host.TransitionDuration = TimeSpan.FromSeconds(1);
+                    var interrupted = service.GoBackAsync();
+                    host.NavigationService = null;
+                    Pump(interrupted);
+                    Assert(interrupted.Result && service.Presenter == null && !host.IsTransitioning && !presenter.HasAnimatedProperties);
+                    host.NavigationService = service;
+                    Assert(host.Content == model && host.DataContext == shell);
                 }
                 finally { window.Close(); }
                 RunDispatcherThrough(DispatcherPriority.ContextIdle);

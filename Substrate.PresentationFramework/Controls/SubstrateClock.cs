@@ -326,7 +326,7 @@ public class SubstrateClock : SubstrateControl
 
     private void UpdateTimerState()
     {
-        if (IsRunning && IsLoaded)
+        if (IsRunning && IsLoaded && !System.ComponentModel.DesignerProperties.GetIsInDesignMode(this))
         {
             SynchronizeTime();
             _timer.Start();

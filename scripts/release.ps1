@@ -93,6 +93,51 @@ function Get-Nuspec($File) {
     }
 }
 
+function Assert-PackageContents($File, $Metadata, $Frameworks) {
+    $id = [string]$Metadata.id
+    if ($Metadata.repository.type -cne 'git' -or
+        $Metadata.repository.url -cne 'https://github.com/rharrison891/Substrate.PresentationFramework' -or
+        $Metadata.readme -cne 'README.md' -or !$Metadata.description -or !$Metadata.authors -or !$Metadata.projectUrl) {
+        throw "Missing or incorrect package metadata for $id."
+    }
+    $required = @('_rels/.rels', '[Content_Types].xml', "$id.nuspec", 'README.md')
+    foreach ($tfm in $Frameworks) {
+        $required += "lib/$tfm/$id.dll", "lib/$tfm/$id.xml"
+    }
+    if ($id -ceq 'Substrate.PresentationFramework') {
+        $required += 'licenses/Icons/Fonts/Apache-2.0.txt', 'licenses/Icons/Fonts/THIRD-PARTY-NOTICES.txt'
+    }
+    $archive = [IO.Compression.ZipFile]::OpenRead($File.FullName)
+    try {
+        $names = @($archive.Entries | ForEach-Object { $_.FullName })
+        $properties = @($names | Where-Object { $_ -cmatch '^package/services/metadata/core-properties/[a-zA-Z0-9]+\.psmdcp$' })
+        if ($properties.Count -ne 1 -or $names.Count -ne ($required.Count + 1)) {
+            throw "Unexpected archive layout in $id."
+        }
+        foreach ($name in $required) {
+            $entry = $archive.GetEntry($name)
+            if (!$entry -or !$entry.Length) { throw "Missing or empty $name in $id." }
+            $stream = $entry.Open()
+            try {
+                $memory = [IO.MemoryStream]::new()
+                try { $stream.CopyTo($memory); $bytes = $memory.ToArray() } finally { $memory.Dispose() }
+            } finally { $stream.Dispose() }
+            $text = [Text.Encoding]::UTF8.GetString($bytes)
+            # Look for common absolute build paths and accidentally embedded configuration.
+            if ($text -match '(?i)[A-Z]:[\\/](Users|a|agent|build|work)[\\/]|/(home|Users)/[^/]+/|-----BEGIN [A-Z ]*PRIVATE KEY-----|<packageSourceCredentials>' -or
+                $text.Contains((Get-Location).Path)) {
+                throw "Unexpected local path or private configuration in $id/$name."
+            }
+            if ($name.StartsWith('lib/') -and $name.EndsWith('.xml')) {
+                [xml]$docs = $text.TrimStart([char]0xfeff)
+                if ($docs.doc.assembly.name -cne $id -or !$docs.doc.members.member) {
+                    throw "Invalid XML documentation in $id."
+                }
+            }
+        }
+    } finally { $archive.Dispose() }
+}
+
 function Get-VerifiedPackages($Directory, $Catalog, $Version, $Commit) {
     $files = @(Get-ChildItem -LiteralPath $Directory -Filter '*.nupkg' -File)
     if ($files.Count -ne $Catalog.Count) { throw "Expected $($Catalog.Count) packages in $Directory." }
@@ -107,6 +152,7 @@ function Get-VerifiedPackages($Directory, $Catalog, $Version, $Commit) {
             throw "Package $id was built from a different repository revision."
         }
         $expectedGroups = $Catalog[$id].Dependencies
+        Assert-PackageContents $file $metadata $expectedGroups.Keys
         $seenGroups = @{}
         $localDependencies = @()
         foreach ($group in $metadata.SelectNodes("./*[local-name()='dependencies']/*[local-name()='group']")) {
@@ -231,6 +277,21 @@ function Test-PackageConsumer($Packages, $Version, $Catalog) {
         foreach ($configuration in @('Debug', 'Release')) {
             Write-Host "Testing installed packages in $configuration"
             Invoke-DotNet restore $project --configfile $configPath --packages $cache "-p:Configuration=$configuration" "-p:SubstratePackageVersion=$Version"
+            $assets = Get-Content -LiteralPath (Join-Path $stage 'obj/project.assets.json') -Raw | ConvertFrom-Json
+            foreach ($id in $Catalog.Keys) {
+                $library = $assets.libraries.PSObject.Properties["$id/$Version"]
+                if ($id -eq 'Substrate.DeveloperTools' -and $configuration -eq 'Release') {
+                    if ($library) { throw 'The Release consumer restored DeveloperTools.' }
+                    continue
+                }
+                if (!$library) { throw "Missing exact dependency $id/$Version." }
+                $restored = Join-Path $cache "$id/$Version/$id.$Version.nupkg".ToLowerInvariant()
+                $candidate = Join-Path $Packages "$id.$Version.nupkg"
+                if ((Get-FileHash -LiteralPath $restored).Hash -cne (Get-FileHash -LiteralPath $candidate).Hash) {
+                    throw "The restored archive differs from $id/$Version."
+                }
+            }
+            Invoke-DotNet msbuild $project '-m:1' '-t:Compile' '-p:DesignTimeBuild=true' '-p:BuildProjectReferences=false' "-p:Configuration=$configuration" "-p:SubstratePackageVersion=$Version"
             Invoke-DotNet run --project $project -c $configuration --no-restore "-p:SubstratePackageVersion=$Version"
         }
     } finally {
@@ -270,7 +331,7 @@ try {
         & (Join-Path $PSScriptRoot 'verify.ps1') -Configuration Release -Rebuild | Out-Host
         $stage = Join-Path (Get-Location).Path "artifacts/release/$([guid]::NewGuid().ToString('N'))"
         $packages = (New-Item -ItemType Directory -Path (Join-Path $stage 'packages') -Force).FullName
-        Invoke-DotNet pack Substrate.sln -c Release --no-build --no-restore -o $packages
+        Invoke-DotNet pack Substrate.sln '-m:1' -c Release --no-build --no-restore -o $packages
         $verified = @(Get-VerifiedPackages $packages $catalog $version $commit)
         Test-PackageConsumer $packages $version $catalog
         if ($CheckRemote) { Assert-ReleaseSource $commit }

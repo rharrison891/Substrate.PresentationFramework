@@ -167,6 +167,9 @@ public class SubstrateNavigationHost :
     /// </summary>
     private void AttachService(INavigationService? service)
     {
+        if (DesignerProperties.GetIsInDesignMode(this))
+            return;
+
         if (ReferenceEquals(_attachedService, service))
         {
             SynchronizeContent();
@@ -233,6 +236,9 @@ public class SubstrateNavigationHost :
     /// </summary>
     private void SynchronizeContent()
     {
+        if (DesignerProperties.GetIsInDesignMode(this))
+            return;
+
         SetCurrentValue(
             ContentProperty,
             NavigationService?.CurrentViewModel);
