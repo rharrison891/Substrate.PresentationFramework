@@ -94,9 +94,9 @@ editing. The Visual Studio designer does not resolve runtime services.
 
 ## Related packages
 
-- [Substrate.Core](https://www.nuget.org/packages/Substrate.Core) — shared MVVM and observable infrastructure.
-- [Substrate.DependencyInjection](https://www.nuget.org/packages/Substrate.DependencyInjection) — optional DI integration.
+- [Substrate.Core](https://www.nuget.org/packages/Substrate.Core/0.1.0-preview.2) — shared MVVM and observable infrastructure.
+- [Substrate.DependencyInjection](https://www.nuget.org/packages/Substrate.DependencyInjection/0.1.0-preview.2) — optional DI integration.
 
-[Documentation](https://substratesolutions.co.uk) · [Project website](https://substratesolutions.co.uk)
+[Documentation](https://github.com/rharrison891/Substrate.PresentationFramework/blob/master/docs/USAGE.md) · [Project website](https://substratesolutions.co.uk)
 
 > Prerelease API. WPF functionality must be tested on Windows.

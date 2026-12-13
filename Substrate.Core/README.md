@@ -71,8 +71,8 @@ Substrate.Core is licensed under MIT. The package includes the full text in `LIC
 
 ## Related packages
 
-- [Substrate.PresentationFramework](https://www.nuget.org/packages/Substrate.PresentationFramework) — WPF controls, themes and navigation host.
-- [Substrate.DependencyInjection](https://www.nuget.org/packages/Substrate.DependencyInjection) — Microsoft DI integration.
+- [Substrate.PresentationFramework](https://www.nuget.org/packages/Substrate.PresentationFramework/0.1.0-preview.2) — WPF controls, themes and navigation host.
+- [Substrate.DependencyInjection](https://www.nuget.org/packages/Substrate.DependencyInjection/0.1.0-preview.2) — Microsoft DI integration.
 
 [Project repository](https://github.com/rharrison891/Substrate.PresentationFramework)
 

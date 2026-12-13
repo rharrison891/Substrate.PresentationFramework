@@ -2,19 +2,20 @@
 
 Substrate is a modular .NET 10 foundation for WPF applications. It combines
 observable view models, native WPF controls, theme palettes, icons, navigation
-and overlays. This checkout builds the local `0.1.0-preview.2` candidate.
+and overlays. This checkout targets `0.1.0-preview.2`.
+
+[Project website](https://substratesolutions.co.uk) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md)
 
 | Package | Purpose |
 | --- | --- |
-| [Substrate.Core](https://www.nuget.org/packages/Substrate.Core) | Observable objects, commands, navigation and overlay contracts |
-| [Substrate.PresentationFramework](https://www.nuget.org/packages/Substrate.PresentationFramework) | Native control subclasses, property helpers, themes, icons, animations and WPF hosts |
-| [Substrate.DependencyInjection](https://www.nuget.org/packages/Substrate.DependencyInjection) | Microsoft DI registration for navigation, overlays and view-model creation |
-| [Substrate.DeveloperTools](https://www.nuget.org/packages/Substrate.DeveloperTools) | Optional console and extensible diagnostic tools |
+| [Substrate.Core](https://www.nuget.org/packages/Substrate.Core/0.1.0-preview.2) | Observable objects, commands, navigation and overlay contracts |
+| [Substrate.PresentationFramework](https://www.nuget.org/packages/Substrate.PresentationFramework/0.1.0-preview.2) | Native control subclasses, property helpers, themes, icons, animations and WPF hosts |
+| [Substrate.DependencyInjection](https://www.nuget.org/packages/Substrate.DependencyInjection/0.1.0-preview.2) | Microsoft DI registration for navigation, overlays and view-model creation |
+| [Substrate.DeveloperTools](https://www.nuget.org/packages/Substrate.DeveloperTools/0.1.0-preview.2) | Optional console and extensible diagnostic tools |
 
 ## Quick start
 
-On Windows, install the .NET 10 SDK and configure a NuGet source containing
-the preview packages. The WPF template targets `net10.0-windows` with
+On Windows, install the .NET 10 SDK and use NuGet.org. The WPF template targets `net10.0-windows` with
 `UseWPF` enabled. The presentation package brings in Core automatically.
 
 ```powershell
@@ -45,8 +46,8 @@ code-behind and run `dotnet run`. WPF discovers the default styles.
 To share palette keys with application content, import
 `Substrate.PresentationFramework.Themes` and call
 `ThemeManager.Initialize(Theme.Dark)` in `App.OnStartup` before opening
-windows. Switch later with `ThemeManager.Apply("Light")`. DI, developer
-tools and Kitten are optional.
+windows. Switch later with `ThemeManager.Apply("Light")`. DI and developer
+tools are optional.
 
 ## Guides
 
