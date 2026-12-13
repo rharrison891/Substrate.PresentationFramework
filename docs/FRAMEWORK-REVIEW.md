@@ -115,7 +115,7 @@ staging the consumer and its cache below the checkout. NuGet had extracted
 the file, but the Windows build's assembly resolver treated the path as
 missing. The consumer now runs in a short temporary directory.
 
-## Recommendations before Kitten integration
+## Recommendations for integration
 
 | Priority | Finding | Follow-up |
 | --- | --- | --- |
@@ -126,7 +126,7 @@ missing. The consumer now runs in a short temporary directory.
 | Medium | Overlay service registration follows the template's visual children. A queued overlay is unavailable through the service until its visual attaches. Template replacement produces remove/add notifications. `VisibilityChanged` follows effective WPF visibility while `IOverlayable.IsVisible` reads the overlay's own `Visibility`. | Specify a logical registration lifecycle and visibility event contract before separating model ownership from the presenter. Exercise template replacement, parent hiding, re-entrant handlers and scope disposal. |
 | Medium | Navigation restores the previous entry and visual if presentation fails, while lifecycle callbacks may already have performed side effects. A property subscriber can also throw during initial navigation-state notification. | Define partial failures and cancellation explicitly. Add tests for faults at each lifecycle boundary, including host detach during a transition. |
 | Medium | Animation cancellation and clock cleanup depend on dispatcher progress. Theme operations synchronously marshal cross-thread calls to the application dispatcher. | Add stress coverage for superseding animations, shutdown with pending work, and cross-thread requests. Document UI-thread ownership for framework services and resource changes. |
-| Medium | Runtime registration pins type keys in static registries, and convention callbacks compile expression trees. The generator picks the latest installed .NET 10 reference packs unless explicitly supplied. | Use explicit delegates where Kitten knows its callbacks. Plan separate experiments for collectible contexts or AOT if needed, and pin reference packs for repeatable checks when SDK metadata changes. |
+| Medium | Runtime registration pins type keys in static registries, and convention callbacks compile expression trees. The generator picks the latest installed .NET 10 reference packs unless explicitly supplied. | Use explicit delegates when callbacks are known. Plan separate experiments for collectible contexts or AOT if needed, and pin reference packs for repeatable checks when SDK metadata changes. |
 | Medium | Complex native templates and custom chrome still need broader accessibility and rendering coverage. | Verify keyboard traversal with real input, right-to-left layout, touch scrolling, high contrast and Narrator before replacing more WPF templates. |
 | Low | Developer tool views are kept for the console lifetime. The convenience `DeveloperToolProvider` class is in the global namespace. | Define disposal semantics for tools holding resources and keep existing type identity when introducing a namespaced convenience API. |
 

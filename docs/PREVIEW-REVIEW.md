@@ -38,7 +38,7 @@ staged compilation are checked. Native-template controls can expose generated
 appearance properties that only have an effect in a consuming template.
 Radio glyphs remain circular. This is not pixel or exhaustive input coverage.
 
-### CRM and Kitten interoperability
+### Data context inheritance
 
 No control in the presentation library sets its own DataContext. All 59
 generated controls passed a local-value check. Labelled content inherits
@@ -56,15 +56,6 @@ validation and coercion, read-only keys, current values, styling, dynamic
 resources, animations and cross-thread rejection. Keep mutable collections
 on instances. Registration defaults are shared metadata.
 
-The optional tests/KittenConsumer fixture needs Kitten.V 0.1.0-alpha.1.1.23
-from the local feed. Run `dotnet run --project tests/KittenConsumer` after
-installing the matching Substrate packages. It compiles direct references to
-generated members at root, CustomerType and AddressType levels from native
-and labelled XAML, then verifies changes after WPF processes queued bindings.
-The alpha.4 fixture passed. An immediate read before dispatcher processing
-was premature. Neither a Kitten defect nor a reason to change control
-metadata was established. The exact earlier failing CRM source revision
-is unavailable here. Current CRM uses Borders. No Kitten files were changed.
 Milestone verification passed 20/20 portable tests in both configurations, 24/24 Debug STA and 27/27 Release STA including desktop tests, plus staged generation. Both builds had zero warnings and errors.
 
 ## Milestone 2
@@ -89,8 +80,7 @@ factory scoped for that use. Unregistered models retain constructor activation.
   cover veto, history, replacement, refresh and failed navigation rollback.
 * The shown-window test found the nearest implicit template on host, window
   and application, including a real animated transition. No global resource
-  requirement or template lookup defect was reproduced. The prior CRM
-  failure cannot be attributed from the available revision. Run navigation
+  requirement or template lookup defect was reproduced. Run navigation
   inside the WPF dispatcher context. A standalone STA without that context
   can resume an awaited transition on a worker.
 * Simultaneous async callers both passed CanExecute. The command now claims
@@ -134,7 +124,7 @@ The three checkpoints are 4b39ba6, 700f31f and 2a3b74d. The third built
   Debug also passed 32/32 with desktop enabled. Staged generation passed.
   Single-worker incremental builds took 4.72 s and 1.84 s respectively
   with zero warnings and zero errors. These times are not a benchmark.
-* The isolated non-Kitten consumer restored all four exact candidate
+* The isolated package consumer restored all four exact candidate
   packages in Debug and the three runtime packages in Release. Both passed
   an MSBuild design-time compile and a normal startup, native and Substrate
   editing, selection and master-detail transitions, command invocation,
@@ -148,13 +138,6 @@ The three checkpoints are 4b39ba6, 700f31f and 2a3b74d. The third built
   The sample context and clock value survived loading. Interactive Visual
   Studio rendering, keyboard input from physical devices and assistive
   technology were not manually verified.
-* A second CRM comparison compiled isolated copies of CustomersView with
-  its actual partial view models, using Kitten.V 0.1.0-alpha.1.1.23 and
-  Substrate 0.1.0-alpha.4. Replacing the four section Borders with labelled
-  controls produced byte-identical 5,772-byte MVVM output, SHA-256
-  `5B2AE29E8F8B78265000F271417F52229A47384D1C26909CC570D3E8ABB63AC4`.
-  No definite Kitten defect was found. Compare the original failing XAML
-  and generator version if they become available.
 * No public signatures were removed or renamed. XML summaries now cover
   core registration, command failures, navigation and DI lifetimes. Coverage
   is partial. Existing writable window property identifiers, global
