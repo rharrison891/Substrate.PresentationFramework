@@ -1,5 +1,7 @@
 name: Verify Substrate
+
 on:
+  workflow_dispatch:
   push:
     branches: ['**']
   pull_request:
