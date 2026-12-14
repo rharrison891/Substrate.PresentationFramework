@@ -335,4 +335,186 @@ public class ComputedPropertyTests
                 TestModel<ReverseRegistrationConflictTest>>(
                     name: "A"));
     }
+
+    private sealed class ConcurrentRegistrationTest;
+
+    [TestMethod]
+    public async Task ComputedProperty_ConcurrentRegistration()
+    {
+        const int count = 100;
+
+        var tasks = Enumerable.Range(0, count)
+            .Select(index => Task.Run(() =>
+            {
+                ObservableProperty.RegisterComputed<
+                    TestModel<ConcurrentRegistrationTest>>(
+                        ["Source"],
+                        name: $"Dependent{index}");
+            }));
+
+        await Task.WhenAll(tasks);
+
+        var model = new TestModel<ConcurrentRegistrationTest>();
+        var notifications = CollectNotifications(model);
+
+        model.Write("Source", 10);
+
+        Assert.HasCount(count + 1, notifications);
+
+        Assert.AreEqual("Source", notifications.First());
+
+        for (var i = 0; i < count; i++)
+        {
+            CollectionAssert.Contains(
+                notifications,
+                $"Dependent{i}");
+        }
+
+        Assert.AreEqual(
+            notifications.Count,
+            notifications.Distinct().Count());
+    }
+
+    private sealed class ConcurrentResolutionTest;
+
+    [TestMethod]
+    public async Task ComputedProperty_ConcurrentResolution()
+    {
+        const int count = 100;
+
+        ObservableProperty.RegisterComputed<
+            TestModel<ConcurrentResolutionTest>>(
+                ["Source"], name: "Initial");
+
+        var registrationTask = Task.Run(() =>
+        {
+            for (var i = 0; i < count; i++)
+            {
+                ObservableProperty.RegisterComputed<
+                    TestModel<ConcurrentResolutionTest>>(
+                        ["Source"],
+                        name: $"Dependent{i}");
+            }
+        });
+
+        var resolutionTasks = Enumerable.Range(0, 4)
+            .Select(_ => Task.Run(() =>
+            {
+                var model =
+                    new TestModel<ConcurrentResolutionTest>();
+
+                for (var i = 0; i < 500; i++)
+                {
+                    model.Write("Source", i);
+                }
+            }))
+            .ToArray();
+
+        await Task.WhenAll(
+            resolutionTasks.Append(registrationTask));
+
+        var finalModel =
+            new TestModel<ConcurrentResolutionTest>();
+
+        var notifications = CollectNotifications(finalModel);
+
+        finalModel.Write("Source", 1000);
+
+        Assert.HasCount(count + 2, notifications);
+
+        CollectionAssert.Contains(notifications, "Initial");
+
+        for (var i = 0; i < count; i++)
+        {
+            CollectionAssert.Contains(
+                notifications,
+                $"Dependent{i}");
+        }
+
+        Assert.AreEqual(
+            notifications.Count,
+            notifications.Distinct().Count());
+    }
+
+    private sealed class CallbackModel : SubstrateObject
+    {
+        public List<string> Events { get; } = new();
+
+        public static readonly ObservableProperty<int> ValueProperty =
+            ObservableProperty.Register<int, CallbackModel>(
+                changing: (owner, oldValue, newValue) =>
+                    owner.Events.Add("Changing"),
+
+                changed: (owner, oldValue, newValue) =>
+                    owner.Events.Add("Changed"));
+
+        public static readonly ComputedProperty DoubleValueProperty =
+            ObservableProperty.RegisterComputed<CallbackModel>(
+                [nameof(Value)]);
+
+        public int Value
+        {
+            get => Get<int>();
+            set => Set(value);
+        }
+
+        public int DoubleValue => Value * 2;
+    }
+
+    [TestMethod]
+    public void ComputedProperty_PreservesCallbackOrder()
+    {
+        var model = new CallbackModel();
+
+        model.PropertyChanged += (_, e) =>
+            model.Events.Add(e.PropertyName!);
+
+        model.Value = 10;
+
+        CollectionAssert.AreEqual(
+            new[]
+            {
+            "Changing",
+            "Changed",
+            "Value",
+            "DoubleValue"
+            },
+            model.Events);
+
+        Assert.AreEqual(20, model.DoubleValue);
+    }
+
+    private sealed class StaticRegistrationModel
+        : SubstrateObject
+    {
+        public static readonly ComputedProperty DoubleValueProperty =
+            ObservableProperty.RegisterComputed<
+                StaticRegistrationModel>(
+                    [nameof(Value)]);
+
+        public int Value
+        {
+            get => Get<int>();
+            set => Set(value);
+        }
+
+        public int DoubleValue => Value * 2;
+    }
+
+    [TestMethod]
+    public void ComputedProperty_StaticRegistration()
+    {
+        var model = new StaticRegistrationModel();
+        var notifications = CollectNotifications(model);
+
+        model.Value = 25;
+
+        CollectionAssert.AreEqual(
+            new[] { "Value", "DoubleValue" },
+            notifications);
+
+        Assert.AreEqual(50, model.DoubleValue);
+    }
+
+
 }

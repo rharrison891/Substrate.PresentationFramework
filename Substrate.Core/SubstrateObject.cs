@@ -68,7 +68,7 @@ public static class ObservableProperty
 
     private static readonly ConcurrentDictionary<(Type Owner, string Name), ComputedProperty> ComputedRegistry = new();
 
-    private static readonly ConcurrentDictionary<(Type Owner, string Source), string[]> DependencyCache = new();
+    private static ConcurrentDictionary<(Type Owner, string Source), string[]> DependencyCache = new();
 
     public static ComputedProperty RegisterComputed<TOwner>(string[] notifyOn, [CallerMemberName] string name = "")
         where TOwner : SubstrateObject
@@ -110,15 +110,19 @@ public static class ObservableProperty
                     $"Duplicate computed property {name}.");
             }
 
-            DependencyCache.Clear();
+            Volatile.Write(
+                ref DependencyCache,
+                new ConcurrentDictionary<
+                    (Type Owner, string Source), string[]>());
         }
 
         return property;
     }
 
-    internal static IReadOnlyList<string> ResolveDependencies(Type owner, string source)
+    internal static IReadOnlyList<string> ResolveDependencies(
+        Type owner,
+        string source)
     {
-        // Ensure inherited static registrations have completed.
         for (Type? type = owner;
              type != null;
              type = type.BaseType)
@@ -129,11 +133,29 @@ public static class ObservableProperty
         if (ComputedRegistry.IsEmpty)
             return Array.Empty<string>();
 
-        return DependencyCache.GetOrAdd(
-            (owner, source),
-            key => BuildDependencies(key.Owner, key.Source));
-    }
+        var key = (owner, source);
 
+        var cache = Volatile.Read(ref DependencyCache);
+
+        // Fast path: no registration lock.
+        if (cache.TryGetValue(key, out var dependencies))
+            return dependencies;
+
+        lock (RegistrationLock)
+        {
+            // Registration may have replaced the cache.
+            cache = Volatile.Read(ref DependencyCache);
+
+            if (cache.TryGetValue(key, out dependencies))
+                return dependencies;
+
+            dependencies = BuildDependencies(owner, source);
+
+            cache[key] = dependencies;
+
+            return dependencies;
+        }
+    }
     private static string[] BuildDependencies(Type owner, string source)
     {
         var graph = new Dictionary<string, HashSet<string>>(
