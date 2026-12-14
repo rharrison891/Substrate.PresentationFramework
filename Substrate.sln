@@ -21,6 +21,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Substrate.DependencyInjecti
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Substrate.DeveloperTools", "Substrate.DeveloperTools\Substrate.DeveloperTools.csproj", "{3017935B-6F89-4E0D-8784-5577BC55B64E}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Substrate.Core.Tests", "Substrate.Core.Tests\Substrate.Core.Tests.csproj", "{6E91E8F9-78A6-47BE-B35E-2DE3CD2CF5BE}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -63,6 +65,10 @@ Global
 		{3017935B-6F89-4E0D-8784-5577BC55B64E}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{3017935B-6F89-4E0D-8784-5577BC55B64E}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{3017935B-6F89-4E0D-8784-5577BC55B64E}.Release|Any CPU.Build.0 = Release|Any CPU
+		{6E91E8F9-78A6-47BE-B35E-2DE3CD2CF5BE}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{6E91E8F9-78A6-47BE-B35E-2DE3CD2CF5BE}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{6E91E8F9-78A6-47BE-B35E-2DE3CD2CF5BE}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{6E91E8F9-78A6-47BE-B35E-2DE3CD2CF5BE}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
