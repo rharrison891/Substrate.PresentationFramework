@@ -15,6 +15,7 @@ try {
     $buildArguments = @('build', 'Substrate.sln', '-m:1', '-c', $Configuration)
     if ($Rebuild) { $buildArguments += '--no-incremental' }
     Run-DotNet @buildArguments
+    Run-DotNet test Substrate.Core.Tests/Substrate.Core.Tests.csproj --no-build --no-restore -c $Configuration
     Run-DotNet run --no-build -c $Configuration --project Substrate.Tests -- .
     Run-DotNet run --no-build -c $Configuration --project Substrate.Tools.Console -- validate --build
     if ($IsWindows -or $env:OS -eq 'Windows_NT') {

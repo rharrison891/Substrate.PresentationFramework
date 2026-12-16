@@ -50,7 +50,10 @@ function Get-PackageCatalog($Version) {
         $packages[$id] = @{ Targets = $targets; Dependencies = @{} }
         $byPath[$path] = $id
     }
-    if ($packages.Count -eq 0) { throw 'The solution contains no packable projects.' }
+    $expected = @('Substrate.Core', 'Substrate.DependencyInjection', 'Substrate.DeveloperTools', 'Substrate.PresentationFramework')
+    if ($packages.Count -ne $expected.Count -or ($expected | Where-Object { $packages.Keys -cnotcontains $_ })) {
+        throw "Unexpected packable projects. Expected $expected. Found $($packages.Keys)."
+    }
 
     foreach ($package in $packages.Values) {
         foreach ($target in $package.Targets) {

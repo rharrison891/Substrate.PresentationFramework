@@ -35,6 +35,9 @@
                     <s:SubstrateLabelledContent Label="First name">
                         <TextBox x:Name="Detail" Text="{Binding FirstName, UpdateSourceTrigger=PropertyChanged}" />
                     </s:SubstrateLabelledContent>
+                    <TextBlock x:Name="Initial" Text="{Binding Initial}" />
+                    <TextBlock x:Name="Caption" Text="{Binding Caption}" />
+                    <TextBlock x:Name="SecondCaption" Text="{Binding Caption}" />
                 </StackPanel>
             </s:SubstrateLabelledContent>
         </DockPanel>

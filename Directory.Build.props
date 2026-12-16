@@ -12,7 +12,7 @@
 
 		<!-- Versioning -->
 		<VersionPrefix>0.1.0</VersionPrefix>
-		<VersionSuffix>preview.2</VersionSuffix>
+		<VersionSuffix>preview.3</VersionSuffix>
 
 		<!-- Package metadata -->
 		<Authors>Substrate</Authors>
@@ -25,11 +25,9 @@
 		<RepositoryType>git</RepositoryType>
 		<PublishRepositoryUrl>true</PublishRepositoryUrl>
 		<PackageReleaseNotes>
-			Includes the MIT licence for Substrate and retains the Apache 2.0
-			notices for the embedded Material Symbols fonts.
-			Restores native WPF templates, improves selection contrast and console
-			focus, and preserves registered view model lifetimes during navigation.
-			Repeated asynchronous commands ignore overlapping execution.
+			Preview.3 adds direct, transitive and diamond computed notifications in Core,
+			improves observable write performance and corrects maximised SubstrateWindow padding.
+			DependencyInjection and DeveloperTools follow the coordinated package versions.
 		</PackageReleaseNotes>
 
 		<!-- Documentation -->

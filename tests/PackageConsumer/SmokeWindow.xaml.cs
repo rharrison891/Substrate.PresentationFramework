@@ -85,10 +85,14 @@ public partial class SmokeWindow : SubstrateWindow
         Master.SelectedIndex = 1;
         Pump();
         Require(Detail.Text == "Grace" && Detail.DataContext == model.Customers[1], "Wrong master-detail context.");
+        Require(Initial.Text == "G" && Caption.Text == "[G]" && SecondCaption.Text == "[G]",
+            "Initial computed bindings did not resolve.");
         Detail.SelectAll();
         Detail.SelectedText = "Edited";
         Pump();
         Require(model.SelectedCustomer?.FirstName == "Edited", "Native editor did not write to the selected customer.");
+        Require(Initial.Text == "E" && Caption.Text == "[E]" && SecondCaption.Text == "[E]",
+            "Direct or transitive computed bindings did not refresh.");
         var peer = new System.Windows.Automation.Peers.ButtonAutomationPeer(ApplyButton);
         ((System.Windows.Automation.Provider.IInvokeProvider)peer).Invoke();
         Pump();
@@ -207,6 +211,14 @@ public sealed class SearchModel(INavigationService navigation) : SubstrateObject
 public sealed class Customer : SubstrateObject
 {
     public string FirstName { get => Get<string>() ?? ""; set => Set(value); }
+
+    public static readonly ComputedProperty InitialProperty =
+        ObservableProperty.RegisterComputed<Customer>([nameof(FirstName)]);
+    public string Initial => FirstName.Length == 0 ? "" : FirstName[..1];
+
+    public static readonly ComputedProperty CaptionProperty =
+        ObservableProperty.RegisterComputed<Customer>([nameof(Initial)]);
+    public string Caption => $"[{Initial}]";
 }
 
 public sealed class DetailsModel : SubstrateViewModel

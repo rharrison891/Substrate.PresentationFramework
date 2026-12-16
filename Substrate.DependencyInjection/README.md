@@ -16,7 +16,7 @@ Optional `Microsoft.Extensions.DependencyInjection` integration for Substrate ap
 ## Install
 
 ```powershell
-dotnet add package Substrate.DependencyInjection --version 0.1.0-preview.2
+dotnet add package Substrate.DependencyInjection --version 0.1.0-preview.3
 ```
 
 ## Register services
@@ -64,8 +64,8 @@ Substrate.DependencyInjection is licensed under MIT. The package includes the fu
 
 ## Related packages
 
-- [Substrate.Core](https://www.nuget.org/packages/Substrate.Core/0.1.0-preview.2) — observable and navigation infrastructure.
-- [Substrate.PresentationFramework](https://www.nuget.org/packages/Substrate.PresentationFramework/0.1.0-preview.2) — WPF integration.
+- [Substrate.Core](https://www.nuget.org/packages/Substrate.Core/0.1.0-preview.3) — observable and navigation infrastructure.
+- [Substrate.PresentationFramework](https://www.nuget.org/packages/Substrate.PresentationFramework/0.1.0-preview.3) — WPF integration.
 
 [Documentation](https://github.com/rharrison891/Substrate.PresentationFramework/blob/master/docs/USAGE.md) · [Project website](https://substratesolutions.co.uk)
 
