@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <IsPackable>false</IsPackable>
+    <DefineConstants Condition="'$(Preview2)' == 'true'">$(DefineConstants);PREVIEW2</DefineConstants>
+  </PropertyGroup>
+  <ItemGroup Condition="'$(CorePath)' != ''">
+    <Reference Include="Substrate.Core" HintPath="$(CorePath)" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(CorePath)' == ''">
+    <ProjectReference Include="../../Substrate.Core/Substrate.Core.csproj" />
+  </ItemGroup>
+</Project>

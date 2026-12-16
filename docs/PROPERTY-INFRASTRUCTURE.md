@@ -24,9 +24,10 @@ Unregistered properties receive `default(T)`. Several instances can share
 registered metadata while holding independent values.
 
 The process-wide registry maps the pair of owner type and property name to
-typed metadata. It does not store instance values. During lookup, the runtime
-runs each owner's type initializer before looking for a registration, starting
-at the concrete type. The first matching name wins and a mismatched
+typed metadata. It does not store instance values. Before the first value
+enters instance storage, Core requests initialization of the concrete type
+and its base classes, including types with only static field initializers.
+Stored lookup starts at the concrete type. The first matching name wins and a mismatched
 `ObservableProperty<T>` produces an error. Treat registration as type
 initialization. A late registration cannot refresh defaults already read into
 instance storage. Mutable reference defaults are shared, so create each
@@ -66,13 +67,99 @@ then performs these steps.
 1. Validate the proposed value.
 2. Coerce it if a coercer is registered, then run the validator on the effective value. Validators should be pure because they may run twice on the same value.
 3. Read the old value and compare it with the effective value using `EqualityComparer<T>.Default`. Equal values return `false` from `Set`.
-4. Invoke `Changing` while the old value is still stored, then store the effective value.
-5. Invoke `Changed`, raise `PropertyChanged` with the wrapper name and return `true`.
+4. Resolve the computed dependencies of the source. A reachable cycle fails here, before the write.
+5. Invoke `Changing` while the old value is still stored, then store the effective value.
+6. Invoke `Changed`, raise `PropertyChanged` with the wrapper name followed by its dependants, and return `true`.
 
 Callbacks run synchronously. A throwing `Changing` callback prevents the write.
 A throwing `Changed` callback propagates after storage and can interrupt
 notification. Keep callbacks bounded and avoid setting the same property
 recursively. The instance dictionary is for single-threaded view-model access.
+
+## Computed properties
+
+Preview.3 introduces this API. Register each
+getter on its declaring type. List only its direct sources.
+
+```csharp
+using Substrate.Core;
+
+public sealed class CustomerModel : SubstrateObject
+{
+    public string? FirstName { get => Get<string?>(); set => Set(value); }
+    public string? LastName { get => Get<string?>(); set => Set(value); }
+    public string? Company { get => Get<string?>(); set => Set(value); }
+
+    public static readonly ComputedProperty FullNameProperty =
+        ObservableProperty.RegisterComputed<CustomerModel>(
+            [nameof(FirstName), nameof(LastName)]);
+    public string FullName => $"{FirstName} {LastName}";
+
+    public static readonly ComputedProperty InitialProperty =
+        ObservableProperty.RegisterComputed<CustomerModel>([nameof(FirstName)]);
+    public string Initial => string.IsNullOrWhiteSpace(FirstName)
+        ? string.Empty : FirstName.Trim()[0].ToString().ToUpperInvariant();
+
+    public static readonly ComputedProperty DisplayNameProperty =
+        ObservableProperty.RegisterComputed<CustomerModel>(
+            [nameof(LastName), nameof(Initial), nameof(Company)]);
+    public string DisplayName => $"{LastName}, {Initial} - {Company}";
+}
+```
+
+Bind directly to these getters. With a customer as the data context, editing
+the first name also refreshes the display name through `Initial`.
+
+```xml
+<StackPanel>
+    <TextBox Text="{Binding FirstName, UpdateSourceTrigger=PropertyChanged}" />
+    <TextBlock Text="{Binding FullName}" />
+    <TextBlock Text="{Binding DisplayName}" />
+</StackPanel>
+```
+
+Changing "Ada" to "Anne" still raises `Initial` and `DisplayName`. Computed
+notifications indicate **potential** value changes. Core does not invoke
+getters, compare results, store computed values or discover members. A
+subscriber can read the current value immediately. Use ordinary CLR getters
+and keep them free of side effects.
+
+### Registration and dispatch rules
+
+- Names are ordinal and case sensitive. A terminal `Property` suffix is
+  stripped once from field and source names at registration. Avoid ambiguous
+  CLR names ending in that suffix. Use `nameof` for each source. Unknown
+  names are allowed for forward references and manual notifications.
+- Registration takes an immutable copy, retaining the first occurrence of
+  each normalized source. Supply at least one source. Null or blank names,
+  direct self-references and conflicting registrations throw argument errors.
+  A static initialization failure can wrap the error in `TypeInitializationException`.
+- Base registrations apply to descendants. A computed name must be unique
+  among stored and computed registrations along any single inheritance chain,
+  regardless of registration order. Siblings may reuse names. Stored-only
+  overrides still select the closest registration.
+- The source is raised first. Every reachable name follows once, after all
+  its affected inputs, including shared targets in a diamond. The order is
+  deterministic (reverse postorder with ordinal traversal). Avoid relying on
+  the relative order of independent getters. A longer reachable cycle throws
+  `InvalidOperationException` before callbacks that change storage or any events.
+- For a custom backing field, call `OnPropertyChanged(nameof(Source))` after
+  updating it. This performs the same traversal without storage or callbacks.
+  A manual empty name broadcasts once. The caller owns any manual write,
+  including recovery if dependency resolution fails.
+- Each dispatch uses a snapshot. Writes from handlers run synchronously,
+  including their own notifications, before outer dispatch resumes. Two
+  distinct writes can raise the same getter twice. Subscription changes
+  affect later events. Exceptions stop dispatch and propagate to the caller.
+  The framework does not roll back a stored value after a handler throws.
+- Shared registration and resolution support concurrent access across
+  independent instances. A registration invalidates cached plans, including
+  inherited and empty ones. Previously resolved notifications can finish on
+  their old plans. Register during type initialization and avoid circular
+  static initialization or waiting for other threads in initializers.
+- Dependencies refer to names on the same object. Forward nested-object or
+  collection changes explicitly. There is no property-path tracking,
+  cross-instance subscription, batching or thread marshalling.
 
 ## WPF registration and accessors
 

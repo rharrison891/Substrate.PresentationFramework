@@ -7,7 +7,7 @@
 
 		<Description>
 			Presentation-independent application infrastructure,
-			including observable objects, MVVM navigation,
+			including observable objects, computed property notifications, MVVM navigation,
 			navigation history and asynchronous lifecycle management.
 		</Description>
 

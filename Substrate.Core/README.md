@@ -17,7 +17,7 @@ Presentation-independent infrastructure for applications built with Substrate.
 ## Install
 
 ```powershell
-dotnet add package Substrate.Core --version 0.1.0-preview.2
+dotnet add package Substrate.Core --version 0.1.0-preview.3
 ```
 
 ## Observable properties
@@ -51,6 +51,23 @@ an instance function from the property type to itself, and `Changing` an
 instance callback before storage. Read-only CLR properties can use a private
 setter or an owner method that calls `Set(value, nameof(PropertyName))`.
 
+## Computed properties
+
+Preview.3 adds computed notifications. In the customer model above, add a normal
+getter and declare its direct sources once on the type.
+
+```csharp
+public static readonly ComputedProperty GreetingProperty =
+    ObservableProperty.RegisterComputed<CustomerViewModel>([nameof(Name)]);
+
+public string Greeting => string.IsNullOrWhiteSpace(Name) ? "Hello" : $"Hello, {Name}";
+```
+
+A change to `Name` raises `PropertyChanged` for `Name`, then `Greeting`.
+Other getters can depend on `Greeting`. Each affected name is raised once
+per source change, even if several dependency paths reach it. A notification
+means the value **may** have changed. Core leaves evaluation to the reader.
+
 ## Commands
 
 Bind a button to a `SubstrateCommand` or `AsyncSubstrateCommand`. Typed
@@ -71,8 +88,8 @@ Substrate.Core is licensed under MIT. The package includes the full text in `LIC
 
 ## Related packages
 
-- [Substrate.PresentationFramework](https://www.nuget.org/packages/Substrate.PresentationFramework/0.1.0-preview.2) — WPF controls, themes and navigation host.
-- [Substrate.DependencyInjection](https://www.nuget.org/packages/Substrate.DependencyInjection/0.1.0-preview.2) — Microsoft DI integration.
+- [Substrate.PresentationFramework](https://www.nuget.org/packages/Substrate.PresentationFramework/0.1.0-preview.3) — WPF controls, themes and navigation host.
+- [Substrate.DependencyInjection](https://www.nuget.org/packages/Substrate.DependencyInjection/0.1.0-preview.3) — Microsoft DI integration.
 
 [Project repository](https://github.com/rharrison891/Substrate.PresentationFramework)
 

@@ -2,16 +2,16 @@
 
 Substrate is a modular .NET 10 foundation for WPF applications. It combines
 observable view models, native WPF controls, theme palettes, icons, navigation
-and overlays. This checkout targets `0.1.0-preview.2`.
+and overlays. This checkout targets `0.1.0-preview.3`.
 
 [Project website](https://substratesolutions.co.uk) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md)
 
 | Package | Purpose |
 | --- | --- |
-| [Substrate.Core](https://www.nuget.org/packages/Substrate.Core/0.1.0-preview.2) | Observable objects, commands, navigation and overlay contracts |
-| [Substrate.PresentationFramework](https://www.nuget.org/packages/Substrate.PresentationFramework/0.1.0-preview.2) | Native control subclasses, property helpers, themes, icons, animations and WPF hosts |
-| [Substrate.DependencyInjection](https://www.nuget.org/packages/Substrate.DependencyInjection/0.1.0-preview.2) | Microsoft DI registration for navigation, overlays and view-model creation |
-| [Substrate.DeveloperTools](https://www.nuget.org/packages/Substrate.DeveloperTools/0.1.0-preview.2) | Optional console and extensible diagnostic tools |
+| [Substrate.Core](https://www.nuget.org/packages/Substrate.Core/0.1.0-preview.3) | Observable objects, commands, navigation and overlay contracts |
+| [Substrate.PresentationFramework](https://www.nuget.org/packages/Substrate.PresentationFramework/0.1.0-preview.3) | Native control subclasses, property helpers, themes, icons, animations and WPF hosts |
+| [Substrate.DependencyInjection](https://www.nuget.org/packages/Substrate.DependencyInjection/0.1.0-preview.3) | Microsoft DI registration for navigation, overlays and view-model creation |
+| [Substrate.DeveloperTools](https://www.nuget.org/packages/Substrate.DeveloperTools/0.1.0-preview.3) | Optional console and extensible diagnostic tools |
 
 ## Quick start
 
@@ -21,7 +21,7 @@ On Windows, install the .NET 10 SDK and use NuGet.org. The WPF template targets 
 ```powershell
 dotnet new wpf -n PreviewApp -f net10.0
 Set-Location PreviewApp
-dotnet add package Substrate.PresentationFramework --version 0.1.0-preview.2
+dotnet add package Substrate.PresentationFramework --version 0.1.0-preview.3
 ```
 
 ```xml
@@ -66,8 +66,8 @@ Run on Windows with the .NET 10 SDK.
 ./scripts/release.ps1
 ```
 
-The first command builds and runs both regression executables plus staged
-generation validation. The second builds Release, packs the libraries and
+The first command builds and runs Core MSTests, both regression executables
+and staged generation validation. The second repeats these checks in Release, packs the libraries and
 tests a fresh package consumer in Debug and Release.
 
 The default WPF suite runs on a Windows STA and is the suite used by GitHub

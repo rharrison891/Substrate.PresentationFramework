@@ -20,9 +20,11 @@ The WPF checks create and exercise real windows.
 ./scripts/release.ps1
 ```
 
-The first command builds in Debug and runs the portable, staged generation
-and WPF checks. The second rebuilds in Release, runs the same checks, and
-packs solution projects whose evaluated `IsPackable` is true. It inspects
+The first command builds in Debug and runs the Core MSTests, portable
+regressions, staged generation and WPF checks. The second rebuilds in Release,
+runs the same checks, and packs solution projects whose evaluated `IsPackable`
+is true. The packable set must be exactly Core, DependencyInjection,
+DeveloperTools and PresentationFramework. The release script inspects
 each archive's package ID, version, target frameworks, dependencies, repository,
 README, assembly and XML documentation layout and bundled font notices.
 Verification requires a single `<license type="expression">MIT</license>`
@@ -36,6 +38,8 @@ There is no source or symbol package in this release workflow.
 The script restores a standalone WPF app in Debug and Release against the
 candidate feed with a fresh package cache. It compares restored archive
 hashes, runs an MSBuild design-time compile, then runs the WPF consumer.
+The consumer edits a source in a native editor and checks direct and
+transitive computed bindings, including two targets for the same getter.
 This does not open the interactive Visual Studio designer.
 Use `-DependencySource` with an
 absolute path or feed URL if external dependencies must come from another

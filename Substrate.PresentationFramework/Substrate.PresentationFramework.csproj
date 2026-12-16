@@ -11,7 +11,7 @@
 
 		<Description>
 			An extensible WPF application framework providing native
-			control extensions, simplified dependency property registration,
+			control extensions, custom window chrome, simplified dependency property registration,
 			awaitable animations, runtime themes, unified icons and
 			animated MVVM navigation.
 		</Description>

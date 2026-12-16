@@ -4,7 +4,7 @@ Optional WPF developer console for .NET 10 applications. It presents searchable
 tools in a movable, resizable overlay attached to a `SubstrateWindow`.
 
 ```xml
-<PackageReference Include="Substrate.DeveloperTools" Version="0.1.0-preview.2"
+<PackageReference Include="Substrate.DeveloperTools" Version="0.1.0-preview.3"
                   Condition="'$(Configuration)' == 'Debug'" />
 ```
 

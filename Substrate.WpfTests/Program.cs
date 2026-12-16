@@ -146,6 +146,7 @@ internal static partial class Program
         Test("Button variants and tab headers use native automation and content", VerifyButtonsAndTabs);
         Test("List and tree templates preserve container selectors and virtualisation", VerifyItemsControls);
         Test("ComboBox editing, selection and popup template retain their native parts", VerifyComboBox);
+        Test("Maximised chrome preserves consumer padding and restores", VerifyWindowInset, requiresDesktop: true);
         Test("ComboBox opens its native popup with themed item containers", VerifyComboBoxPopup, requiresDesktop: true);
         Test("Expander preserves directional placement and automation", VerifyExpander);
         Test("Deferred ModernTextBox commits preserve the source binding", VerifyDeferredBinding);
@@ -256,6 +257,40 @@ internal static partial class Program
         });
         Test("Selected item secondary text and popup theme changes", VerifyPaletteContrast, requiresDesktop: true);
         app.Shutdown(); Console.WriteLine($"{count-failed}/{count} Windows WPF tests passed."); return failed==0?0:1;
+    }
+
+    private static void VerifyWindowInset()
+    {
+        var padding = new Thickness(2, 3, 4, 5);
+        var window = new SubstrateWindow { Width = 480, Height = 320, ShowInTaskbar = false,
+            Padding = padding, Content = new Button() };
+        try
+        {
+            window.Show();
+            var outer = (Border)window.Template.FindName("PART_OuterBorder", window);
+            var inner = (Border)window.Template.FindName("PART_Border", window);
+            foreach (var state in new[] { WindowState.Normal, WindowState.Maximized, WindowState.Normal })
+            {
+                window.WindowState = state;
+                window.UpdateLayout();
+                Assert(window.WindowState == state && inner.Padding == padding);
+                Assert(outer.Padding == new Thickness(state == WindowState.Maximized ? 8 : 0));
+                var title = Visuals<SubstrateTitleBar>(inner).Single();
+                var buttons = Visuals<IconButton>(title).Where(b => b.IsVisible).ToArray();
+                Assert(buttons.Length == 3);
+                Assert(buttons.Any(b => b.Command == (state == WindowState.Maximized
+                    ? SystemCommands.RestoreWindowCommand : SystemCommands.MaximizeWindowCommand)));
+
+                var available = new Rect(inner.RenderSize);
+                foreach (FrameworkElement element in buttons.Cast<FrameworkElement>()
+                    .Append(title).Append((Button)window.Content))
+                {
+                    var bounds = element.TransformToAncestor(inner).TransformBounds(new Rect(element.RenderSize));
+                    Assert(bounds.Width > 0 && bounds.Height > 0 && available.Contains(bounds));
+                }
+            }
+        }
+        finally { window.Close(); }
     }
 
     private static void VerifyAutomaticTemplates(Application app, bool showWindow)

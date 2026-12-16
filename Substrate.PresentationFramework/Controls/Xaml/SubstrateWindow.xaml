@@ -175,7 +175,7 @@
                                  Value="Maximized">
                             <Setter TargetName="PART_OuterBorder"
                                     Property="Padding"
-                                    Value="{x:Static SystemParameters.WindowResizeBorderThickness}" />
+                                    Value="8" />
                         </Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>
