@@ -2,6 +2,7 @@
 using Substrate.PresentationFramework.Properties;
 using System.Windows;
 using System.Windows.Controls.Primitives;
+using System.Windows.Input;
 
 namespace Substrate.PresentationFramework.Controls;
 
@@ -22,6 +23,15 @@ public enum ResizeDirection
     BottomRight = Bottom | Right
 }
 
+public enum OverlayDock
+{
+    None,
+    Left,
+    Right,
+    Top,
+    Bottom
+}
+
 [TemplatePart(Name = PartMove, Type = typeof(Thumb))]
 [TemplatePart(Name = PartResizeLeft, Type = typeof(Thumb))]
 [TemplatePart(Name = PartResizeRight, Type = typeof(Thumb))]
@@ -32,6 +42,7 @@ public enum ResizeDirection
 [TemplatePart(Name = PartResizeBottomLeft, Type = typeof(Thumb))]
 [TemplatePart(Name = PartResizeBottomRight, Type = typeof(Thumb))]
 [TemplatePart(Name = PartClose, Type = typeof(ButtonBase))]
+[TemplatePart(Name = PartMaximize, Type = typeof(ButtonBase))]
 public class SubstrateDockableControl : SubstrateContentControl, IOverlayable
 {
     #region Constants
@@ -49,6 +60,7 @@ public class SubstrateDockableControl : SubstrateContentControl, IOverlayable
     private const string PartResizeBottomRight = "PART_ResizeBottomRight";
 
     private const string PartClose = "PART_Close";
+    private const string PartMaximize = "PART_Maximize";
 
     #endregion
 
@@ -58,6 +70,9 @@ public class SubstrateDockableControl : SubstrateContentControl, IOverlayable
         _dragHandlers = [];
 
     private ButtonBase? _closeButton;
+    private ButtonBase? _maximizeButton;
+    private Thumb? _moveThumb;
+    private bool _hasMoved;
 
     #endregion
 
@@ -100,6 +115,22 @@ public class SubstrateDockableControl : SubstrateContentControl, IOverlayable
         Property.Register<bool, SubstrateDockableControl>(
             defaultValue: true);
 
+    public static readonly DependencyProperty CanMaximizeProperty =
+        Property.Register<bool, SubstrateDockableControl>(
+            defaultValue: true);
+
+    public static readonly DependencyProperty IsMaximizedProperty =
+        Property.Register<bool, SubstrateDockableControl>(
+            defaultValue: false);
+
+    public static readonly DependencyProperty DockPositionProperty =
+        Property.Register<OverlayDock, SubstrateDockableControl>(
+            defaultValue: OverlayDock.None);
+
+    public static readonly DependencyProperty CanDockProperty =
+        Property.Register<bool, SubstrateDockableControl>(
+            defaultValue: true);
+
     #endregion
 
     #region Properties
@@ -136,6 +167,32 @@ public class SubstrateDockableControl : SubstrateContentControl, IOverlayable
 
     bool IOverlayable.IsVisible =>
         Visibility == Visibility.Visible;
+
+
+    public bool CanMaximize
+    {
+        get => Get<bool>();
+        set => Set(value);
+    }
+
+    public bool IsMaximized
+    {
+        get => Get<bool>();
+        set => Set(value);
+    }
+
+
+    public OverlayDock DockPosition
+    {
+        get => Get<OverlayDock>();
+        set => Set(value);
+    }
+
+    public bool CanDock
+    {
+        get => Get<bool>();
+        set => Set(value);
+    }
 
     #endregion
 
@@ -178,8 +235,21 @@ public class SubstrateDockableControl : SubstrateContentControl, IOverlayable
 
         _closeButton = GetTemplateChild(PartClose) as ButtonBase;
 
+        _maximizeButton = GetTemplateChild(PartMaximize) as ButtonBase;
+
+        _moveThumb = GetTemplateChild(PartMove) as Thumb;
+
         if (_closeButton is not null)
             _closeButton.Click += OnClose;
+
+        if (_maximizeButton is not null)
+            _maximizeButton.Click += OnMaximize;
+
+        if (_moveThumb is not null)
+        {
+            _moveThumb.PreviewMouseLeftButtonDown += OnTitleBarMouseDown;
+            _moveThumb.DragCompleted += OnMoveCompleted;
+        }
     }
 
     private void AttachThumb(
@@ -224,18 +294,63 @@ public class SubstrateDockableControl : SubstrateContentControl, IOverlayable
             _closeButton.Click -= OnClose;
             _closeButton = null;
         }
+
+        if (_maximizeButton is not null)
+        {
+            _maximizeButton.Click -= OnMaximize;
+            _maximizeButton = null;
+        }
+
+        if (_moveThumb is not null)
+        {
+            _moveThumb.PreviewMouseLeftButtonDown -= OnTitleBarMouseDown;
+            _moveThumb.DragCompleted -= OnMoveCompleted;
+            _moveThumb = null;
+        }
+
+        _hasMoved = false;
     }
 
     #endregion
 
     #region Movement
 
-    private void OnMove(
-        object sender,
-        DragDeltaEventArgs e)
+    private void OnMove(object sender, DragDeltaEventArgs e)
     {
         if (!CanMove)
             return;
+
+        if (e.HorizontalChange == 0 && e.VerticalChange == 0)
+            return;
+
+        _hasMoved = true;
+
+        if (Parent is SubstrateOverlayPresenter host)
+            UpdateDockPreview(host);
+
+        if ((IsMaximized || DockPosition != OverlayDock.None) &&
+            Parent is SubstrateOverlayPresenter presenter)
+        {
+            var pointer = Mouse.GetPosition(presenter);
+            var relative = Mouse.GetPosition(this);
+
+            var ratio = ActualWidth > 0
+                ? Math.Clamp(relative.X / ActualWidth, 0, 1)
+                : 0.5;
+
+            var bounds = Bounds;
+
+            bounds.X = pointer.X - (bounds.Width * ratio);
+            bounds.Y = pointer.Y - relative.Y;
+
+            SetCurrentValue(IsMaximizedProperty, false);
+            SetCurrentValue(DockPositionProperty, OverlayDock.None);
+
+            ApplyBounds(bounds);
+
+            e.Handled = true;
+            return;
+        }
 
         Move(e.HorizontalChange, e.VerticalChange);
 
@@ -244,7 +359,7 @@ public class SubstrateDockableControl : SubstrateContentControl, IOverlayable
 
     public void Move(double horizontal, double vertical)
     {
-        if (!CanMove)
+        if (!CanMove || IsMaximized || DockPosition!=OverlayDock.None)
             return;
 
         var bounds = Bounds;
@@ -252,6 +367,103 @@ public class SubstrateDockableControl : SubstrateContentControl, IOverlayable
         bounds.Offset(horizontal, vertical);
 
         ApplyBounds(bounds);
+    }
+
+    private void OnMoveCompleted(
+        object sender, DragCompletedEventArgs e)
+    {
+        var hasMoved = _hasMoved;
+        _hasMoved = false;
+
+        if (Parent is not SubstrateOverlayPresenter presenter)
+            return;
+
+        presenter.ClearDockPreview();
+
+        if (!hasMoved || e.Canceled || !CanDock || !CanMove)
+            return;
+
+        var pointer = Mouse.GetPosition(presenter);
+
+        SetCurrentValue(
+            DockPositionProperty,
+            GetDockTarget(presenter, pointer));
+
+        if (DockPosition == OverlayDock.None)
+        {
+            var bounds = Bounds;
+
+            bounds.Y = Math.Clamp(
+                bounds.Y,
+                0,
+                Math.Max(0, presenter.ActualHeight - 36));
+
+            ApplyBounds(bounds);
+        }
+    }
+
+    #endregion
+
+    #region Docking
+    private static OverlayDock GetDockTarget(
+    SubstrateOverlayPresenter presenter, Point pointer)
+    {
+        const double threshold = 24;
+
+        var width = presenter.ActualWidth;
+        var height = presenter.ActualHeight;
+
+        if (!new Rect(0, 0, width, height).Contains(pointer))
+            return OverlayDock.None;
+
+        if (pointer.X <= threshold)
+            return OverlayDock.Left;
+
+        if (pointer.X >= width - threshold)
+            return OverlayDock.Right;
+
+        if (pointer.Y <= threshold)
+            return OverlayDock.Top;
+
+        if (pointer.Y >= height - threshold)
+            return OverlayDock.Bottom;
+
+        return OverlayDock.None;
+    }
+
+    private void UpdateDockPreview(
+        SubstrateOverlayPresenter presenter)
+    {
+        var pointer = Mouse.GetPosition(presenter);
+
+        var target = CanDock
+            ? GetDockTarget(presenter, pointer)
+            : OverlayDock.None;
+
+        var w = presenter.ActualWidth;
+        var h = presenter.ActualHeight;
+
+        var dockWidth = Math.Min(Bounds.Width, w);
+        var dockHeight = Math.Min(Bounds.Height, h);
+
+        var preview = target switch
+        {
+            OverlayDock.Left =>
+                new Rect(0, 0, dockWidth, h),
+
+            OverlayDock.Right =>
+                new Rect(w - dockWidth, 0, dockWidth, h),
+
+            OverlayDock.Top =>
+                new Rect(0, 0, w, dockHeight),
+
+            OverlayDock.Bottom =>
+                new Rect(0, h - dockHeight, w, dockHeight),
+
+            _ => Rect.Empty
+        };
+
+        presenter.ShowDockPreview(preview);
     }
 
     #endregion
@@ -263,8 +475,14 @@ public class SubstrateDockableControl : SubstrateContentControl, IOverlayable
         double horizontal,
         double vertical)
     {
-        if (!CanResize)
+        if (!CanResize || IsMaximized)
             return;
+
+        if (DockPosition != OverlayDock.None)
+        {
+            ResizeDocked(direction, horizontal, vertical);
+            return;
+        }
 
         var bounds = Bounds;
 
@@ -310,6 +528,59 @@ public class SubstrateDockableControl : SubstrateContentControl, IOverlayable
             top,
             right - left,
             bottom - top));
+    }
+
+    public void ToggleMaximize()
+    {
+        if (!CanMaximize)
+            return;
+
+        if (!IsMaximized)
+            SetCurrentValue(DockPositionProperty, OverlayDock.None);
+
+        SetCurrentValue(IsMaximizedProperty, !IsMaximized);
+    }
+
+    private void OnMaximize(object sender, RoutedEventArgs e)
+    {
+        ToggleMaximize();
+    }
+
+    private void OnTitleBarMouseDown(
+        object sender,
+        MouseButtonEventArgs e)
+    {
+        if (!CanMaximize || e.ClickCount != 2)
+            return;
+
+        ToggleMaximize();
+
+        e.Handled = true;
+    }
+
+    private void ResizeDocked(ResizeDirection direction, double horizontal, double vertical)
+    {
+        var bounds = Bounds;
+        switch (DockPosition, direction)
+        {
+            case (OverlayDock.Left, ResizeDirection.Right):
+                bounds.Width = Math.Clamp(bounds.Width + horizontal, MinWidth, MaxWidth);
+                break;
+            case (OverlayDock.Right, ResizeDirection.Left):
+                bounds.Width = Math.Clamp(bounds.Width - horizontal, MinWidth, MaxWidth);
+                break;
+            case (OverlayDock.Top, ResizeDirection.Bottom):
+                bounds.Height = Math.Clamp(bounds.Height + vertical, MinHeight, MaxHeight);
+                break;
+            case (OverlayDock.Bottom, ResizeDirection.Top):
+                bounds.Height = Math.Clamp(bounds.Height - vertical, MinHeight, MaxHeight);
+                break;
+
+            default:
+                return;
+        }
+
+        ApplyBounds(bounds);
     }
 
     #endregion

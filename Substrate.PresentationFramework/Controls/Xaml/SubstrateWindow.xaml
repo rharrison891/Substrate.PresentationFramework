@@ -161,11 +161,21 @@
                                                      LeftTitleBarContentTemplate="{TemplateBinding LeftTitleBarContentTemplate}"
                                                      RightTitleBarContentTemplate="{TemplateBinding RightTitleBarContentTemplate}" />
                                 <Grid Grid.Row="1">
+
                                     <ContentPresenter ContentSource="Content"
                                                       HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
                                                       VerticalAlignment="{TemplateBinding VerticalContentAlignment}" />
+
                                     <s:SubstrateOverlayPresenter x:Name="PART_OverlayPresenter"
                                                                  Panel.ZIndex="100" />
+
+                                    <s:SubstrateToastHost x:Name="PART_ToastHost"
+                                                          Panel.ZIndex="200"
+                                                          HorizontalAlignment="Right"
+                                                          VerticalAlignment="Bottom"
+                                                          Width="360"
+                                                          Margin="16" />
+
                                 </Grid>
                             </Grid>
                         </Border>

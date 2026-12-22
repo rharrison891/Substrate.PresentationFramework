@@ -5,7 +5,7 @@
     <!-- Transparent interaction surface -->
     <Style x:Key="DockableThumbStyle"
            TargetType="{x:Type Thumb}">
-        
+
         <Setter Property="Background"
                 Value="Transparent" />
         <Setter Property="Focusable"
@@ -50,7 +50,8 @@
         <Setter Property="BorderBrush"
                 Value="{DynamicResource Substrate.Brush.Border}" />
 
-        <Setter Property="CornerRadius" Value="6" />
+        <Setter Property="CornerRadius"
+                Value="6" />
         <Setter Property="BorderThickness"
                 Value="1" />
         <Setter Property="Padding"
@@ -87,7 +88,8 @@
                                     <Grid>
                                         <Grid.ColumnDefinitions>
                                             <ColumnDefinition Width="*" />
-                                            <ColumnDefinition Width="36" />
+                                            <ColumnDefinition Width="Auto" />
+                                            <ColumnDefinition Width="Auto" />
                                         </Grid.ColumnDefinitions>
 
                                         <TextBlock Grid.Column="0"
@@ -102,10 +104,16 @@
                                                Grid.Column="0"
                                                Cursor="SizeAll"
                                                Style="{StaticResource DockableThumbStyle}" />
-
-                                        <s:SubstrateButton x:Name="PART_Close"
+                                        <s:SubstrateButton x:Name="PART_Maximize"
                                                            Grid.Column="1"
+                                                           Content="□"
+                                                           Width="28"
+                                                           Margin="4"
+                                                           Padding="0" />
+                                        <s:SubstrateButton x:Name="PART_Close"
+                                                           Grid.Column="2"
                                                            Content="&#x2715;"
+                                                           Width="28"
                                                            Margin="4"
                                                            Padding="0" />
 
@@ -125,7 +133,8 @@
                         </Border>
 
                         <!-- Resize surface -->
-                        <Grid x:Name="ResizeSurface">
+                        <Grid x:Name="ResizeSurface"
+                              Visibility="Visible">
 
                             <Grid.RowDefinitions>
                                 <RowDefinition Height="6" />
@@ -144,24 +153,28 @@
                                    Grid.Row="1"
                                    Grid.Column="0"
                                    Cursor="SizeWE"
+                                   Visibility="Collapsed"
                                    Style="{StaticResource DockableThumbStyle}" />
 
                             <Thumb x:Name="PART_ResizeRight"
                                    Grid.Row="1"
                                    Grid.Column="2"
                                    Cursor="SizeWE"
+                                   Visibility="Collapsed"
                                    Style="{StaticResource DockableThumbStyle}" />
 
                             <Thumb x:Name="PART_ResizeTop"
                                    Grid.Row="0"
                                    Grid.Column="1"
                                    Cursor="SizeNS"
+                                   Visibility="Collapsed"
                                    Style="{StaticResource DockableThumbStyle}" />
 
                             <Thumb x:Name="PART_ResizeBottom"
                                    Grid.Row="2"
                                    Grid.Column="1"
                                    Cursor="SizeNS"
+                                   Visibility="Collapsed"
                                    Style="{StaticResource DockableThumbStyle}" />
 
                             <!-- Corners -->
@@ -169,24 +182,28 @@
                                    Grid.Row="0"
                                    Grid.Column="0"
                                    Cursor="SizeNWSE"
+                                   Visibility="Collapsed"
                                    Style="{StaticResource DockableThumbStyle}" />
 
                             <Thumb x:Name="PART_ResizeTopRight"
                                    Grid.Row="0"
                                    Grid.Column="2"
                                    Cursor="SizeNESW"
+                                   Visibility="Collapsed"
                                    Style="{StaticResource DockableThumbStyle}" />
 
                             <Thumb x:Name="PART_ResizeBottomLeft"
                                    Grid.Row="2"
                                    Grid.Column="0"
                                    Cursor="SizeNESW"
+                                   Visibility="Collapsed"
                                    Style="{StaticResource DockableThumbStyle}" />
 
                             <Thumb x:Name="PART_ResizeBottomRight"
                                    Grid.Row="2"
                                    Grid.Column="2"
                                    Cursor="SizeNWSE"
+                                   Visibility="Collapsed"
                                    Style="{StaticResource DockableThumbStyle}" />
 
                         </Grid>
@@ -194,19 +211,67 @@
                     </Grid>
 
                     <ControlTemplate.Triggers>
+                        <Trigger Property="DockPosition"
+                                 Value="None">
+                            <Setter TargetName="PART_ResizeLeft"
+                                    Property="Visibility"
+                                    Value="Visible" />
+                            <Setter TargetName="PART_ResizeRight"
+                                    Property="Visibility"
+                                    Value="Visible" />
+                            <Setter TargetName="PART_ResizeTop"
+                                    Property="Visibility"
+                                    Value="Visible" />
+                            <Setter TargetName="PART_ResizeBottom"
+                                    Property="Visibility"
+                                    Value="Visible" />
+                            <Setter TargetName="PART_ResizeTopLeft"
+                                    Property="Visibility"
+                                    Value="Visible" />
+                            <Setter TargetName="PART_ResizeTopRight"
+                                    Property="Visibility"
+                                    Value="Visible" />
+                            <Setter TargetName="PART_ResizeBottomLeft"
+                                    Property="Visibility"
+                                    Value="Visible" />
+                            <Setter TargetName="PART_ResizeBottomRight"
+                                    Property="Visibility"
+                                    Value="Visible" />
+                        </Trigger>
+
+                        <Trigger Property="DockPosition"
+                                 Value="Left">
+                            <Setter TargetName="PART_ResizeRight"
+                                    Property="Visibility"
+                                    Value="Visible" />
+                        </Trigger>
+
+                        <Trigger Property="DockPosition"
+                                 Value="Right">
+                            <Setter TargetName="PART_ResizeLeft"
+                                    Property="Visibility"
+                                    Value="Visible" />
+                        </Trigger>
+
+                        <Trigger Property="DockPosition"
+                                 Value="Top">
+                            <Setter TargetName="PART_ResizeBottom"
+                                    Property="Visibility"
+                                    Value="Visible" />
+                        </Trigger>
+
+                        <Trigger Property="DockPosition"
+                                 Value="Bottom">
+                            <Setter TargetName="PART_ResizeTop"
+                                    Property="Visibility"
+                                    Value="Visible" />
+                        </Trigger>
 
                         <Trigger Property="CanMove"
                                  Value="False">
                             <Setter TargetName="PART_Move"
                                     Property="IsHitTestVisible"
                                     Value="False" />
-                        </Trigger>
-
-                        <Trigger Property="CanResize"
-                                 Value="False">
-                            <Setter TargetName="ResizeSurface"
-                                    Property="Visibility"
-                                    Value="Collapsed" />
                         </Trigger>
 
                         <Trigger Property="CanClose"
@@ -216,12 +281,124 @@
                                     Value="Collapsed" />
                         </Trigger>
 
+                        <Trigger Property="CanMaximize"
+                                 Value="False">
+                            <Setter TargetName="PART_Maximize"
+                                    Property="Visibility"
+                                    Value="Collapsed" />
+                        </Trigger>
+
+                        <Trigger Property="IsMaximized"
+                                 Value="True">
+                            <Setter TargetName="PART_Maximize"
+                                    Property="Content"
+                                    Value="❐" />
+                            <Setter TargetName="ResizeSurface"
+                                    Property="Visibility"
+                                    Value="Collapsed" />
+                        </Trigger>
+
+                        <Trigger Property="CanResize"
+                                 Value="False">
+                            <Setter TargetName="ResizeSurface"
+                                    Property="Visibility"
+                                    Value="Collapsed" />
+                        </Trigger>
+
                     </ControlTemplate.Triggers>
 
                 </ControlTemplate>
             </Setter.Value>
         </Setter>
+        <Style.Triggers>
+            <Trigger Property="DockPosition"
+                     Value="Left">
+                <Setter Property="Canvas.Left"
+                        Value="0" />
+                <Setter Property="Canvas.Top"
+                        Value="0" />
 
+                <Setter Property="Height"
+                        Value="{Binding ActualHeight,
+                    RelativeSource={RelativeSource FindAncestor,
+                    AncestorType={x:Type s:SubstrateOverlayPresenter}}}" />
+            </Trigger>
+
+            <Trigger Property="DockPosition"
+                     Value="Right">
+                <Setter Property="Canvas.Left"
+                        Value="NaN" />
+                <Setter Property="Canvas.Right"
+                        Value="0" />
+                <Setter Property="Canvas.Top"
+                        Value="0" />
+
+                <Setter Property="Height"
+                        Value="{Binding ActualHeight,
+                    RelativeSource={RelativeSource FindAncestor,
+                    AncestorType={x:Type s:SubstrateOverlayPresenter}}}" />
+            </Trigger>
+            <Trigger Property="DockPosition"
+                     Value="Left">
+                <Setter Property="Canvas.Left"
+                        Value="0" />
+                <Setter Property="Canvas.Right"
+                        Value="NaN" />
+                <Setter Property="Canvas.Top"
+                        Value="0" />
+
+                <Setter Property="Height"
+                        Value="{Binding ActualHeight,
+                    RelativeSource={RelativeSource FindAncestor,
+                    AncestorType={x:Type s:SubstrateOverlayPresenter}}}" />
+            </Trigger>
+            <Trigger Property="DockPosition"
+                     Value="Top">
+                <Setter Property="Canvas.Left"
+                        Value="0" />
+                <Setter Property="Width"
+                        Value="{Binding ActualWidth,
+                    RelativeSource={RelativeSource FindAncestor,
+                    AncestorType={x:Type s:SubstrateOverlayPresenter}}}" />
+                <Setter Property="Canvas.Top"
+                        Value="0" />
+
+                <Setter Property="Canvas.Bottom"
+                        Value="NaN" />
+            </Trigger>
+            <Trigger Property="DockPosition"
+                     Value="Bottom">
+                <Setter Property="Canvas.Left"
+                        Value="0" />
+                <Setter Property="Width"
+                        Value="{Binding ActualWidth,
+                    RelativeSource={RelativeSource FindAncestor,
+                    AncestorType={x:Type s:SubstrateOverlayPresenter}}}" />
+                <Setter Property="Canvas.Top"
+                        Value="NaN" />
+
+                <Setter Property="Canvas.Bottom"
+                        Value="0" />
+            </Trigger>
+
+            <Trigger Property="IsMaximized"
+                     Value="True">
+                <Setter Property="Canvas.Left"
+                        Value="0" />
+                <Setter Property="Canvas.Top"
+                        Value="0" />
+                <Setter Property="Width"
+                        Value="{Binding ActualWidth,
+                    RelativeSource={RelativeSource FindAncestor,
+                    AncestorType={x:Type s:SubstrateOverlayPresenter}}}" />
+                <Setter Property="Height"
+                        Value="{Binding ActualHeight,
+                    RelativeSource={RelativeSource FindAncestor,
+                    AncestorType={x:Type s:SubstrateOverlayPresenter}}}" />
+                <Setter Property="CornerRadius"
+                        Value="0" />
+            </Trigger>
+        </Style.Triggers>
     </Style>
 
 </ResourceDictionary>

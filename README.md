@@ -11,6 +11,7 @@ and overlays. This checkout targets `0.1.0-preview.3`.
 | [Substrate.Core](https://www.nuget.org/packages/Substrate.Core/0.1.0-preview.3) | Observable objects, commands, navigation and overlay contracts |
 | [Substrate.PresentationFramework](https://www.nuget.org/packages/Substrate.PresentationFramework/0.1.0-preview.3) | Native control subclasses, property helpers, themes, icons, animations and WPF hosts |
 | [Substrate.DependencyInjection](https://www.nuget.org/packages/Substrate.DependencyInjection/0.1.0-preview.3) | Microsoft DI registration for navigation, overlays and view-model creation |
+| [Substrate.Logging](Substrate.Logging/README.md) | In-memory logging provider and shared history ([migration guide](docs/DASHBOARD-LOGGING.md)) |
 | [Substrate.DeveloperTools](https://www.nuget.org/packages/Substrate.DeveloperTools/0.1.0-preview.3) | Optional console and extensible diagnostic tools |
 
 ## Quick start

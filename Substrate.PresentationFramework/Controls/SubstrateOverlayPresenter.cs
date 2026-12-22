@@ -3,6 +3,9 @@ using Substrate.PresentationFramework.Overlays;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
+using System.Windows.Media;
+using System.Windows.Media.Animation;
+using System.Windows.Media.Media3D;
 
 namespace Substrate.PresentationFramework.Controls;
 
@@ -11,6 +14,22 @@ public class SubstrateOverlayPresenter : Canvas
     #region Fields
 
     private IOverlayService _overlayService = new OverlayService();
+
+    private Rect _dockPreview = Rect.Empty;
+
+    #endregion
+
+    #region Dependency Properties
+
+    private static readonly DependencyProperty PreviewBoundsProperty = 
+        DependencyProperty.Register(nameof(PreviewBounds), typeof(Rect), typeof(SubstrateOverlayPresenter), 
+            new FrameworkPropertyMetadata(Rect.Empty, FrameworkPropertyMetadataOptions.AffectsRender));
+    
+    #endregion
+
+    #region Properties
+
+    public Rect PreviewBounds => (Rect)GetValue(PreviewBoundsProperty);
 
     #endregion
 
@@ -115,10 +134,18 @@ public class SubstrateOverlayPresenter : Canvas
     }
 
     private void OnOverlayMouseDown(
-        object sender,
-        MouseButtonEventArgs e)
+        object sender, MouseButtonEventArgs e)
     {
-        if (e.OriginalSource is not DependencyObject source)
+        var source = e.OriginalSource as DependencyObject;
+
+        // Resolve non-visual content elements to their parent.
+        while (source is ContentElement content)
+        {
+            source = (content as FrameworkContentElement)?.Parent
+                     ?? ContentOperations.GetParent(content);
+        }
+
+        if (source is not Visual && source is not Visual3D)
             return;
 
         foreach (UIElement child in Children)
@@ -130,6 +157,79 @@ public class SubstrateOverlayPresenter : Canvas
                 return;
             }
         }
+    }
+
+    #endregion
+
+    #region Docking
+
+    private void AnimatePreview(Rect from, Rect to)
+    {
+        SetValue(PreviewBoundsProperty, to);
+        BeginAnimation(PreviewBoundsProperty, new RectAnimation(from, to, TimeSpan.FromMilliseconds(180))
+        { 
+            EasingFunction = new CubicEase
+            { 
+                EasingMode = EasingMode.EaseOut 
+            }, 
+            FillBehavior = FillBehavior.Stop
+        });
+    }
+
+    internal void ShowDockPreview(Rect bounds)
+    {
+        if (_dockPreview == bounds)
+            return;
+
+        _dockPreview = bounds;
+
+        if (bounds.IsEmpty)
+        {
+            BeginAnimation(PreviewBoundsProperty, null);
+            SetValue(PreviewBoundsProperty, Rect.Empty);
+            return;
+        }
+
+        var from = PreviewBounds;
+
+        if (from.IsEmpty)
+        {
+            // Begin at the centre of the docking target.
+            from = new Rect(
+                bounds.X + bounds.Width / 2,
+                bounds.Y + bounds.Height / 2,
+                0,
+                0);
+        }
+
+        AnimatePreview(from, bounds);
+    }
+
+    internal void ClearDockPreview()
+    {
+        ShowDockPreview(Rect.Empty);
+    }
+
+    protected override void OnRender(DrawingContext dc)
+    {
+        base.OnRender(dc);
+
+        var bounds = PreviewBounds;
+
+        if (bounds.IsEmpty)
+            return;
+
+        var brush = TryFindResource("Substrate.Brush.Accent") as Brush
+                    ?? SystemColors.HighlightBrush;
+
+        dc.PushOpacity(0.2);
+        dc.DrawRectangle(brush, null, bounds);
+        dc.Pop();
+
+        dc.DrawRectangle(
+            null,
+            new Pen(brush, 1),
+            bounds);
     }
 
     #endregion

@@ -84,6 +84,9 @@ internal static partial class Program
             var p=new Probe(); p.UpdateCount(8); Assert(p.Count==8 && Probe.CountProperty.ReadOnly);
             try { p.SetValue(Probe.CountProperty,9); throw new Exception("Read-only DP accepts public write"); } catch(InvalidOperationException) { }
         });
+        Test("Optional Binding Explorer registration", VerifyBindingRegistration);
+        Test("Binding Explorer discovery, updates and lifetime", VerifyBindings, requiresDesktop: true);
+        Test("Logs tool registration, filters and shared history", VerifyLogs);
         Test("Native two-way bindings and SetCurrentValue preservation",()=>{
             var model=new Model { Number=5 }; var p=new Probe();
             BindingOperations.SetBinding(p,Probe.NumberProperty,new Binding(nameof(Model.Number)) { Source=model,Mode=BindingMode.TwoWay,UpdateSourceTrigger=UpdateSourceTrigger.PropertyChanged });

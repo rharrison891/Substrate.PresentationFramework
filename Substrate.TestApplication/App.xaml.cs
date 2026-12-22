@@ -3,6 +3,7 @@ using Substrate.DependencyInjection;
 using Substrate.PresentationFramework.Themes;
 using System.Windows;
 #if DEBUG
+using Microsoft.Extensions.Logging;
 using Substrate.DeveloperTools.DependencyInjection;
 using Substrate.TestApplication.DeveloperTools;
 #endif
@@ -26,6 +27,7 @@ public partial class App : Application
 
 #if DEBUG
         services.AddSubstrateDeveloperTools()
+            .AddSubstrateLogTool()
             .AddDeveloperTool<ApplicationInfoProvider>();
 #endif
 
@@ -39,6 +41,9 @@ public partial class App : Application
             });
 
         Services = _provider;
+#if DEBUG
+        Services.GetRequiredService<ILogger<App>>().LogInformation("Test application started.");
+#endif
 
         ThemeManager.Initialize(Theme.Dark);
 

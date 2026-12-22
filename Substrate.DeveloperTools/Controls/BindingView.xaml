@@ -1,0 +1,134 @@
+﻿<UserControl x:Class="Substrate.DeveloperTools.Controls.BindingView"
+             x:ClassModifier="internal"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:s="https://substrate.dev/wpf">
+    <Grid Margin="8">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="3*"
+                           MinHeight="100" />
+            <RowDefinition Height="6" />
+            <RowDefinition Height="2*"
+                           MinHeight="80" />
+        </Grid.RowDefinitions>
+        <DockPanel>
+            <s:SubstrateButton DockPanel.Dock="Right"
+                               Content="Refresh"
+                               Click="RefreshClick"
+                               Margin="6,0,0,0" />
+            <s:SubstrateComboBox x:Name="Instances"
+                                 ToolTip="Window, DataContext or binding source" />
+        </DockPanel>
+        <DockPanel Grid.Row="1"
+                   Margin="0,6">
+            <s:SubstrateCheckBox DockPanel.Dock="Right"
+                                 x:Name="Errors"
+                                 Content="Errors only"
+                                 VerticalAlignment="Center" />
+
+            <s:SubstrateModernTextBox ShowClearButton="True"
+                                      LeadingIcon="{s:Mdl2 Icon=Search}"
+                                      Placeholder="Search"
+                                      x:Name="Query"
+                                      Margin="6,0" />
+        </DockPanel>
+        <s:SubstrateListBox Grid.Row="2"
+                            x:Name="Results"
+                            HorizontalAlignment="Stretch"
+                            ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+            <ListBox.ItemTemplate>
+                <DataTemplate>
+                    <Border x:Name="Container"
+                            CornerRadius="3"
+                            Padding="8,6"
+                            Margin="0,-3">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="110" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+
+                            <StackPanel Orientation="Horizontal"
+                                        VerticalAlignment="Center">
+                                <s:IconBlock x:Name="StatusIcon"
+                                             Icon="{s:Mdl2 Icon=Info}"
+                                             Foreground="{DynamicResource Substrate.Brush.Information}"
+                                             Margin="0,0,6,0" />
+
+                                <TextBlock Text="{Binding Status}"
+                                           VerticalAlignment="Center" />
+                            </StackPanel>
+
+                            <StackPanel Grid.Column="1">
+
+                                <!-- Binding target -->
+                                <TextBlock TextTrimming="CharacterEllipsis">
+                        <Run Text="{Binding Target, Mode=OneWay}"
+                                    FontWeight="SemiBold" />
+                        <Run Text=" = " />
+                        <Run Text="{Binding TargetValue, Mode=OneWay}" />
+                                </TextBlock>
+
+                                <!-- Binding source -->
+                                <TextBlock TextTrimming="CharacterEllipsis"
+                                           Foreground="{DynamicResource Substrate.Brush.MutedForeground}"
+                                           FontSize="11">
+                        <Run Text="{Binding Source, Mode=OneWay}" />
+                        <Run Text=" · " />
+                        <Run Text="{Binding Path, Mode=OneWay}" />
+                        <Run Text=" = " />
+                        <Run Text="{Binding SourceValue, Mode=OneWay}" />
+                                </TextBlock>
+
+                            </StackPanel>
+                        </Grid>
+                    </Border>
+
+                    <DataTemplate.Triggers>
+                        <DataTrigger Binding="{Binding Problem}"
+                                     Value="True">
+
+                            <Setter TargetName="Container"
+                                    Property="Background">
+                                <Setter.Value>
+                                    <SolidColorBrush Color="{DynamicResource Substrate.Color.Error}"
+                                                     Opacity=".15" />
+                                </Setter.Value>
+                            </Setter>
+
+                            <Setter TargetName="StatusIcon"
+                                    Property="Icon"
+                                    Value="{s:Mdl2 Icon=Error}" />
+
+                            <Setter TargetName="StatusIcon"
+                                    Property="Foreground"
+                                    Value="{DynamicResource Substrate.Brush.Error}" />
+
+                        </DataTrigger>
+                    </DataTemplate.Triggers>
+                </DataTemplate>
+            </ListBox.ItemTemplate>
+        </s:SubstrateListBox>
+        <GridSplitter Grid.Row="3"
+                      HorizontalAlignment="Stretch"
+                      VerticalAlignment="Stretch"
+                      ResizeDirection="Rows"
+                      ResizeBehavior="PreviousAndNext"
+                      Background="{DynamicResource Substrate.Brush.Border}" />
+        <ScrollViewer Grid.Row="4"
+                      Margin="0,6"
+                      VerticalScrollBarVisibility="Auto">
+            <s:SubstrateModernTextBox IsReadOnly="True"
+                                      VerticalAlignment="Top"
+                                      TextWrapping="Wrap"
+                                      Text="{Binding SelectedItem.Details, ElementName=Results, FallbackValue='Select a binding. Refresh to discover new controls.', Mode=OneWay}" 
+                                      TrailingIcon="{s:Mdl2 Icon=Copy}"
+                                      TrailingCommand="{Binding CopyDetailsCommand,
+                                            RelativeSource={RelativeSource FindAncestor,
+                                            AncestorType={x:Type UserControl}}}"
+                                      TrailingCommandParameter="{Binding Text, RelativeSource={RelativeSource Mode=Self}}"/>
+        </ScrollViewer>
+    </Grid>
+</UserControl>

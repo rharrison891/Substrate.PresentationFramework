@@ -71,6 +71,21 @@ public partial class SubstrateWindow
         base.OnPreviewKeyDown(e);
         AfterPreviewKeyDown(e);
     }
+
+    #region ToastHost
+    public void ShowToast(
+        string message,
+        NotificationSeverity severity = NotificationSeverity.Information,
+        string title = "",
+        TimeSpan? duration = null)
+    {
+        if (GetTemplateChild("PART_ToastHost")
+            is SubstrateToastHost host)
+        {
+            host.Show(message, severity, title, duration);
+        }
+    }
+    #endregion
 }
 
 public partial class SubstrateTitleBar : SubstrateControl

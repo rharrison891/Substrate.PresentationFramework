@@ -50,7 +50,7 @@ function Get-PackageCatalog($Version) {
         $packages[$id] = @{ Targets = $targets; Dependencies = @{} }
         $byPath[$path] = $id
     }
-    $expected = @('Substrate.Core', 'Substrate.DependencyInjection', 'Substrate.DeveloperTools', 'Substrate.PresentationFramework')
+    $expected = @('Substrate.Core', 'Substrate.DependencyInjection', 'Substrate.DeveloperTools', 'Substrate.Logging', 'Substrate.PresentationFramework')
     if ($packages.Count -ne $expected.Count -or ($expected | Where-Object { $packages.Keys -cnotcontains $_ })) {
         throw "Unexpected packable projects. Expected $expected. Found $($packages.Keys)."
     }
@@ -173,7 +173,7 @@ function Get-VerifiedPackages($Directory, $Catalog, $Version, $Commit) {
         $seenGroups = @{}
         $localDependencies = @()
         foreach ($group in $metadata.SelectNodes("./*[local-name()='dependencies']/*[local-name()='group']")) {
-            $tfm = $group.GetAttribute('targetFramework')
+            $tfm = $group.GetAttribute('targetFramework') -replace '^\.NETStandard', 'netstandard'
             if (!$expectedGroups.ContainsKey($tfm) -or $seenGroups.ContainsKey($tfm)) {
                 throw "Unexpected or duplicate framework $tfm in $id."
             }
@@ -297,8 +297,8 @@ function Test-PackageConsumer($Packages, $Version, $Catalog) {
             $assets = Get-Content -LiteralPath (Join-Path $stage 'obj/project.assets.json') -Raw | ConvertFrom-Json
             foreach ($id in $Catalog.Keys) {
                 $library = $assets.libraries.PSObject.Properties["$id/$Version"]
-                if ($id -eq 'Substrate.DeveloperTools' -and $configuration -eq 'Release') {
-                    if ($library) { throw 'The Release consumer restored DeveloperTools.' }
+                if ($id -in @('Substrate.DeveloperTools', 'Substrate.Logging') -and $configuration -eq 'Release') {
+                    if ($library) { throw "The Release consumer restored $id." }
                     continue
                 }
                 if (!$library) { throw "Missing exact dependency $id/$Version." }
