@@ -20,6 +20,7 @@ public sealed class OverlayService : IOverlayService
     #region Events
 
     public event EventHandler? OverlaysChanged;
+    public event EventHandler<ToastRequest>? ToastRequested;
 
     #endregion
 
@@ -125,6 +126,21 @@ public sealed class OverlayService : IOverlayService
     private void OnOverlaysChanged()
     {
         OverlaysChanged?.Invoke(this, EventArgs.Empty);
+    }
+
+    #endregion
+
+    #region Notifications
+
+    public void ShowToast(
+        string message,
+        NotificationSeverity severity = NotificationSeverity.Information,
+        string title = "",
+        TimeSpan? duration = null)
+    {
+        ToastRequested?.Invoke(
+            this,
+            new ToastRequest(message, severity, title, duration));
     }
 
     #endregion

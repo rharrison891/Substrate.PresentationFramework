@@ -1,4 +1,5 @@
-﻿using Substrate.PresentationFramework.Properties;
+﻿using Substrate.Core.Overlays;
+using Substrate.PresentationFramework.Properties;
 using System.Windows;
 using System.Windows.Controls.Primitives;
 

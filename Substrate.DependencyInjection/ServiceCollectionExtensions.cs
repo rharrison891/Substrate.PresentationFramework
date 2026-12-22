@@ -12,11 +12,25 @@ public static class ServiceCollectionExtensions
 {
     #region Framework Registration
 
-    /// <summary>Adds navigation and overlay services. Developer tools are opt-in.</summary>
+    /// <summary>
+    /// Adds navigation and overlay services.
+    /// Developer tools are opt-in.
+    /// </summary>
     public static IServiceCollection AddSubstrate(
         this IServiceCollection services)
     {
-        services.AddSubstrateNavigation();
+        return services.AddSubstrate(ServiceLifetime.Singleton);
+    }
+
+    /// <summary>
+    /// Adds navigation with the specified lifetime
+    /// and scoped overlay services.
+    /// </summary>
+    public static IServiceCollection AddSubstrate(
+        this IServiceCollection services,
+        ServiceLifetime navigationLifetime)
+    {
+        services.AddSubstrateNavigation(navigationLifetime);
         services.AddSubstrateOverlays();
 
         return services;
@@ -30,11 +44,23 @@ public static class ServiceCollectionExtensions
     public static IServiceCollection AddSubstrateNavigation(
         this IServiceCollection services)
     {
-        services.TryAddSingleton<IViewModelFactory,
-            ServiceProviderViewModelFactory>();
+        return services.AddSubstrateNavigation(
+            ServiceLifetime.Singleton);
+    }
 
-        services.TryAddSingleton<INavigationService,
-            NavigationService>();
+    public static IServiceCollection AddSubstrateNavigation(
+        this IServiceCollection services,
+        ServiceLifetime lifetime)
+    {
+        services.TryAdd(ServiceDescriptor.Describe(
+            typeof(IViewModelFactory),
+            typeof(ServiceProviderViewModelFactory),
+            lifetime));
+
+        services.TryAdd(ServiceDescriptor.Describe(
+            typeof(INavigationService),
+            typeof(NavigationService),
+            lifetime));
 
         return services;
     }

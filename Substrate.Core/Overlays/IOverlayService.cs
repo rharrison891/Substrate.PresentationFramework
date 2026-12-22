@@ -21,4 +21,12 @@ public interface IOverlayService
     bool Toggle<T>() where T : class, IOverlayable;
 
     void HideAll();
+
+    event EventHandler<ToastRequest>? ToastRequested;
+
+    void ShowToast(
+        string message,
+        NotificationSeverity severity = NotificationSeverity.Information,
+        string title = "",
+        TimeSpan? duration = null);
 }

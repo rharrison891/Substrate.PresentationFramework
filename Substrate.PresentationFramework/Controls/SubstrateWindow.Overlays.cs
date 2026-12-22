@@ -147,6 +147,8 @@ public partial class SubstrateWindow
 
         OverlayService = service;
 
+        AttachToastService();
+
         if (_overlayPresenter is not null)
             _overlayPresenter.OverlayService = service;
 
@@ -186,10 +188,53 @@ public partial class SubstrateWindow
 
     #endregion
 
-	partial void BeforeApplyTemplate() => DetachOverlayPresenter();
+    #region Toast Notifications
+
+    private void AttachToastService()
+    {
+        DetachToastService();
+
+        if (GetTemplateChild("PART_ToastHost")
+            is not SubstrateToastHost)
+            return;
+
+        _toastSubscription = OverlayService;
+        _toastSubscription.ToastRequested += OnToastRequested;
+    }
+
+    private void DetachToastService()
+    {
+        if (_toastSubscription is not null)
+            _toastSubscription.ToastRequested -= OnToastRequested;
+
+        _toastSubscription = null;
+    }
+
+    private void OnToastRequested(object? sender, ToastRequest e)
+    {
+        if (!Dispatcher.CheckAccess())
+        {
+            Dispatcher.InvokeAsync(() =>
+                OnToastRequested(sender, e));
+
+            return;
+        }
+
+        if (!ReferenceEquals(sender, _toastSubscription))
+            return;
+
+        ShowToast(e.Message, e.Severity, e.Title, e.Duration);
+    }
+
+    #endregion
+
+    private IOverlayService? _toastSubscription;
+
+    partial void BeforeApplyTemplate() => DetachOverlayPresenter();
 
 	private void DetachOverlayPresenter()
 	{
+        DetachToastService();
         if (OverlayService.Get<IDeveloperConsole>() is { } console)
             console.VisibilityChanged -= RestoreConsoleFocus;
         _beforeConsole = null;
@@ -198,12 +243,13 @@ public partial class SubstrateWindow
 		presenter?.Children.Clear();
 	}
 
-	partial void AfterApplyTemplate()
-	{
-		ApplyOverlayTemplate();
-	}
+    partial void AfterApplyTemplate()
+    {
+        ApplyOverlayTemplate();
+        AttachToastService();
+    }
 
-	partial void AfterPreviewKeyDown(KeyEventArgs e)
+    partial void AfterPreviewKeyDown(KeyEventArgs e)
 	{
 		if (e.Handled || e.IsRepeat)
 			return;
