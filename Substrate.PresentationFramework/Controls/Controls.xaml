@@ -8,6 +8,7 @@
         <ResourceDictionary Source="/Substrate.PresentationFramework;component/Controls/Xaml/SubstrateModernTextBox.xaml" />
         <ResourceDictionary Source="/Substrate.PresentationFramework;component/Controls/Xaml/SubstrateDockableControl.xaml" />
         <ResourceDictionary Source="/Substrate.PresentationFramework;component/Controls/Xaml/SubstrateInfoBar.xaml" />
+        <ResourceDictionary Source="/Substrate.PresentationFramework;component/Controls/Xaml/SubstrateConditionalControl.xaml" />
         <ResourceDictionary Source="/Substrate.PresentationFramework;component/Controls/Xaml/SubstrateWindow.xaml" />
     </ResourceDictionary.MergedDictionaries>
 </ResourceDictionary>
