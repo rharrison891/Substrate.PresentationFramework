@@ -3,6 +3,7 @@ using Substrate.Core.Tests.Models;
 
 namespace Substrate.Core.Tests.Properties;
 
+/// <summary>Exercises callback order, validation and nested property writes.</summary>
 [TestClass]
 public class ComputedNotificationTests
 {
@@ -39,10 +40,12 @@ public class ComputedNotificationTests
         private void Record(string step)
         {
             Log.Add(step);
-            if (step == FailAt) throw new ApplicationException(step);
+            if (step == FailAt)
+                throw new ApplicationException(step);
         }
     }
 
+    /// <summary>Checks validation on both sides of coercion before the changing callback runs.</summary>
     [TestMethod]
     public void ProposedAndCoercedValuesAreValidatedBeforeChanging()
     {
@@ -54,6 +57,7 @@ public class ComputedNotificationTests
         Assert.AreEqual(2, model.Amount);
     }
 
+    /// <summary>Checks equality after coercion and propagation to potentially affected dependants.</summary>
     [TestMethod]
     public void EffectiveValueControlsEqualityAndPotentialChangeStillNotifies()
     {
@@ -70,6 +74,7 @@ public class ComputedNotificationTests
         }, model.Log);
     }
 
+    /// <summary>Checks the committed value and callback count at each failure point.</summary>
     [TestMethod]
     [DataRow("coerce 3", 2, 1)]
     [DataRow("changing 2 to 3", 2, 2)]
@@ -88,6 +93,7 @@ public class ComputedNotificationTests
         Assert.AreEqual("Positive", model.Log.Last());
     }
 
+    /// <summary>Checks that nested dispatch finishes first and outer dispatch sees subscription changes.</summary>
     [TestMethod]
     public void NestedWriteCompletesBeforeOuterDependantsAndUsesCurrentSubscribers()
     {
@@ -109,6 +115,7 @@ public class ComputedNotificationTests
         }, model.Log);
     }
 
+    /// <summary>Checks that listener reads reflect each source update immediately.</summary>
     [TestMethod]
     public void SubscribersReadCurrentComputedValuesForEachSource()
     {
@@ -116,8 +123,10 @@ public class ComputedNotificationTests
         var observed = new List<string>();
         customer.PropertyChanged += (_, e) =>
         {
-            if (e.PropertyName == nameof(Customer.FullName)) observed.Add(customer.FullName);
-            if (e.PropertyName == nameof(Customer.DisplayName)) observed.Add(customer.DisplayName);
+            if (e.PropertyName == nameof(Customer.FullName))
+                observed.Add(customer.FullName);
+            if (e.PropertyName == nameof(Customer.DisplayName))
+                observed.Add(customer.DisplayName);
         };
         customer.LastName = "Byron";
         customer.Company = "UK";

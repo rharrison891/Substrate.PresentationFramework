@@ -6,10 +6,9 @@ using System.Windows.Threading;
 
 namespace Substrate.PresentationFramework.Controls;
 
+/// <summary>Stacks temporary notifications and dismisses them on unload.</summary>
 public class SubstrateToastHost : StackPanel
 {
-    #region Fields
-
     private static readonly DependencyPropertyDescriptor IsOpenDescriptor =
         DependencyPropertyDescriptor.FromProperty(
             SubstrateInfoBar.IsOpenProperty,
@@ -18,10 +17,7 @@ public class SubstrateToastHost : StackPanel
     private readonly Dictionary<SubstrateInfoBar, Action>
         _dismissals = [];
 
-    #endregion
-
-    #region Constructors
-
+    /// <summary>Initializes a vertical stack of notifications.</summary>
     public SubstrateToastHost()
     {
         Orientation = Orientation.Vertical;
@@ -29,10 +25,9 @@ public class SubstrateToastHost : StackPanel
         Unloaded += (_, _) => Clear();
     }
 
-    #endregion
-
     #region Methods
 
+    /// <summary>Displays a notification for a positive duration, defaulting to four seconds.</summary>
     public void Show(
         string message,
         NotificationSeverity severity = NotificationSeverity.Information,
@@ -93,6 +88,7 @@ public class SubstrateToastHost : StackPanel
         timer.Start();
     }
 
+    /// <summary>Dismisses all active notifications and releases their timers.</summary>
     public void Clear()
     {
         foreach (var dismiss in _dismissals.Values.ToArray())

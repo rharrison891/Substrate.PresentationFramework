@@ -1,9 +1,12 @@
 using System.Linq.Expressions;
 using System.Reflection;
+
 namespace Substrate.Core;
+
 /// <summary>Compiles convention callbacks once; no reflection in value access or invocation.</summary>
 public static class CallbackResolver
 {
+    /// <summary>Compiles the single declared method matching the delegate signature. Instance delegates take the receiver first.</summary>
     public static TDelegate Resolve<TDelegate>(Type owner, string name, bool isStatic) where TDelegate : Delegate
     {
         var invoke = typeof(TDelegate).GetMethod("Invoke")!;
@@ -16,6 +19,8 @@ public static class CallbackResolver
             throw new ArgumentException($"Callback {owner.FullName}.{name} must be {(isStatic ? "static" : "instance")} {invoke.ReturnType.Name} ({string.Join(", ", arguments.Select(p => p.Type.Name))}). Found {methods.Length} exact matches.");
         return Expression.Lambda<TDelegate>(Expression.Call(isStatic ? null : parameters[0], methods[0], arguments), parameters).Compile();
     }
+
+    /// <summary>Rejects unknown flags and pre-change callbacks on WPF dependency properties.</summary>
     public static void Check(PropertyCallbacks callbacks, bool dependencyProperty = false)
     {
         const PropertyCallbacks all = PropertyCallbacks.Changing | PropertyCallbacks.Changed | PropertyCallbacks.Coerce | PropertyCallbacks.Validate;

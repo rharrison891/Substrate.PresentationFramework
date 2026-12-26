@@ -2,9 +2,12 @@
 
 namespace Substrate.Core.Tests.Properties;
 
+/// <summary>Exercises computed dependency resolution and property registration.</summary>
 [TestClass]
 public class ComputedPropertyTests
 {
+    #region Test Fixtures
+
     private class TestModel : SubstrateObject
     {
         public T Read<T>(string name)
@@ -29,6 +32,11 @@ public class ComputedPropertyTests
         return notifications;
     }
 
+    #endregion
+
+    #region Notification Propagation
+
+    /// <summary>Checks that changing a first name reaches the full name before the display name.</summary>
     [TestMethod]
     public void ComputedProperty_TransitiveDependencies()
     {
@@ -50,6 +58,7 @@ public class ComputedPropertyTests
             notifications);
     }
 
+    /// <summary>Checks that writing an equal value produces no notifications.</summary>
     [TestMethod]
     public void ComputedProperty_UnchangedValueDoesNotNotify()
     {
@@ -71,6 +80,7 @@ public class ComputedPropertyTests
     //Diamond Test
     private sealed class DiamondTest;
 
+    /// <summary>Checks that converging dependency paths produce one notification per name.</summary>
     [TestMethod]
     public void ComputedProperty_DiamondDependency()
     {
@@ -103,6 +113,7 @@ public class ComputedPropertyTests
 
     private sealed class MultipleSourcesTest;
 
+    /// <summary>Checks that either declared source triggers the shared dependant.</summary>
     [TestMethod]
     public void ComputedProperty_MultipleSources()
     {
@@ -129,6 +140,7 @@ public class ComputedPropertyTests
 
     private sealed class UnrelatedPropertyTest;
 
+    /// <summary>Checks that an unrelated write leaves the computed name untouched.</summary>
     [TestMethod]
     public void ComputedProperty_UnrelatedPropertyDoesNotNotify()
     {
@@ -147,6 +159,7 @@ public class ComputedPropertyTests
 
     private sealed class InstanceIsolationTest;
 
+    /// <summary>Checks that registrations are shared while notifications stay local to each instance.</summary>
     [TestMethod]
     public void ComputedProperty_InstanceIsolation()
     {
@@ -174,6 +187,7 @@ public class ComputedPropertyTests
     private sealed class InheritanceDerivedModel
         : InheritanceBaseModel;
 
+    /// <summary>Checks that a derived model honours dependencies declared on its base.</summary>
     [TestMethod]
     public void ComputedProperty_InheritedDependencies()
     {
@@ -195,6 +209,7 @@ public class ComputedPropertyTests
 
     private sealed class ManualNotificationTest;
 
+    /// <summary>Checks that explicit notifications follow the same chain as stored writes.</summary>
     [TestMethod]
     public void ComputedProperty_ManualNotification()
     {
@@ -214,8 +229,13 @@ public class ComputedPropertyTests
             notifications);
     }
 
+    #endregion
+
+    #region Registration and Dependency Validation
+
     private sealed class CircularDependencyTest;
 
+    /// <summary>Checks that a reachable cycle fails before the first notification.</summary>
     [TestMethod]
     public void ComputedProperty_CircularDependencyDetected()
     {
@@ -236,6 +256,7 @@ public class ComputedPropertyTests
 
     private sealed class SelfReferenceTest;
 
+    /// <summary>Checks that registration rejects a direct dependency on itself.</summary>
     [TestMethod]
     public void ComputedProperty_SelfReferenceRejected()
     {
@@ -246,6 +267,7 @@ public class ComputedPropertyTests
 
     private sealed class CacheInvalidationTest;
 
+    /// <summary>Checks that late registration replaces a previously resolved plan.</summary>
     [TestMethod]
     public void ComputedProperty_CacheInvalidation()
     {
@@ -275,6 +297,7 @@ public class ComputedPropertyTests
 
     private sealed class DuplicateRegistrationTest;
 
+    /// <summary>Checks that a second computed registration cannot reuse a name.</summary>
     [TestMethod]
     public void ComputedProperty_DuplicateRegistrationRejected()
     {
@@ -288,6 +311,7 @@ public class ComputedPropertyTests
 
     private sealed class CircularValueTest;
 
+    /// <summary>Checks that a cycle prevents both storage and notification.</summary>
     [TestMethod]
     public void ComputedProperty_CircularDependencyPreservesValue()
     {
@@ -309,6 +333,7 @@ public class ComputedPropertyTests
 
     private sealed class RegistrationConflictTest;
 
+    /// <summary>Checks that a stored name cannot be registered as computed.</summary>
     [TestMethod]
     public void ComputedProperty_StoredPropertyConflict()
     {
@@ -323,6 +348,7 @@ public class ComputedPropertyTests
 
     private sealed class ReverseRegistrationConflictTest;
 
+    /// <summary>Checks that a computed name cannot be registered as stored.</summary>
     [TestMethod]
     public void ComputedProperty_ReverseStoredPropertyConflict()
     {
@@ -336,8 +362,13 @@ public class ComputedPropertyTests
                     name: "A"));
     }
 
+    #endregion
+
+    #region Concurrency
+
     private sealed class ConcurrentRegistrationTest;
 
+    /// <summary>Checks that concurrent registrations all appear in the final dependency plan.</summary>
     [TestMethod]
     public async Task ComputedProperty_ConcurrentRegistration()
     {
@@ -377,6 +408,7 @@ public class ComputedPropertyTests
 
     private sealed class ConcurrentResolutionTest;
 
+    /// <summary>Checks that parallel readers resolve consistent dependency chains.</summary>
     [TestMethod]
     public async Task ComputedProperty_ConcurrentResolution()
     {
@@ -436,6 +468,10 @@ public class ComputedPropertyTests
             notifications.Distinct().Count());
     }
 
+    #endregion
+
+    #region Callbacks and Initialization
+
     private sealed class CallbackModel : SubstrateObject
     {
         public List<string> Events { get; } = new();
@@ -461,6 +497,7 @@ public class ComputedPropertyTests
         public int DoubleValue => Value * 2;
     }
 
+    /// <summary>Checks the sequence of property callbacks and dependant notifications.</summary>
     [TestMethod]
     public void ComputedProperty_PreservesCallbackOrder()
     {
@@ -501,6 +538,7 @@ public class ComputedPropertyTests
         public int DoubleValue => Value * 2;
     }
 
+    /// <summary>Checks dependency registration through static field initialization.</summary>
     [TestMethod]
     public void ComputedProperty_StaticRegistration()
     {
@@ -517,4 +555,5 @@ public class ComputedPropertyTests
     }
 
 
+    #endregion
 }

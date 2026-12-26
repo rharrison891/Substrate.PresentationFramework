@@ -3,6 +3,7 @@ using System.Reflection;
 
 namespace Substrate.Core;
 
+/// <summary>Supports navigation to destinations chosen at run time.</summary>
 public static class NavigationExtensions
 {
     private static readonly MethodInfo NavigateMethod =
@@ -11,6 +12,7 @@ public static class NavigationExtensions
             .Single(m => m.Name == nameof(INavigationService.NavigateToAsync)
                       && m.IsGenericMethodDefinition);
 
+    /// <summary>Navigates to a type derived from <see cref="SubstrateViewModel"/> and returns whether navigation succeeded.</summary>
     public static Task<bool> NavigateToAsync(
         this INavigationService navigation,
         Type viewModelType,

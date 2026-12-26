@@ -8,13 +8,7 @@ using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Threading;
 
-
 namespace Substrate.PresentationFramework.Controls;
-
-
-/// <summary>
-/// Partial class for handling the Overlay
-/// </summary>
 
 [TemplatePart(Name = "PART_OverlayPresenter", Type = typeof(SubstrateOverlayPresenter))]
 [TemplatePart(Name = "PART_InfoBarHost", Type = typeof(SubstrateInfoBar))]
@@ -22,10 +16,11 @@ namespace Substrate.PresentationFramework.Controls;
 [TemplatePart(Name = "PART_ModalPresenter", Type = typeof(SubstrateOverlayPresenter))]
 public partial class SubstrateWindow
 {
-	#region Overlay Infrastructure
+    #region Overlay State
 
-	private const string PartOverlayPresenter = "PART_OverlayPresenter";
+    private const string PartOverlayPresenter = "PART_OverlayPresenter";
     private IOverlayService? _infoBarSubscription;
+    private IOverlayService? _toastSubscription;
     private IOverlayService? _dialogSubscription;
 
     private SubstrateDialog? _activeDialog;
@@ -38,114 +33,128 @@ public partial class SubstrateWindow
     private SubstrateOverlayPresenter? _overlayPresenter;
     private WeakReference<UIElement>? _beforeConsole;
 
+    /// <summary>Gets the dockable controls hosted by this window.</summary>
     public ObservableCollection<SubstrateDockableControl> OverlayItems { get; } = [];
 
+    /// <summary>Gets the service coordinating overlays for this window.</summary>
     public IOverlayService OverlayService { get; private set; }
-		= new OverlayService();
+        = new OverlayService();
 
-	public static readonly DependencyProperty CanShowDevConsoleProperty =
-		Property.Register<bool, SubstrateWindow>(
-			defaultValue: false);
+    /// <summary>Identifies the <see cref="CanShowDevConsole"/> dependency property.</summary>
+    public static readonly DependencyProperty CanShowDevConsoleProperty =
+        Property.Register<bool, SubstrateWindow>(
+            defaultValue: false);
 
-	public bool CanShowDevConsole
-	{
-		get => Get<bool>();
-		set => Set(value);
-	}
+    /// <summary>Controls access to the developer console.</summary>
+    public bool CanShowDevConsole
+    {
+        get => Get<bool>();
+        set => Set(value);
+    }
 
-	private void InitializeOverlays()
-	{
-		OverlayItems.CollectionChanged += OnOverlayItemsCollectionChanged;
-		Closed += OnOverlayWindowClosed;
+    #endregion
+
+    #region Overlay Lifecycle
+
+    private void InitializeOverlays()
+    {
+        OverlayItems.CollectionChanged += OnOverlayItemsCollectionChanged;
+        Closed += OnOverlayWindowClosed;
 
 #if DEBUG
         SetCurrentValue(CanShowDevConsoleProperty, true);
 #endif
-	}
+    }
 
-	private void ApplyOverlayTemplate()
-	{
+    private void ApplyOverlayTemplate()
+    {
+        _overlayPresenter =
+            GetTemplateChild(PartOverlayPresenter)
+            as SubstrateOverlayPresenter;
 
-		_overlayPresenter =
-			GetTemplateChild(PartOverlayPresenter)
-			as SubstrateOverlayPresenter;
+        if (_overlayPresenter is null)
+            return;
 
-		if (_overlayPresenter is null)
-			return;
+        _overlayPresenter.OverlayService = OverlayService;
 
-		_overlayPresenter.OverlayService = OverlayService;
+        SynchronizeOverlayItems();
+    }
 
-		SynchronizeOverlayItems();
-	}
+    private void OnOverlayItemsCollectionChanged(
+        object? sender,
+        NotifyCollectionChangedEventArgs e)
+    {
+        SynchronizeOverlayItems();
+    }
 
-	private void OnOverlayItemsCollectionChanged(
-		object? sender,
-		NotifyCollectionChangedEventArgs e)
-	{
-		SynchronizeOverlayItems();
-	}
+    private void OnOverlayWindowClosed(object? sender, EventArgs e)
+    {
+        OverlayItems.CollectionChanged -= OnOverlayItemsCollectionChanged;
+        DetachOverlayPresenter();
+    }
 
-	private void OnOverlayWindowClosed(object? sender, EventArgs e)
-	{
-		OverlayItems.CollectionChanged -= OnOverlayItemsCollectionChanged;
-		DetachOverlayPresenter();
-	}
+    private void SynchronizeOverlayItems()
+    {
+        if (_overlayPresenter is null)
+            return;
 
-	private void SynchronizeOverlayItems()
-	{
-		if (_overlayPresenter is null)
-			return;
+        // Remove overlays no longer in the collection.
+        foreach (var overlay in _overlayPresenter.Children
+            .OfType<SubstrateDockableControl>()
+            .ToArray())
+        {
+            if (!OverlayItems.Contains(overlay))
+                _overlayPresenter.RemoveOverlay(overlay);
+        }
 
-		// Remove overlays no longer in the collection.
-		foreach (var overlay in _overlayPresenter.Children
-			.OfType<SubstrateDockableControl>()
-			.ToArray())
-		{
-			if (!OverlayItems.Contains(overlay))
-				_overlayPresenter.RemoveOverlay(overlay);
-		}
-
-		// Attach newly added overlays.
-		foreach (var overlay in OverlayItems)
-		{
-			if (!_overlayPresenter.Children.Contains(overlay))
-				_overlayPresenter.AddOverlay(overlay);
-		}
-	}
-
-	public void ShowOverlay<T>()
-		where T : class, IOverlayable
-	{
-		if (OverlayService.Get<T>() is not { } overlay)
-			return;
-
-		overlay.Show();
-
-		if (overlay is UIElement element)
-			_overlayPresenter?.BringToFront(element);
-	}
-
-	public void HideOverlay<T>()
-		where T : class, IOverlayable
-	{
-		OverlayService.Hide<T>();
-	}
-
-	public void ToggleOverlay<T>()
-		where T : class, IOverlayable
-	{
-		if (OverlayService.Get<T>() is not { } overlay)
-			return;
-
-		if (overlay.IsVisible)
-			overlay.Hide();
-		else
-			ShowOverlay<T>();
-	}
+        // Attach newly added overlays.
+        foreach (var overlay in OverlayItems)
+        {
+            if (!_overlayPresenter.Children.Contains(overlay))
+                _overlayPresenter.AddOverlay(overlay);
+        }
+    }
 
     #endregion
 
-    #region Dependency Injection
+    #region Overlay Visibility
+
+    /// <summary>Shows the first matching overlay and brings its visual element to the front.</summary>
+    public void ShowOverlay<T>()
+        where T : class, IOverlayable
+    {
+        if (OverlayService.Get<T>() is not { } overlay)
+            return;
+
+        overlay.Show();
+
+        if (overlay is UIElement element)
+            _overlayPresenter?.BringToFront(element);
+    }
+
+    /// <summary>Hides the first registered overlay of the requested type.</summary>
+    public void HideOverlay<T>()
+        where T : class, IOverlayable
+    {
+        OverlayService.Hide<T>();
+    }
+
+    /// <summary>Toggles the first registered overlay of the requested type.</summary>
+    public void ToggleOverlay<T>()
+        where T : class, IOverlayable
+    {
+        if (OverlayService.Get<T>() is not { } overlay)
+            return;
+
+        if (overlay.IsVisible)
+            overlay.Hide();
+        else
+            ShowOverlay<T>();
+    }
+
+    #endregion
+
+    #region Overlay Registration
 
     /// <summary>
     /// Configures the overlay infrastructure using externally
@@ -204,7 +213,7 @@ public partial class SubstrateWindow
 
     #endregion
 
-    #region InfoBar Notifications
+    #region Information Bar
 
     private void AttachInfoBarService()
     {
@@ -351,8 +360,8 @@ public partial class SubstrateWindow
     }
 
     private async void OnDialogRequested(
-    object? sender,
-    DialogRequest request)
+        object? sender,
+        DialogRequest request)
     {
         try
         {
@@ -385,8 +394,8 @@ public partial class SubstrateWindow
     }
 
     private void PresentDialog(
-    object? sender,
-    DialogRequest request)
+        object? sender,
+        DialogRequest request)
     {
         if (!ReferenceEquals(sender, _dialogSubscription) ||
             _modalLayer is null ||
@@ -452,9 +461,10 @@ public partial class SubstrateWindow
             }
         }, DispatcherPriority.Input);
     }
+
     private void OnDialogCompleted(
-    object? sender,
-    DialogResult result)
+        object? sender,
+        DialogResult result)
     {
         if (ReferenceEquals(sender, _activeDialog))
             FinishDialog(result);
@@ -505,12 +515,13 @@ public partial class SubstrateWindow
     }
 
     #endregion
-    private IOverlayService? _toastSubscription;
+
+    #region Template Lifecycle
 
     partial void BeforeApplyTemplate() => DetachOverlayPresenter();
 
-	private void DetachOverlayPresenter()
-	{
+    private void DetachOverlayPresenter()
+    {
         DetachToastService();
         DetachInfoBarService();
         DetachDialogService();
@@ -518,10 +529,10 @@ public partial class SubstrateWindow
         if (OverlayService.Get<IDeveloperConsole>() is { } console)
             console.VisibilityChanged -= RestoreConsoleFocus;
         _beforeConsole = null;
-		var presenter = _overlayPresenter;
-		_overlayPresenter = null;
-		presenter?.Children.Clear();
-	}
+        var presenter = _overlayPresenter;
+        _overlayPresenter = null;
+        presenter?.Children.Clear();
+    }
 
     partial void AfterApplyTemplate()
     {
@@ -531,10 +542,14 @@ public partial class SubstrateWindow
         AttachDialogService();
     }
 
+    #endregion
+
+    #region Developer Console
+
     partial void AfterPreviewKeyDown(KeyEventArgs e)
-	{
-		if (e.Handled || e.IsRepeat)
-			return;
+    {
+        if (e.Handled || e.IsRepeat)
+            return;
         if (_activeDialog is not null)
         {
             if (e.Key == Key.Escape)
@@ -550,9 +565,9 @@ public partial class SubstrateWindow
             return;
         }
         if (e.Key == Key.F12 && CanShowDevConsole)
-		{
-			if (OverlayService.Get<IDeveloperConsole>() is not { } console)
-				return;
+        {
+            if (OverlayService.Get<IDeveloperConsole>() is not { } console)
+                return;
 
             if (!console.IsVisible && console is SubstrateDockableControl panel)
             {
@@ -567,11 +582,11 @@ public partial class SubstrateWindow
                         panel.MoveFocus(new TraversalRequest(FocusNavigationDirection.First));
                 }, System.Windows.Threading.DispatcherPriority.Input);
             }
-			ToggleOverlay<IDeveloperConsole>();
+            ToggleOverlay<IDeveloperConsole>();
 
-			e.Handled = true;
-		}
-	}
+            e.Handled = true;
+        }
+    }
 
     private void RestoreConsoleFocus(object? sender, EventArgs args)
     {
@@ -580,7 +595,8 @@ public partial class SubstrateWindow
         console.VisibilityChanged -= RestoreConsoleFocus;
         var before = _beforeConsole;
         _beforeConsole = null;
-        if (before is null) return;
+        if (before is null)
+            return;
         Dispatcher.InvokeAsync(() =>
         {
             if (IsActive && before.TryGetTarget(out var previous) && previous.IsVisible &&
@@ -590,4 +606,6 @@ public partial class SubstrateWindow
                 previous.Focus();
         }, System.Windows.Threading.DispatcherPriority.Input);
     }
+
+    #endregion
 }

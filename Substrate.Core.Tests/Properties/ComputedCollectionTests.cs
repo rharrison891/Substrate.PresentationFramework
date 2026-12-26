@@ -5,6 +5,7 @@ using System.Runtime.CompilerServices;
 
 namespace Substrate.Core.Tests.Properties;
 
+/// <summary>Exercises collection subscription ownership, notification order and cleanup.</summary>
 [TestClass]
 public class ComputedCollectionTests
 {
@@ -51,6 +52,7 @@ public class ComputedCollectionTests
             add { handlers += value; Attachments++; }
             remove => handlers -= value;
         }
+
         public void Reset() => handlers?.Invoke(this, new(NotifyCollectionChangedAction.Reset));
     }
 
@@ -81,6 +83,7 @@ public class ComputedCollectionTests
 
     #region Notifications
 
+    /// <summary>Checks add, remove, replace, move and reset even when a computed result stays unchanged.</summary>
     [TestMethod]
     public void GetterOnlyCollectionNotifiesOnAllFiveActionsEvenWhenTheResultIsEqual()
     {
@@ -101,6 +104,7 @@ public class ComputedCollectionTests
         GC.KeepAlive(model);
     }
 
+    /// <summary>Checks that each listener sees the updated state of its own instance.</summary>
     [TestMethod]
     public void InstancesAreIndependentAndListenersSeeCurrentValues()
     {
@@ -120,6 +124,7 @@ public class ComputedCollectionTests
         GC.KeepAlive(second);
     }
 
+    /// <summary>Checks dependency order across mixed scalar and collection paths in a derived model.</summary>
     [TestMethod]
     public void ScalarAndCollectionInputsShareInheritedDiamondAndChainOrdering()
     {
@@ -134,6 +139,7 @@ public class ComputedCollectionTests
         Assert.AreEqual("True: 5", model.Summary);
     }
 
+    /// <summary>Checks that clearing or reassigning the source never duplicates its handler.</summary>
     [TestMethod]
     public void NullReplacementAndRepeatedAssignmentsKeepOneLiveSubscription()
     {
@@ -146,7 +152,8 @@ public class ComputedCollectionTests
             model.Current = current;
             model.Current = current;
             previous?.Reset();
-            if (previous != null) Assert.AreEqual(0, previous.Listeners);
+            if (previous != null)
+                Assert.AreEqual(0, previous.Listeners);
             Assert.AreEqual(1, current.Listeners);
             current.Reset();
             CollectionAssert.AreEqual(new[] { "Current", "Ready", "Ready" }, names);
@@ -159,6 +166,7 @@ public class ComputedCollectionTests
         CollectionAssert.AreEqual(new[] { "Current", "Ready" }, names);
     }
 
+    /// <summary>Checks subscription refresh after a manual or broadcast change.</summary>
     [TestMethod]
     public void CustomBackingFieldsAndBroadcastsRefreshObservationWithoutExtraNotifications()
     {
@@ -178,6 +186,7 @@ public class ComputedCollectionTests
         Assert.AreEqual(0, second.Listeners);
     }
 
+    /// <summary>Checks that a shared collection dispatches once per observing instance.</summary>
     [TestMethod]
     public void SharingAcrossPropertiesAndOwnersDispatchesOncePerOwner()
     {
@@ -202,6 +211,7 @@ public class ComputedCollectionTests
         GC.KeepAlive(second);
     }
 
+    /// <summary>Checks that aliased dependencies split correctly when one reference changes.</summary>
     [TestMethod]
     public void AliasesUseACombinedPlanAndSeparateWhenOneSourceIsReplaced()
     {
@@ -218,6 +228,7 @@ public class ComputedCollectionTests
         GC.KeepAlive(model);
     }
 
+    /// <summary>Checks that a nested replacement disconnects the old source before callbacks.</summary>
     [TestMethod]
     public void ReentrantReplacementDetachesBeforeSubscribersRun()
     {
@@ -227,7 +238,8 @@ public class ComputedCollectionTests
         var names = Observe(model);
         model.PropertyChanged += (_, args) =>
         {
-            if (args.PropertyName != "Current") return;
+            if (args.PropertyName != "Current")
+                return;
             first.Reset();
             second.Reset();
         };
@@ -235,6 +247,7 @@ public class ComputedCollectionTests
         CollectionAssert.AreEqual(new[] { "Current", "Ready", "Ready" }, names);
     }
 
+    /// <summary>Checks that a pending invocation from an old source is ignored.</summary>
     [TestMethod]
     public void DetachedHandlerIgnoresAnEventAlreadyBeingDispatched()
     {
@@ -265,6 +278,7 @@ public class ComputedCollectionTests
         public int Total => Items.Sum(row => row.Price);
     }
 
+    /// <summary>Checks that interface-based observation tracks membership independently of item changes.</summary>
     [TestMethod]
     public void InterfaceTypedCollectionObservesMembershipOnly()
     {
@@ -294,13 +308,15 @@ public class ComputedCollectionTests
         public void Reset() => items.Reset();
     }
 
+    /// <summary>Checks that collection dispatch uses the existing plan without reading properties.</summary>
     [TestMethod]
     public void MembershipEventsDoNotEvaluateSourceOrScalarGetters()
     {
         var model = new Measured();
         var names = Observe(model);
         Assert.AreEqual(1, model.Reads);
-        for (int i = 0; i < 100; i++) model.Reset();
+        for (int i = 0; i < 100; i++)
+            model.Reset();
         Assert.HasCount(100, names);
         Assert.AreEqual(1, model.Reads);
     }
@@ -312,6 +328,7 @@ public class ComputedCollectionTests
             ObservableProperty.RegisterComputed<Late>([nameof(Items)]);
     }
 
+    /// <summary>Checks that new dependencies take effect without replacing the subscription.</summary>
     [TestMethod]
     public void LateRegistrationInvalidatesThePlanWithoutReattaching()
     {
@@ -336,6 +353,7 @@ public class ComputedCollectionTests
             ObservableProperty.RegisterComputed<Selection>([nameof(Selected)]);
     }
 
+    /// <summary>Checks that observation follows the collection chosen by a computed getter.</summary>
     [TestMethod]
     public void ComputedCollectionSourceFollowsItsSelection()
     {
@@ -359,6 +377,7 @@ public class ComputedCollectionTests
             ObservableProperty.RegisterComputed<Committed>([nameof(Current)]);
     }
 
+    /// <summary>Checks subscription state when a post-commit callback fails.</summary>
     [TestMethod]
     public void ThrowingChangedCallbackLeavesTheCommittedPublisherObserved()
     {
@@ -375,6 +394,7 @@ public class ComputedCollectionTests
         GC.KeepAlive(model);
     }
 
+    /// <summary>Checks that an exception during dispatch leaves later collection events usable.</summary>
     [TestMethod]
     public void ThrowingSubscriberStopsTheCurrentEventOnly()
     {
@@ -402,6 +422,7 @@ public class ComputedCollectionTests
             ObservableProperty.RegisterComputed<FailingSource>([nameof(First), nameof(Second)]);
     }
 
+    /// <summary>Checks that setup failure releases every subscription already attached.</summary>
     [TestMethod]
     public void FailedInitialReadUnwindsEarlierSubscriptions()
     {
@@ -411,6 +432,7 @@ public class ComputedCollectionTests
         Assert.AreEqual(0, model.First.Listeners);
     }
 
+    /// <summary>Checks that observation lasts from the first subscription until the last removal.</summary>
     [TestMethod]
     public void FirstAndLastListenersControlTheSubscription()
     {
@@ -452,6 +474,7 @@ public class ComputedCollectionTests
         return new(source);
     }
 
+    /// <summary>Checks that a surviving collection can release dead listeners without retaining the model.</summary>
     [TestMethod]
     public void LongLivedPublisherDoesNotRootItsOwnerAndPrunesDeadSubscriptions()
     {
@@ -465,6 +488,7 @@ public class ComputedCollectionTests
         Assert.AreEqual(0, source.Listeners);
     }
 
+    /// <summary>Checks that a live model releases a replaced collection.</summary>
     [TestMethod]
     public void ReplacedPublisherCanBeCollectedWithOwnerStillAlive()
     {

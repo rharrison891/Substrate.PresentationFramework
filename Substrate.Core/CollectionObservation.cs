@@ -14,7 +14,8 @@ public static partial class ObservableProperty
     {
         var cache = Volatile.Read(ref dependencyCache);
         version = cache.Version;
-        if (cache.Collections.TryGetValue(owner, out var sources)) return sources;
+        if (cache.Collections.TryGetValue(owner, out var sources))
+            return sources;
         return DiscoverCollectionSources(owner, out version);
     }
 
@@ -27,7 +28,8 @@ public static partial class ObservableProperty
         {
             var cache = dependencyCache;
             version = cache.Version;
-            if (cache.Collections.TryGetValue(owner, out var sources)) return sources;
+            if (cache.Collections.TryGetValue(owner, out var sources))
+                return sources;
 
             // Only inspect registered source names. Missing CLR properties remain
             // valid manual notifications. Never invoke a getter under this lock.
@@ -101,7 +103,8 @@ internal sealed class CollectionObservation
     {
         // Registrations only add sources. Unrelated registrations should
         // neither reread existing getters nor detach live subscriptions.
-        if (sources.Length == current.Length) return;
+        if (sources.Length == current.Length)
+            return;
         int previous = 0;
         foreach (var source in current)
         {
@@ -119,7 +122,8 @@ internal sealed class CollectionObservation
     {
         foreach (var source in sources)
         {
-            if (name != "" && source.Name != name && !dependencies.Contains(source.Name)) continue;
+            if (name != "" && source.Name != name && !dependencies.Contains(source.Name))
+                continue;
             var value = source.Getter.Invoke(owner) as INotifyCollectionChanged;
             Reconnect(source.Name, value);
         }
@@ -131,12 +135,15 @@ internal sealed class CollectionObservation
         Subscription? next = null;
         foreach (var subscription in subscriptions)
         {
-            if (subscription.HasSource(name)) previous = subscription;
-            if (ReferenceEquals(subscription.Publisher, value)) next = subscription;
+            if (subscription.HasSource(name))
+                previous = subscription;
+            if (ReferenceEquals(subscription.Publisher, value))
+                next = subscription;
         }
         if (previous != null)
         {
-            if (previous == next) return;
+            if (previous == next)
+                return;
             previous.RemoveSource(name);
             if (!previous.HasSources)
             {
@@ -207,7 +214,8 @@ internal sealed class CollectionObservation
 
         private void Changed(object? sender, NotifyCollectionChangedEventArgs args)
         {
-            if (Publisher == null) return;
+            if (Publisher == null)
+                return;
             if (!target.TryGetTarget(out var owner))
             {
                 Detach();

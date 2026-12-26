@@ -10,29 +10,34 @@ public interface INavigationService : INotifyPropertyChanged
     /// <summary>Attaches the presenter. Detach the previous host before attaching a different one.</summary>
     void AttachPresenter(INavigationPresenter presenter);
 
+    /// <summary>Detaches the presenter if it is still the active one.</summary>
     void DetachPresenter(INavigationPresenter presenter);
 
+    /// <summary>Gets the attached presenter, if any.</summary>
     INavigationPresenter? Presenter { get; }
 
     #endregion
 
-    #region State
-
+    /// <summary>Gets the active view model, if any.</summary>
     SubstrateViewModel? CurrentViewModel { get; }
 
+    /// <summary>Gets the active destination and its parameter, if any.</summary>
     NavigationEntry? CurrentEntry { get; }
 
+    /// <summary>Indicates whether a navigation operation is in progress.</summary>
     bool IsNavigating { get; }
 
+    /// <summary>Indicates whether a back destination is available.</summary>
     bool CanGoBack { get; }
 
+    /// <summary>Indicates whether a forward destination is available.</summary>
     bool CanGoForward { get; }
 
+    /// <summary>Gets the entries available for backward navigation.</summary>
     IReadOnlyList<NavigationEntry> BackHistory { get; }
 
+    /// <summary>Gets the entries available for forward navigation.</summary>
     IReadOnlyList<NavigationEntry> ForwardHistory { get; }
-
-    #endregion
 
     #region Navigation
 
@@ -46,8 +51,10 @@ public interface INavigationService : INotifyPropertyChanged
         SubstrateViewModel viewModel,
         object? parameter = null);
 
+    /// <summary>Attempts to revisit the most recent back entry and returns whether navigation succeeded.</summary>
     Task<bool> GoBackAsync();
 
+    /// <summary>Attempts to revisit the most recent forward entry and returns whether navigation succeeded.</summary>
     Task<bool> GoForwardAsync();
 
     /// <summary>Runs the current entry's lifecycle again without changing the history.</summary>
@@ -65,9 +72,6 @@ public interface INavigationService : INotifyPropertyChanged
 
     #endregion
 
-    #region History
-
+    /// <summary>Clears both histories while retaining the current entry.</summary>
     void ClearHistory();
-
-    #endregion
 }

@@ -18,6 +18,7 @@ public class AsyncSubstrateCommand<T> :
 
     #region Constructors
 
+    /// <summary>Creates a typed command that passes a cancellation token to the operation.</summary>
     public AsyncSubstrateCommand(
         Func<T?, CancellationToken, Task> execute,
         Predicate<T?>? canExecute = null)
@@ -28,6 +29,7 @@ public class AsyncSubstrateCommand<T> :
         _canExecute = canExecute;
     }
 
+    /// <summary>Creates a typed command whose operation takes only the command parameter.</summary>
     public AsyncSubstrateCommand(
         Func<T?, Task> execute,
         Predicate<T?>? canExecute = null)
@@ -38,31 +40,28 @@ public class AsyncSubstrateCommand<T> :
 
     #endregion
 
-    #region Properties
-
+    /// <summary>Indicates whether an operation is in progress.</summary>
     public bool IsExecuting => Volatile.Read(ref _cancellationSource) is not null;
 
+    /// <summary>Indicates whether cancellation can still be requested.</summary>
     public bool CanCancel =>
         Volatile.Read(ref _cancellationSource) is
         {
             IsCancellationRequested: false
         };
 
-    #endregion
-
-    #region Events
-
+    /// <inheritdoc/>
     public event EventHandler? CanExecuteChanged;
 
+    /// <inheritdoc/>
     public event PropertyChangedEventHandler? PropertyChanged;
 
     /// <summary>Receives faults from ICommand.Execute. Without a subscriber, the fault propagates on the captured context.</summary>
     public event EventHandler<Exception>? ExecutionFailed;
 
-    #endregion
-
     #region ICommand
 
+    /// <inheritdoc/>
     public bool CanExecute(object? parameter)
     {
         return !IsExecuting
@@ -70,6 +69,7 @@ public class AsyncSubstrateCommand<T> :
             && (_canExecute?.Invoke(value) ?? true);
     }
 
+    /// <inheritdoc/>
     public async void Execute(object? parameter)
     {
         try
@@ -130,7 +130,8 @@ public class AsyncSubstrateCommand<T> :
         var source = Volatile.Read(ref _cancellationSource);
         if (source is null || source.IsCancellationRequested)
             return;
-        try { source.Cancel(); }
+        try
+        { source.Cancel(); }
         catch (ObjectDisposedException) when (source != Volatile.Read(ref _cancellationSource))
         {
             // Execution finished between reading its source and requesting cancellation.
@@ -144,6 +145,7 @@ public class AsyncSubstrateCommand<T> :
 
     #region Notifications
 
+    /// <summary>Asks command sources to re-evaluate availability.</summary>
     public void RaiseCanExecuteChanged()
     {
         CanExecuteChanged?.Invoke(this, EventArgs.Empty);
@@ -157,6 +159,7 @@ public class AsyncSubstrateCommand<T> :
         RaiseCanExecuteChanged();
     }
 
+    /// <summary>Raises the property change notification for the supplied name.</summary>
     protected virtual void OnPropertyChanged(string propertyName)
     {
         PropertyChanged?.Invoke(
@@ -191,6 +194,7 @@ public class AsyncSubstrateCommand<T> :
 /// </summary>
 public class AsyncSubstrateCommand : AsyncSubstrateCommand<object>
 {
+    /// <summary>Creates a cancellable command accepting an optional object parameter.</summary>
     public AsyncSubstrateCommand(
         Func<object?, CancellationToken, Task> execute,
         Predicate<object?>? canExecute = null)
@@ -198,6 +202,7 @@ public class AsyncSubstrateCommand : AsyncSubstrateCommand<object>
     {
     }
 
+    /// <summary>Creates an asynchronous command accepting an optional object parameter.</summary>
     public AsyncSubstrateCommand(
         Func<object?, Task> execute,
         Predicate<object?>? canExecute = null)
@@ -205,6 +210,7 @@ public class AsyncSubstrateCommand : AsyncSubstrateCommand<object>
     {
     }
 
+    /// <summary>Creates an asynchronous command that ignores the command parameter.</summary>
     public AsyncSubstrateCommand(
         Func<Task> execute,
         Func<bool>? canExecute = null)

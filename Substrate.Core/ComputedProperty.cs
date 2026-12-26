@@ -121,7 +121,8 @@ public static partial class ObservableProperty
         var graph = new Dictionary<string, List<string>>(StringComparer.Ordinal);
         foreach (var property in ComputedRegistry)
         {
-            if (!property.OwnerType.IsAssignableFrom(owner)) continue;
+            if (!property.OwnerType.IsAssignableFrom(owner))
+                continue;
 
             foreach (var dependency in property.NotifyOn)
             {
@@ -130,7 +131,8 @@ public static partial class ObservableProperty
                 targets.Add(property.Name);
             }
         }
-        if (sources.Length == 1 && !graph.ContainsKey(sources[0])) return [];
+        if (sources.Length == 1 && !graph.ContainsKey(sources[0]))
+            return [];
 
         // Reverse DFS postorder puts every source before all its dependants. Explicit
         // exit markers distinguish an active ancestor (cycle) from a finished diamond
@@ -152,7 +154,8 @@ public static partial class ObservableProperty
                 continue;
             }
 
-            if (completed.Contains(name)) continue;
+            if (completed.Contains(name))
+                continue;
             if (!active.Add(name))
                 throw new InvalidOperationException($"Circular computed property dependency: {owner.FullName}.{name}");
 
@@ -164,7 +167,8 @@ public static partial class ObservableProperty
 
         void PushTargets(string name)
         {
-            if (!graph.TryGetValue(name, out var targets)) return;
+            if (!graph.TryGetValue(name, out var targets))
+                return;
             targets.Sort(StringComparer.Ordinal);
             for (int i = targets.Count - 1; i >= 0; i--)
                 pending.Push((targets[i], false));

@@ -24,6 +24,7 @@ public class NavigationService : SubstrateObject, INavigationService
 
     #region Properties
 
+    /// <inheritdoc/>
     public SubstrateViewModel? CurrentViewModel
     {
         get => Get<SubstrateViewModel>();
@@ -31,32 +32,38 @@ public class NavigationService : SubstrateObject, INavigationService
         private set => SetCore<SubstrateViewModel?>(value, nameof(CurrentViewModel), ReferenceEqualityComparer.Instance);
     }
 
+    /// <inheritdoc/>
     public NavigationEntry? CurrentEntry
     {
         get => Get<NavigationEntry>();
         private set => Set(value);
     }
 
+    /// <inheritdoc/>
     public bool IsNavigating
     {
         get => Get<bool>();
         private set => Set(value);
     }
 
+    /// <inheritdoc/>
     public bool CanGoBack
     {
         get => Get<bool>();
         private set => Set(value);
     }
 
+    /// <inheritdoc/>
     public bool CanGoForward
     {
         get => Get<bool>();
         private set => Set(value);
     }
 
+    /// <inheritdoc/>
     public IReadOnlyList<NavigationEntry> BackHistory { get; }
 
+    /// <inheritdoc/>
     public IReadOnlyList<NavigationEntry> ForwardHistory { get; }
 
     /// <summary>
@@ -85,11 +92,13 @@ public class NavigationService : SubstrateObject, INavigationService
 
     #region Constructors
 
+    /// <summary>Creates a navigator using the default view model factory.</summary>
     public NavigationService()
         : this(new DefaultViewModelFactory())
     {
     }
 
+    /// <summary>Creates a navigator using the supplied destination factory.</summary>
     public NavigationService(IViewModelFactory viewModelFactory)
     {
         ArgumentNullException.ThrowIfNull(viewModelFactory);
@@ -458,6 +467,7 @@ public class NavigationService : SubstrateObject, INavigationService
 
     #region Presentation
 
+    /// <inheritdoc/>
     public INavigationPresenter? Presenter => _presenter;
 
     /// <summary>

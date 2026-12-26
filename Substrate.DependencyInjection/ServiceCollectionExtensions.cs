@@ -40,7 +40,7 @@ public static class ServiceCollectionExtensions
 
     #region Navigation
 
-    /// <summary>Registers a singleton navigator and factory unless previously registered. For per-window navigation register both scoped first.</summary>
+    /// <summary>Registers a singleton navigator and factory unless previously registered. Use the lifetime overload for per-window navigation.</summary>
     public static IServiceCollection AddSubstrateNavigation(
         this IServiceCollection services)
     {
@@ -48,6 +48,7 @@ public static class ServiceCollectionExtensions
             ServiceLifetime.Singleton);
     }
 
+    /// <summary>Registers the navigation service and view model factory with the specified lifetime unless already registered.</summary>
     public static IServiceCollection AddSubstrateNavigation(
         this IServiceCollection services,
         ServiceLifetime lifetime)

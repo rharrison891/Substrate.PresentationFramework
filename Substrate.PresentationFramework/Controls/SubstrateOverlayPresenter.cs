@@ -9,32 +9,18 @@ using System.Windows.Media.Media3D;
 
 namespace Substrate.PresentationFramework.Controls;
 
+/// <summary>Positions overlays on a canvas and manages their stacking order.</summary>
 public class SubstrateOverlayPresenter : Canvas
 {
-    #region Fields
-
     private IOverlayService _overlayService = new OverlayService();
 
     private Rect _dockPreview = Rect.Empty;
 
-    #endregion
-
-    #region Dependency Properties
-
-    private static readonly DependencyProperty PreviewBoundsProperty = 
-        DependencyProperty.Register(nameof(PreviewBounds), typeof(Rect), typeof(SubstrateOverlayPresenter), 
+    private static readonly DependencyProperty PreviewBoundsProperty =
+        DependencyProperty.Register(nameof(PreviewBounds), typeof(Rect), typeof(SubstrateOverlayPresenter),
             new FrameworkPropertyMetadata(Rect.Empty, FrameworkPropertyMetadataOptions.AffectsRender));
-    
-    #endregion
 
-    #region Properties
-
-    public Rect PreviewBounds => (Rect)GetValue(PreviewBoundsProperty);
-
-    #endregion
-
-    #region Constructors
-
+    /// <summary>Initializes clipping and pointer activation for overlays.</summary>
     public SubstrateOverlayPresenter()
     {
         ClipToBounds = true;
@@ -45,10 +31,12 @@ public class SubstrateOverlayPresenter : Canvas
             true);
     }
 
-    #endregion
-
     #region Properties
 
+    /// <summary>Gets the rectangle reserved for the docking preview.</summary>
+    public Rect PreviewBounds => (Rect)GetValue(PreviewBoundsProperty);
+
+    /// <summary>Gets or sets the service that tracks overlay children.</summary>
     public IOverlayService OverlayService
     {
         get => _overlayService;
@@ -73,6 +61,7 @@ public class SubstrateOverlayPresenter : Canvas
 
     #region Child Management
 
+    /// <inheritdoc/>
     protected override void OnVisualChildrenChanged(
         DependencyObject visualAdded,
         DependencyObject visualRemoved)
@@ -95,6 +84,7 @@ public class SubstrateOverlayPresenter : Canvas
 
     #region Overlay Management
 
+    /// <summary>Adds an element to the presenter.</summary>
     public void AddOverlay(UIElement element)
     {
         ArgumentNullException.ThrowIfNull(element);
@@ -105,6 +95,7 @@ public class SubstrateOverlayPresenter : Canvas
         Children.Add(element);
     }
 
+    /// <summary>Removes an element from the presenter.</summary>
     public void RemoveOverlay(UIElement element)
     {
         ArgumentNullException.ThrowIfNull(element);
@@ -116,6 +107,7 @@ public class SubstrateOverlayPresenter : Canvas
 
     #region Activation
 
+    /// <summary>Raises the element above the other overlays.</summary>
     public void BringToFront(UIElement element)
     {
         if (!Children.Contains(element))
@@ -167,11 +159,11 @@ public class SubstrateOverlayPresenter : Canvas
     {
         SetValue(PreviewBoundsProperty, to);
         BeginAnimation(PreviewBoundsProperty, new RectAnimation(from, to, TimeSpan.FromMilliseconds(180))
-        { 
+        {
             EasingFunction = new CubicEase
-            { 
-                EasingMode = EasingMode.EaseOut 
-            }, 
+            {
+                EasingMode = EasingMode.EaseOut
+            },
             FillBehavior = FillBehavior.Stop
         });
     }
@@ -210,6 +202,7 @@ public class SubstrateOverlayPresenter : Canvas
         ShowDockPreview(Rect.Empty);
     }
 
+    /// <inheritdoc/>
     protected override void OnRender(DrawingContext dc)
     {
         base.OnRender(dc);

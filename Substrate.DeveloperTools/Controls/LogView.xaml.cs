@@ -5,13 +5,16 @@ using System.Windows.Controls;
 
 namespace Substrate.DeveloperTools.Controls;
 
+/// <remarks>Displays log history and severity filters.</remarks>
 public partial class LogView : UserControl
 {
     private readonly LogStore _store;
     private int _refreshPending;
 
+    /// <summary>Gets the log filtering and display model.</summary>
     public LogViewModel ViewModel { get; }
 
+    /// <summary>Initializes the log viewer.</summary>
     public LogView(LogStore store)
     {
         _store = store;

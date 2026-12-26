@@ -34,7 +34,9 @@ internal static partial class Program
             var bounds = new BoundsModel { Bounds = new Rect(40, 40, 160, 150) };
             first.SetBinding(SubstrateDockableControl.BoundsProperty, new Binding(nameof(BoundsModel.Bounds))
             {
-                Source = bounds, Mode = BindingMode.TwoWay, UpdateSourceTrigger = UpdateSourceTrigger.PropertyChanged
+                Source = bounds,
+                Mode = BindingMode.TwoWay,
+                UpdateSourceTrigger = UpdateSourceTrigger.PropertyChanged
             });
             first.Move(10, 15);
             Assert(bounds.Bounds.Location == new Point(50, 55)

@@ -3,10 +3,9 @@ using System.Windows;
 
 namespace Substrate.PresentationFramework.Controls;
 
+/// <summary>Extends the dialog with a text editor for the response.</summary>
 public class SubstratePrompt : SubstrateDialog
 {
-    #region Constructors
-
     static SubstratePrompt()
     {
         DefaultStyleKeyProperty.OverrideMetadata(
@@ -15,23 +14,15 @@ public class SubstratePrompt : SubstrateDialog
                 typeof(SubstratePrompt)));
     }
 
-    #endregion
-
-    #region Dependency Properties
-
+    /// <summary>Identifies the <see cref="InputText"/> dependency property.</summary>
     public static readonly DependencyProperty InputTextProperty =
         Property.Register<string, SubstratePrompt>(
             defaultValue: string.Empty);
 
-    #endregion
-
-    #region Properties
-
+    /// <summary>Gets or sets the current response text.</summary>
     public string InputText
     {
         get => Get<string>();
         set => Set(value);
     }
-
-    #endregion
 }

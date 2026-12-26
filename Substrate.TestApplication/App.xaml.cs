@@ -10,15 +10,16 @@ using Substrate.TestApplication.DeveloperTools;
 
 namespace Substrate.TestApplication;
 
+/// <remarks>Configures services and starts the sample application.</remarks>
 public partial class App : Application
 {
     private ServiceProvider? _provider;
     private IServiceScope? _windowScope;
 
+    /// <summary>Gets the service provider created at application startup.</summary>
     public static IServiceProvider Services { get; private set; } = null!;
 
-    #region Application Lifecycle
-
+    /// <inheritdoc/>
     protected override void OnStartup(StartupEventArgs e)
     {
         var services = new ServiceCollection();
@@ -57,6 +58,7 @@ public partial class App : Application
         MainWindow.Show();
     }
 
+    /// <inheritdoc/>
     protected override void OnExit(ExitEventArgs e)
     {
         _windowScope?.Dispose();
@@ -64,6 +66,4 @@ public partial class App : Application
 
         base.OnExit(e);
     }
-
-    #endregion
 }

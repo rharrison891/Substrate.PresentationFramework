@@ -36,7 +36,6 @@ internal partial class BindingView : UserControl
         Unloaded += (_, _) => Stop();
         IsVisibleChanged += (_, _) => UpdateActivity();
 
-        
     }
 
     private void OnCopyDetails(string? parameter)
@@ -46,7 +45,8 @@ internal partial class BindingView : UserControl
 
     private void UpdateActivity()
     {
-        if (!IsLoaded || !IsVisible) Stop();
+        if (!IsLoaded || !IsVisible)
+            Stop();
         else if (!timer.IsEnabled)
         {
             Refresh();
@@ -71,16 +71,19 @@ internal partial class BindingView : UserControl
         if (Application.Current is { } app && app.CheckAccess())
         {
             foreach (Window window in app.Windows)
-                if (window.CheckAccess() && window.IsVisible) inspection.Discover(window);
+                if (window.CheckAccess() && window.IsVisible)
+                    inspection.Discover(window);
         }
-        else if (Window.GetWindow(this) is { } host) inspection.Discover(host);
+        else if (Window.GetWindow(this) is { } host)
+            inspection.Discover(host);
         Sample();
     }
 
     private void Sample()
     {
         var snapshot = inspection.Read();
-        if (Instances.ItemsSource != null && rows.SequenceEqual(snapshot)) return;
+        if (Instances.ItemsSource != null && rows.SequenceEqual(snapshot))
+            return;
         rows = snapshot;
         var choices = rows.SelectMany(r => new[] { r.View, r.Context, r.Source })
             .Where(s => s != "Unavailable").Distinct().Order().Prepend(All).ToArray();
@@ -95,19 +98,24 @@ internal partial class BindingView : UserControl
 
     private void Filter()
     {
-        if (Instances.SelectedItem is not string instance) return;
+        if (Instances.SelectedItem is not string instance)
+            return;
         var selected = (Results.SelectedItem as BindingRow)?.Key;
         int i = 0;
         foreach (var row in rows)
         {
             if (instance != All && row.Context != instance && row.Source != instance && row.View != instance ||
                 Errors.IsChecked == true && !row.Problem ||
-                !row.Details.Contains(Query.Text, StringComparison.OrdinalIgnoreCase)) continue;
-            if (i == displayed.Count) displayed.Add(row);
-            else if (displayed[i] != row) displayed[i] = row;
+                !row.Details.Contains(Query.Text, StringComparison.OrdinalIgnoreCase))
+                continue;
+            if (i == displayed.Count)
+                displayed.Add(row);
+            else if (displayed[i] != row)
+                displayed[i] = row;
             i++;
         }
-        while (displayed.Count > i) displayed.RemoveAt(displayed.Count - 1);
+        while (displayed.Count > i)
+            displayed.RemoveAt(displayed.Count - 1);
         Results.SelectedItem = displayed.FirstOrDefault(r => r.Key == selected) ?? displayed.FirstOrDefault();
     }
 }

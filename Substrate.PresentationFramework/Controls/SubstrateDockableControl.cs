@@ -6,32 +6,58 @@ using System.Windows.Input;
 
 namespace Substrate.PresentationFramework.Controls;
 
+/// <summary>Specifies which edges move during a resize operation.</summary>
 [Flags]
 public enum ResizeDirection
 {
+    /// <summary>Leaves all edges fixed.</summary>
     None = 0,
 
+    /// <summary>Moves the left edge.</summary>
     Left = 1,
+
+    /// <summary>Moves the top edge.</summary>
     Top = 2,
+
+    /// <summary>Moves the right edge.</summary>
     Right = 4,
+
+    /// <summary>Moves the bottom edge.</summary>
     Bottom = 8,
 
+    /// <summary>Moves the top left corner.</summary>
     TopLeft = Top | Left,
+
+    /// <summary>Moves the top right corner.</summary>
     TopRight = Top | Right,
 
+    /// <summary>Moves the bottom left corner.</summary>
     BottomLeft = Bottom | Left,
+
+    /// <summary>Moves the bottom right corner.</summary>
     BottomRight = Bottom | Right
 }
 
+/// <summary>Specifies the edge of the presenter occupied by a docked overlay.</summary>
 public enum OverlayDock
 {
+    /// <summary>Floats within the presenter.</summary>
     None,
+
+    /// <summary>Docks to the left edge.</summary>
     Left,
+
+    /// <summary>Docks to the right edge.</summary>
     Right,
+
+    /// <summary>Docks to the top edge.</summary>
     Top,
+
+    /// <summary>Docks to the bottom edge.</summary>
     Bottom
 }
 
+/// <summary>Hosts movable content that can dock within an overlay presenter.</summary>
 [TemplatePart(Name = PartMove, Type = typeof(Thumb))]
 [TemplatePart(Name = PartResizeLeft, Type = typeof(Thumb))]
 [TemplatePart(Name = PartResizeRight, Type = typeof(Thumb))]
@@ -64,8 +90,6 @@ public class SubstrateDockableControl : SubstrateContentControl, IOverlayable
 
     #endregion
 
-    #region Fields
-
     private readonly Dictionary<Thumb, DragDeltaEventHandler>
         _dragHandlers = [];
 
@@ -73,8 +97,6 @@ public class SubstrateDockableControl : SubstrateContentControl, IOverlayable
     private ButtonBase? _maximizeButton;
     private Thumb? _moveThumb;
     private bool _hasMoved;
-
-    #endregion
 
     #region Constructors
 
@@ -86,6 +108,7 @@ public class SubstrateDockableControl : SubstrateContentControl, IOverlayable
                 typeof(SubstrateDockableControl)));
     }
 
+    /// <summary>Initializes the overlay and its visibility tracking.</summary>
     public SubstrateDockableControl()
     {
         IsVisibleChanged += OnControlVisibilityChanged;
@@ -95,38 +118,47 @@ public class SubstrateDockableControl : SubstrateContentControl, IOverlayable
 
     #region Dependency Properties
 
+    /// <summary>Identifies the <see cref="Title"/> dependency property.</summary>
     public static readonly DependencyProperty TitleProperty =
         Property.Register<string, SubstrateDockableControl>(
             defaultValue: string.Empty);
 
+    /// <summary>Identifies the <see cref="Bounds"/> dependency property.</summary>
     public static readonly DependencyProperty BoundsProperty =
         Property.Register<Rect, SubstrateDockableControl>(
             defaultValue: new Rect(40, 40, 800, 500));
 
+    /// <summary>Identifies the <see cref="CanMove"/> dependency property.</summary>
     public static readonly DependencyProperty CanMoveProperty =
         Property.Register<bool, SubstrateDockableControl>(
             defaultValue: true);
 
+    /// <summary>Identifies the <see cref="CanResize"/> dependency property.</summary>
     public static readonly DependencyProperty CanResizeProperty =
         Property.Register<bool, SubstrateDockableControl>(
             defaultValue: true);
 
+    /// <summary>Identifies the <see cref="CanClose"/> dependency property.</summary>
     public static readonly DependencyProperty CanCloseProperty =
         Property.Register<bool, SubstrateDockableControl>(
             defaultValue: true);
 
+    /// <summary>Identifies the <see cref="CanMaximize"/> dependency property.</summary>
     public static readonly DependencyProperty CanMaximizeProperty =
         Property.Register<bool, SubstrateDockableControl>(
             defaultValue: true);
 
+    /// <summary>Identifies the <see cref="IsMaximized"/> dependency property.</summary>
     public static readonly DependencyProperty IsMaximizedProperty =
         Property.Register<bool, SubstrateDockableControl>(
             defaultValue: false);
 
+    /// <summary>Identifies the <see cref="DockPosition"/> dependency property.</summary>
     public static readonly DependencyProperty DockPositionProperty =
         Property.Register<OverlayDock, SubstrateDockableControl>(
             defaultValue: OverlayDock.None);
 
+    /// <summary>Identifies the <see cref="CanDock"/> dependency property.</summary>
     public static readonly DependencyProperty CanDockProperty =
         Property.Register<bool, SubstrateDockableControl>(
             defaultValue: true);
@@ -135,59 +167,63 @@ public class SubstrateDockableControl : SubstrateContentControl, IOverlayable
 
     #region Properties
 
+    /// <summary>Gets or sets the caption shown in the overlay header.</summary>
     public string Title
     {
         get => Get<string>();
         set => Set(value);
     }
 
+    /// <summary>Gets or sets the rectangle occupied within the presenter.</summary>
     public Rect Bounds
     {
         get => Get<Rect>();
         set => Set(value);
     }
 
+    /// <summary>Allows the user to drag the overlay.</summary>
     public bool CanMove
     {
         get => Get<bool>();
         set => Set(value);
     }
 
+    /// <summary>Allows resizing with the template handles.</summary>
     public bool CanResize
     {
         get => Get<bool>();
         set => Set(value);
     }
 
+    /// <summary>Allows the close button to dismiss the overlay.</summary>
     public bool CanClose
     {
         get => Get<bool>();
         set => Set(value);
     }
 
-    bool IOverlayable.IsVisible =>
-        Visibility == Visibility.Visible;
-
-
+    /// <summary>Allows the user to maximize and restore the overlay.</summary>
     public bool CanMaximize
     {
         get => Get<bool>();
         set => Set(value);
     }
 
+    /// <summary>Indicates whether the overlay fills its presenter.</summary>
     public bool IsMaximized
     {
         get => Get<bool>();
         set => Set(value);
     }
 
-
+    /// <summary>Gets or sets the edge occupied by the overlay.</summary>
     public OverlayDock DockPosition
     {
         get => Get<OverlayDock>();
         set => Set(value);
     }
 
+    /// <summary>Allows the overlay to dock when dragged.</summary>
     public bool CanDock
     {
         get => Get<bool>();
@@ -196,14 +232,15 @@ public class SubstrateDockableControl : SubstrateContentControl, IOverlayable
 
     #endregion
 
-    #region Events
+    bool IOverlayable.IsVisible =>
+        Visibility == Visibility.Visible;
 
+    /// <inheritdoc/>
     public event EventHandler? VisibilityChanged;
-
-    #endregion
 
     #region Template
 
+    /// <inheritdoc/>
     public override void OnApplyTemplate()
     {
         DetachTemplateParts();
@@ -357,9 +394,10 @@ public class SubstrateDockableControl : SubstrateContentControl, IOverlayable
         e.Handled = true;
     }
 
+    /// <summary>Offsets the overlay by the supplied horizontal and vertical distances.</summary>
     public void Move(double horizontal, double vertical)
     {
-        if (!CanMove || IsMaximized || DockPosition!=OverlayDock.None)
+        if (!CanMove || IsMaximized || DockPosition != OverlayDock.None)
             return;
 
         var bounds = Bounds;
@@ -405,8 +443,9 @@ public class SubstrateDockableControl : SubstrateContentControl, IOverlayable
     #endregion
 
     #region Docking
+
     private static OverlayDock GetDockTarget(
-    SubstrateOverlayPresenter presenter, Point pointer)
+        SubstrateOverlayPresenter presenter, Point pointer)
     {
         const double threshold = 24;
 
@@ -470,6 +509,7 @@ public class SubstrateDockableControl : SubstrateContentControl, IOverlayable
 
     #region Resizing
 
+    /// <summary>Adjusts the selected edges by the supplied drag distances.</summary>
     public void Resize(
         ResizeDirection direction,
         double horizontal,
@@ -530,6 +570,7 @@ public class SubstrateDockableControl : SubstrateContentControl, IOverlayable
             bottom - top));
     }
 
+    /// <summary>Switches between maximized and restored bounds.</summary>
     public void ToggleMaximize()
     {
         if (!CanMaximize)
@@ -585,17 +626,15 @@ public class SubstrateDockableControl : SubstrateContentControl, IOverlayable
 
     #endregion
 
-    #region Bounds
-
+    /// <summary>Applies the rectangle to the position and size of the overlay.</summary>
     protected virtual void ApplyBounds(Rect bounds)
     {
         SetCurrentValue(BoundsProperty, bounds);
     }
 
-    #endregion
-
     #region Visibility
 
+    /// <inheritdoc/>
     public virtual void Show()
     {
         SetCurrentValue(
@@ -603,6 +642,7 @@ public class SubstrateDockableControl : SubstrateContentControl, IOverlayable
             Visibility.Visible);
     }
 
+    /// <inheritdoc/>
     public virtual void Hide()
     {
         SetCurrentValue(

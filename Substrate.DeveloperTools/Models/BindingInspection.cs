@@ -23,7 +23,8 @@ internal sealed class BindingInspection
 
     private string Label(object? value)
     {
-        if (value is null || value == DependencyProperty.UnsetValue) return Unknown;
+        if (value is null || value == DependencyProperty.UnsetValue)
+            return Unknown;
         var name = value is FrameworkElement element && element.CheckAccess() && element.Name.Length > 0
             ? $" ({element.Name})" : "";
         return $"{value.GetType().Name}{name} #{identities.GetValue(value, _ => new(++next)).Number}";
@@ -39,7 +40,8 @@ internal sealed class BindingInspection
         pending.Push(root);
         while (pending.TryPop(out var node))
         {
-            if (node is DeveloperConsole or BindingView) continue;
+            if (node is DeveloperConsole or BindingView)
+                continue;
             var values = node.GetLocalValueEnumerator();
             while (values.MoveNext())
             {
@@ -63,7 +65,8 @@ internal sealed class BindingInspection
                         BindingOperations.IsDataBound(node, property))
                         slots.Add((new(node), property));
             }
-            if (node is not (Visual or Visual3D)) continue;
+            if (node is not (Visual or Visual3D))
+                continue;
             for (int i = VisualTreeHelper.GetChildrenCount(node) - 1; i >= 0; i--)
                 pending.Push(VisualTreeHelper.GetChild(node, i));
         }
@@ -77,8 +80,10 @@ internal sealed class BindingInspection
             if (!weak.TryGetTarget(out var target) || PresentationSource.FromDependencyObject(target) is null)
                 continue;
             var expression = BindingOperations.GetBindingExpressionBase(target, property);
-            if (expression is null) continue;
-            if (Window.GetWindow(target) is not { IsVisible: true } window) continue;
+            if (expression is null)
+                continue;
+            if (Window.GetWindow(target) is not { IsVisible: true } window)
+                continue;
             var view = Label(window);
             var context = Label((target as FrameworkElement)?.DataContext);
             var destination = $"{Label(target)}.{property.Name}";
@@ -99,7 +104,8 @@ internal sealed class BindingInspection
                     ?? multiBinding?.Converter?.GetType().FullName;
                 var error = current.ValidationError;
                 var status = current.Status.ToString();
-                if (error != null) status += " / validation";
+                if (error != null)
+                    status += " / validation";
                 var (type, sourceValue) = InspectMember(owner, member);
                 var sourceLabel = Label(source);
                 var origin = binding?.ElementName is string name ? $"ElementName {name}"
@@ -148,9 +154,11 @@ internal sealed class BindingInspection
         for (var type = owner.GetType(); type != null; type = type.BaseType)
         {
             PropertyInfo? property;
-            try { property = type.GetProperty(member, flags); }
+            try
+            { property = type.GetProperty(member, flags); }
             catch (AmbiguousMatchException) { return (Unknown, Unknown); }
-            if (property == null) continue;
+            if (property == null)
+                continue;
             var field = type.GetField($"<{member}>k__BackingField", flags | BindingFlags.NonPublic);
             var value = field != null && field.IsDefined(typeof(CompilerGeneratedAttribute), false)
                 ? Format(field.GetValue(owner)) : Unknown;

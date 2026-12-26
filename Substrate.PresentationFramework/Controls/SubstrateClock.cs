@@ -15,73 +15,85 @@ namespace Substrate.PresentationFramework.Controls;
 /// </summary>
 public class SubstrateClock : SubstrateControl
 {
-    #region Fields
-
     private readonly DispatcherTimer _timer = new()
     {
         Interval = TimeSpan.FromSeconds(1)
     };
 
-    #endregion
-
     #region Dependency Properties
 
+    /// <summary>Identifies the <see cref="Date"/> dependency property.</summary>
     public static readonly DependencyProperty DateProperty =
         Property.Register<DateOnly, SubstrateClock>(
             callbacks: PropertyCallbacks.Changed);
 
+    /// <summary>Identifies the <see cref="Time"/> dependency property.</summary>
     public static readonly DependencyProperty TimeProperty =
         Property.Register<DateTime, SubstrateClock>(
             callbacks: PropertyCallbacks.Changed);
 
+    /// <summary>Identifies the <see cref="DateFormat"/> dependency property.</summary>
     public static readonly DependencyProperty DateFormatProperty =
         Property.Register<string, SubstrateClock>(
             "dd/MM/yyyy",
             callbacks: PropertyCallbacks.Changed);
 
+    /// <summary>Identifies the <see cref="TimeFormat"/> dependency property.</summary>
     public static readonly DependencyProperty TimeFormatProperty =
         Property.Register<string, SubstrateClock>(
             "HH:mm:ss",
             callbacks: PropertyCallbacks.Changed);
 
+    /// <summary>Identifies the <see cref="IsRunning"/> dependency property.</summary>
     public static readonly DependencyProperty IsRunningProperty =
         Property.Register<bool, SubstrateClock>(
             true,
             callbacks: PropertyCallbacks.Changed);
 
+    /// <summary>Identifies the <see cref="LayoutOrientation"/> dependency property.</summary>
     public static readonly DependencyProperty LayoutOrientationProperty =
         Property.Register<Orientation, SubstrateClock>(
             Orientation.Horizontal);
 
+    /// <summary>Identifies the <see cref="DateFontSize"/> dependency property.</summary>
     public static readonly DependencyProperty DateFontSizeProperty =
         Property.Register<double, SubstrateClock>(12d);
 
+    /// <summary>Identifies the <see cref="TimeFontSize"/> dependency property.</summary>
     public static readonly DependencyProperty TimeFontSizeProperty =
         Property.Register<double, SubstrateClock>(12d);
 
+    /// <summary>Identifies the <see cref="DateForeground"/> dependency property.</summary>
     public static readonly DependencyProperty DateForegroundProperty =
         Property.Register<Brush?, SubstrateClock>();
 
+    /// <summary>Identifies the <see cref="TimeForeground"/> dependency property.</summary>
     public static readonly DependencyProperty TimeForegroundProperty =
         Property.Register<Brush?, SubstrateClock>();
 
+    /// <summary>Identifies the <see cref="DateFontWeight"/> dependency property.</summary>
     public static readonly DependencyProperty DateFontWeightProperty =
         Property.Register<FontWeight, SubstrateClock>(
             FontWeights.Normal);
 
+    /// <summary>Identifies the <see cref="TimeFontWeight"/> dependency property.</summary>
     public static readonly DependencyProperty TimeFontWeightProperty =
         Property.Register<FontWeight, SubstrateClock>(
             FontWeights.Normal);
 
+    /// <summary>Identifies the <see cref="ShowDate"/> dependency property.</summary>
     public static readonly DependencyProperty ShowDateProperty =
         Property.Register<bool, SubstrateClock>(true);
 
+    /// <summary>Identifies the <see cref="ShowTime"/> dependency property.</summary>
     public static readonly DependencyProperty ShowTimeProperty =
         Property.Register<bool, SubstrateClock>(true);
 
+    /// <summary>Identifies the <see cref="TimeFirst"/> dependency property.</summary>
     public static readonly DependencyProperty TimeFirstProperty =
         Property.Register<bool, SubstrateClock>(false);
 
+    /// <summary>Identifies the <see cref="Spacing"/> dependency property.</summary>
     public static readonly DependencyProperty SpacingProperty =
         Property.Register<double, SubstrateClock>(8d);
 
@@ -96,6 +108,7 @@ public class SubstrateClock : SubstrateControl
             typeof(SubstrateClock),
             new PropertyMetadata(string.Empty));
 
+    /// <summary>Identifies the <see cref="DateText"/> dependency property.</summary>
     public static readonly DependencyProperty DateTextProperty =
         DateTextPropertyKey.DependencyProperty;
 
@@ -106,6 +119,7 @@ public class SubstrateClock : SubstrateControl
             typeof(SubstrateClock),
             new PropertyMetadata(string.Empty));
 
+    /// <summary>Identifies the <see cref="TimeText"/> dependency property.</summary>
     public static readonly DependencyProperty TimeTextProperty =
         TimeTextPropertyKey.DependencyProperty;
 
@@ -113,24 +127,29 @@ public class SubstrateClock : SubstrateControl
 
     #region Time Properties
 
+    /// <summary>Gets or sets the displayed calendar date.</summary>
     public DateOnly Date
     {
         get => Get<DateOnly>();
         set => Set(value);
     }
 
+    /// <summary>Gets or sets the time used for the clock display.</summary>
     public DateTime Time
     {
         get => Get<DateTime>();
         set => Set(value);
     }
 
+    /// <summary>Gets the date formatted using DateFormat.</summary>
     public string DateText =>
         (string)GetValue(DateTextProperty);
 
+    /// <summary>Gets the time formatted using TimeFormat.</summary>
     public string TimeText =>
         (string)GetValue(TimeTextProperty);
 
+    /// <summary>Controls whether the clock updates automatically.</summary>
     public bool IsRunning
     {
         get => Get<bool>();
@@ -141,48 +160,56 @@ public class SubstrateClock : SubstrateControl
 
     #region Formatting Properties
 
+    /// <summary>Gets or sets the format string for the date.</summary>
     public string DateFormat
     {
         get => Get<string>();
         set => Set(value);
     }
 
+    /// <summary>Gets or sets the format string for the time.</summary>
     public string TimeFormat
     {
         get => Get<string>();
         set => Set(value);
     }
 
+    /// <summary>Gets or sets the font size for the date.</summary>
     public double DateFontSize
     {
         get => Get<double>();
         set => Set(value);
     }
 
+    /// <summary>Gets or sets the font size for the time.</summary>
     public double TimeFontSize
     {
         get => Get<double>();
         set => Set(value);
     }
 
+    /// <summary>Gets or sets the text brush for the date.</summary>
     public Brush? DateForeground
     {
         get => Get<Brush?>();
         set => Set(value);
     }
 
+    /// <summary>Gets or sets the text brush for the time.</summary>
     public Brush? TimeForeground
     {
         get => Get<Brush?>();
         set => Set(value);
     }
 
+    /// <summary>Gets or sets the font weight for the date.</summary>
     public FontWeight DateFontWeight
     {
         get => Get<FontWeight>();
         set => Set(value);
     }
 
+    /// <summary>Gets or sets the font weight for the time.</summary>
     public FontWeight TimeFontWeight
     {
         get => Get<FontWeight>();
@@ -193,30 +220,35 @@ public class SubstrateClock : SubstrateControl
 
     #region Layout Properties
 
+    /// <summary>Arranges the date and time horizontally or vertically.</summary>
     public Orientation LayoutOrientation
     {
         get => Get<Orientation>();
         set => Set(value);
     }
 
+    /// <summary>Controls whether the date is visible.</summary>
     public bool ShowDate
     {
         get => Get<bool>();
         set => Set(value);
     }
 
+    /// <summary>Controls whether the time is visible.</summary>
     public bool ShowTime
     {
         get => Get<bool>();
         set => Set(value);
     }
 
+    /// <summary>Places the time before the date when enabled.</summary>
     public bool TimeFirst
     {
         get => Get<bool>();
         set => Set(value);
     }
 
+    /// <summary>Gets or sets the gap between the date and time.</summary>
     public double Spacing
     {
         get => Get<double>();
@@ -234,6 +266,7 @@ public class SubstrateClock : SubstrateControl
             new FrameworkPropertyMetadata(typeof(SubstrateClock)));
     }
 
+    /// <summary>Initializes the clock and its timer.</summary>
     public SubstrateClock()
     {
         _timer.Tick += OnTimerTick;
@@ -282,7 +315,7 @@ public class SubstrateClock : SubstrateControl
 
     #endregion
 
-    #region Public Methods
+    #region Clock Control
 
     /// <summary>
     /// Starts or resumes the clock.
@@ -322,7 +355,7 @@ public class SubstrateClock : SubstrateControl
 
     #endregion
 
-    #region Private Methods
+    #region Timer and Display Updates
 
     private void UpdateTimerState()
     {

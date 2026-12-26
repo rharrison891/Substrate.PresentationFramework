@@ -4,4 +4,3 @@ using System.Windows.Markup;
 [assembly: XmlnsDefinition("https://substrate.dev/wpf", "Substrate.PresentationFramework.Controls")]
 [assembly: XmlnsDefinition("https://substrate.dev/wpf", "Substrate.PresentationFramework.Icons")]
 [assembly: XmlnsPrefix("https://substrate.dev/wpf", "s")]
-

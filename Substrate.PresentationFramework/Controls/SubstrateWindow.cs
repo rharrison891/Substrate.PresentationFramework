@@ -1,7 +1,5 @@
 using Substrate.Core.Overlays;
 using Substrate.PresentationFramework.Properties;
-using Substrate.PresentationFramework.Themes;
-using System.Collections.ObjectModel;
 using System.Windows;
 using System.Windows.Data;
 using System.Windows.Input;
@@ -9,9 +7,7 @@ using System.Windows.Shell;
 
 namespace Substrate.PresentationFramework.Controls;
 
-
-
-/// <summary>WPF window with custom chrome and an optional window-scoped overlay service.</summary>
+/// <remarks>WPF window with custom chrome and an optional window-scoped overlay service.</remarks>
 public partial class SubstrateWindow
 {
     static SubstrateWindow()
@@ -20,6 +16,8 @@ public partial class SubstrateWindow
             typeof(SubstrateWindow),
             new FrameworkPropertyMetadata(typeof(SubstrateWindow)));
     }
+
+    /// <summary>Initializes custom window chrome.</summary>
     public SubstrateWindow()
     {
         var chrome = new WindowChrome
@@ -32,6 +30,8 @@ public partial class SubstrateWindow
         WindowChrome.SetWindowChrome(this, chrome);
         InitializeOverlays();
     }
+
+    /// <summary>Initializes the window with the supplied overlay service, overlays and optional developer console.</summary>
     public SubstrateWindow(
         IOverlayService overlayService,
         IEnumerable<IOverlayable> overlays,
@@ -44,35 +44,57 @@ public partial class SubstrateWindow
             developerConsole);
     }
 
+    /// <summary>Identifies the <see cref="ShowThemeSwitch"/> dependency property.</summary>
     public static DependencyProperty ShowThemeSwitchProperty = Property.Register<bool, SubstrateWindow>(false);
+
+    /// <summary>Identifies the <see cref="LeftTitleBarContent"/> dependency property.</summary>
     public static DependencyProperty LeftTitleBarContentProperty = Property.Register<object, SubstrateWindow>();
+
+    /// <summary>Identifies the <see cref="LeftTitleBarContentTemplate"/> dependency property.</summary>
     public static DependencyProperty LeftTitleBarContentTemplateProperty = Property.Register<DataTemplate, SubstrateWindow>();
+
+    /// <summary>Identifies the <see cref="RightTitleBarContent"/> dependency property.</summary>
     public static DependencyProperty RightTitleBarContentProperty = Property.Register<object, SubstrateWindow>();
+
+    /// <summary>Identifies the <see cref="RightTitleBarContentTemplate"/> dependency property.</summary>
     public static DependencyProperty RightTitleBarContentTemplateProperty = Property.Register<DataTemplate, SubstrateWindow>();
 
+    /// <summary>Controls visibility of the theme selector.</summary>
     public bool ShowThemeSwitch { get => Get<bool>(); set => Set(value); }
+
+    /// <summary>Content on the left side of the title bar.</summary>
     public object? LeftTitleBarContent { get => Get<object>(); set => Set(value); }
+
+    /// <summary>Template for the left title bar content.</summary>
     public DataTemplate? LeftTitleBarContentTemplate { get => Get<DataTemplate>(); set => Set(value); }
+
+    /// <summary>Content on the right side of the title bar.</summary>
     public object? RightTitleBarContent { get => Get<object>(); set => Set(value); }
+
+    /// <summary>Template for the right title bar content.</summary>
     public DataTemplate? RightTitleBarContentTemplate { get => Get<DataTemplate>(); set => Set(value); }
 
     partial void BeforeApplyTemplate();
     partial void AfterApplyTemplate();
 
+    /// <inheritdoc/>
     public override void OnApplyTemplate()
     {
         BeforeApplyTemplate();
         base.OnApplyTemplate();
         AfterApplyTemplate();
     }
+
     partial void AfterPreviewKeyDown(KeyEventArgs e);
+
+    /// <inheritdoc/>
     protected override void OnPreviewKeyDown(KeyEventArgs e)
     {
         base.OnPreviewKeyDown(e);
         AfterPreviewKeyDown(e);
     }
 
-    #region ToastHost
+    /// <summary>Shows a temporary notification if the template supplies a toast host.</summary>
     public void ShowToast(
         string message,
         NotificationSeverity severity = NotificationSeverity.Information,
@@ -85,139 +107,4 @@ public partial class SubstrateWindow
             host.Show(message, severity, title, duration);
         }
     }
-    #endregion
-}
-
-public partial class SubstrateTitleBar : SubstrateControl
-{
-    static SubstrateTitleBar()
-    {
-        DefaultStyleKeyProperty.OverrideMetadata(
-            typeof(SubstrateTitleBar),
-            new FrameworkPropertyMetadata(typeof(SubstrateTitleBar)));
-    }
-
-    public SubstrateTitleBar()
-    {
-        CommandBindings.AddRange(new CommandBinding[]
-        {
-        new(SystemCommands.MinimizeWindowCommand, OnMinimizeWindow),
-        new(SystemCommands.MaximizeWindowCommand, OnMaximizeWindow),
-        new(SystemCommands.RestoreWindowCommand, OnRestoreWindow),
-        new(SystemCommands.CloseWindowCommand, OnCloseWindow)
-        });
-
-        Themes = ThemeManager.Themes;
-
-        Loaded += OnLoaded;
-        Unloaded += OnUnloaded;
-    }
-
-    private void OnMinimizeWindow(object sender, ExecutedRoutedEventArgs e)
-    {
-        if (Window.GetWindow(this) is Window window)
-            SystemCommands.MinimizeWindow(window);
-    }
-
-    private void OnMaximizeWindow(object sender, ExecutedRoutedEventArgs e)
-    {
-        if (Window.GetWindow(this) is Window window)
-            SystemCommands.MaximizeWindow(window);
-    }
-
-    private void OnRestoreWindow(object sender, ExecutedRoutedEventArgs e)
-    {
-        if (Window.GetWindow(this) is Window window)
-            SystemCommands.RestoreWindow(window);
-    }
-
-    private void OnCloseWindow(object sender, ExecutedRoutedEventArgs e)
-    {
-        if (Window.GetWindow(this) is Window window)
-            SystemCommands.CloseWindow(window);
-    }
-    public static DependencyProperty TitleProperty = Property.Register<string, SubstrateTitleBar>();
-    public static DependencyProperty ShowThemeSwitchProperty = Property.Register<bool, SubstrateTitleBar>(false);
-    public static DependencyProperty LeftTitleBarContentProperty = Property.Register<object, SubstrateTitleBar>();
-    public static DependencyProperty LeftTitleBarContentTemplateProperty = Property.Register<DataTemplate, SubstrateTitleBar>();
-    public static DependencyProperty RightTitleBarContentProperty = Property.Register<object, SubstrateTitleBar>();
-    public static DependencyProperty RightTitleBarContentTemplateProperty = Property.Register<DataTemplate, SubstrateTitleBar>();
-    public static DependencyProperty WindowStateProperty = Property.Register<WindowState, SubstrateTitleBar>();
-    public static readonly DependencyProperty ThemesProperty = Property.Register<ReadOnlyObservableCollection<Theme>, SubstrateTitleBar>();
-    public static readonly DependencyProperty SelectedThemeProperty = Property.Register<Theme, SubstrateTitleBar>(callbacks: Core.PropertyCallbacks.Changed);
-
-
-    public ReadOnlyObservableCollection<Theme> Themes { get => Get<ReadOnlyObservableCollection<Theme>>(); private set => Set(value); }
-    public Theme? SelectedTheme { get => Get<Theme>(); set => Set(value); }
-    public string? Title { get => Get<string>(); set => Set(value); }
-    public bool ShowThemeSwitch { get => Get<bool>(); set => Set(value); }
-    public object? LeftTitleBarContent { get => Get<object>(); set => Set(value); }
-    public DataTemplate? LeftTitleBarContentTemplate { get => Get<DataTemplate>(); set => Set(value); }
-    public object? RightTitleBarContent { get => Get<object>(); set => Set(value); }
-    public DataTemplate? RightTitleBarContentTemplate { get => Get<DataTemplate>(); set => Set(value); }
-    public WindowState WindowState { get => Get<WindowState>(); set => Set(value); }
-
-    #region Theme Management
-
-    private bool _isSynchronizingTheme;
-
-    private void OnLoaded(object sender, RoutedEventArgs e)
-    {
-        if (System.ComponentModel.DesignerProperties.GetIsInDesignMode(this))
-            return;
-
-        ThemeManager.ThemeChanged -= OnThemeChanged;
-        ThemeManager.ThemeChanged += OnThemeChanged;
-
-        SynchronizeTheme(ThemeManager.CurrentTheme);
-    }
-
-    private void OnUnloaded(object sender, RoutedEventArgs e)
-    {
-        ThemeManager.ThemeChanged -= OnThemeChanged;
-    }
-
-    private void OnThemeChanged(
-        object? sender,
-        ThemeChangedEventArgs e)
-    {
-        SynchronizeTheme(e.CurrentTheme);
-    }
-
-    private void SynchronizeTheme(Theme? theme)
-    {
-        _isSynchronizingTheme = true;
-
-        try
-        {
-            SetCurrentValue(SelectedThemeProperty, theme);
-        }
-        finally
-        {
-            _isSynchronizingTheme = false;
-        }
-    }
-
-    public void OnSelectedThemeChanged(
-        Theme? oldValue,
-        Theme? newValue)
-    {
-        if (_isSynchronizingTheme || newValue is null || System.ComponentModel.DesignerProperties.GetIsInDesignMode(this))
-            return;
-
-        if (ReferenceEquals(ThemeManager.CurrentTheme, newValue))
-            return;
-
-        try
-        {
-            ThemeManager.Apply(newValue);
-        }
-        catch
-        {
-            SynchronizeTheme(ThemeManager.CurrentTheme);
-            throw;
-        }
-    }
-
-    #endregion
 }

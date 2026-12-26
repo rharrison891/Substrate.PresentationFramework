@@ -2,9 +2,12 @@
 
 namespace Substrate.Core.Tests.Properties;
 
+/// <summary>Exercises inheritance, metadata lifetime and dispatch plan invalidation.</summary>
 [TestClass]
 public class ComputedRegistrationTests
 {
+    #region Test Fixtures
+
     private class Model : SubstrateObject
     {
         public List<string> Names { get; } = [];
@@ -17,8 +20,13 @@ public class ComputedRegistrationTests
     private sealed class Child<T> : Base<T>;
     private sealed class Sibling<T> : Base<T>;
 
+    #endregion
+
+    #region Registration and Metadata
+
     private sealed class Conflict;
 
+    /// <summary>Checks name collisions between ancestors and descendants while allowing sibling reuse.</summary>
     [TestMethod]
     public void ComputedNamesConflictInBothDirectionsOnlyWithinOneLineage()
     {
@@ -42,6 +50,7 @@ public class ComputedRegistrationTests
 
     private sealed class Stored;
 
+    /// <summary>Checks nearest stored defaults and conflicts with computed registrations.</summary>
     [TestMethod]
     public void StoredRegistrationsKeepNearestDefaultAndExcludeComputedNames()
     {
@@ -61,6 +70,7 @@ public class ComputedRegistrationTests
 
     private sealed class Late;
 
+    /// <summary>Checks cached reads and metadata lookup on subsequent writes.</summary>
     [TestMethod]
     public void FirstReadKeepsItsDefaultButLaterWritesResolveNewMetadata()
     {
@@ -78,6 +88,7 @@ public class ComputedRegistrationTests
 
     private sealed class Invalid;
 
+    /// <summary>Checks that failed registration leaves the name available for reuse.</summary>
     [TestMethod]
     public void InvalidInputDoesNotReserveTheName()
     {
@@ -98,6 +109,7 @@ public class ComputedRegistrationTests
 
     private sealed class Snapshot;
 
+    /// <summary>Checks that normalized dependency names are immutable and compared ordinally.</summary>
     [TestMethod]
     public void NormalizedMetadataIsAnImmutableOrdinalSnapshot()
     {
@@ -115,6 +127,10 @@ public class ComputedRegistrationTests
         CollectionAssert.AreEqual(new[] { "Value", "A", "Other", "value", "A" }, model.Names);
     }
 
+    #endregion
+
+    #region Type Initialization
+
     private class LazyBase : Model
     {
         public static readonly ComputedProperty DoubleProperty =
@@ -131,6 +147,7 @@ public class ComputedRegistrationTests
         public string Label => $"Total {Double}";
     }
 
+    /// <summary>Checks that a derived lookup initializes dependency declarations on the base type.</summary>
     [TestMethod]
     public void DerivedStoredHitStillInitializesBaseDependencies()
     {
@@ -145,6 +162,7 @@ public class ComputedRegistrationTests
             ObservableProperty.RegisterComputed<Manual>(["External"]);
     }
 
+    /// <summary>Checks that a manual first notification initializes the model and broadcasts once.</summary>
     [TestMethod]
     public void FirstManualNotificationInitializesStaticFieldsAndBroadcastsOnce()
     {
@@ -160,6 +178,7 @@ public class ComputedRegistrationTests
             ObservableProperty.RegisterComputed<InvalidInitializer>(["A"], "A");
     }
 
+    /// <summary>Checks that type initialization retains the original registration exception.</summary>
     [TestMethod]
     public void InvalidStaticRegistrationPreservesInnerError()
     {
@@ -167,8 +186,13 @@ public class ComputedRegistrationTests
         Assert.IsInstanceOfType<ArgumentException>(error.InnerException);
     }
 
+    #endregion
+
+    #region Dispatch Plans
+
     private sealed class Cycle;
 
+    /// <summary>Checks that a late cycle blocks only writes that can reach it.</summary>
     [TestMethod]
     public void LateInheritedCycleFailsBeforeChangingOnlyForReachableSources()
     {
@@ -189,6 +213,7 @@ public class ComputedRegistrationTests
 
     private sealed class Ordering;
 
+    /// <summary>Checks stable reverse postorder for shared paths registered in different orders.</summary>
     [TestMethod]
     public void ReversePostorderIsStableAcrossRegistrationOrderAndOverlappingPaths()
     {
@@ -204,6 +229,7 @@ public class ComputedRegistrationTests
 
     private sealed class Concurrent;
 
+    /// <summary>Checks that a late base registration affects the next dispatch without altering the current one.</summary>
     [TestMethod]
     public async Task InFlightNotificationKeepsItsPlanAndNextWriteSeesLateBaseRegistration()
     {
@@ -239,4 +265,6 @@ public class ComputedRegistrationTests
         }
         CollectionAssert.AreEqual(new[] { "Value", "Value", "A", "B" }, await writer);
     }
+
+    #endregion
 }

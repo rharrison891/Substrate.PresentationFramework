@@ -12,8 +12,10 @@ using Substrate.Core.Services;
 using Substrate.PresentationFramework.Animation;
 using Substrate.PresentationFramework.Controls;
 using Substrate.PresentationFramework.Themes;
-using P=Substrate.PresentationFramework.Properties.Property;
+using P = Substrate.PresentationFramework.Properties.Property;
+
 namespace Substrate.WpfTests;
+
 internal static partial class Program
 {
     private static readonly TimeSpan TestTimeout = TimeSpan.FromSeconds(60);
@@ -30,7 +32,9 @@ internal static partial class Program
         bool desktop = args.Length == 1;
         using var process = Process.GetCurrentProcess();
         Console.WriteLine($"WPF suite: {(desktop ? "CI and desktop" : "CI")} (user interactive: {Environment.UserInteractive}, session: {process.SessionId})");
-        var app=new Application { ShutdownMode=ShutdownMode.OnExplicitShutdown }; var failed=0; var count=0;
+        var app = new Application { ShutdownMode = ShutdownMode.OnExplicitShutdown };
+        var failed = 0;
+        var count = 0;
         void Test(string name, Action test, bool requiresDesktop = false)
         {
             if (requiresDesktop && !desktop)
@@ -58,7 +62,10 @@ internal static partial class Program
             }, null, TestTimeout, Timeout.InfiniteTimeSpan);
 
             Exception? failure = null;
-            try { test(); }
+            try
+            {
+                test();
+            }
             catch (Exception exception) { failure = exception; }
 
             lock (completionLock)
@@ -75,45 +82,113 @@ internal static partial class Program
                 Console.WriteLine($"FAIL {name} ({elapsed.Elapsed.TotalSeconds:F3}s): {failure}");
             }
         }
-        Test("Native DP defaults, access, callback, coercion, validation, inheritance and clear",()=>{
-            var p=new DerivedProbe(); Assert(p.Number==3); p.Number=7; Assert(p.Number==7 && p.LastOld==3 && p.LastNew==7);
-            p.Number=40; Assert(p.Number==10); try { p.Number=-1; throw new Exception("Validation ignored"); } catch(ArgumentException) { }
-            p.ClearNumber(); Assert(p.Number==3); Assert(P.Resolve(typeof(DerivedProbe),"Number")==Probe.NumberProperty);
+
+        #region Dependency Properties and Commands
+
+        Test("Native DP defaults, access, callback, coercion, validation, inheritance and clear", () =>
+        {
+            var p = new DerivedProbe();
+            Assert(p.Number == 3);
+            p.Number = 7;
+            Assert(p.Number == 7 && p.LastOld == 3 && p.LastNew == 7);
+            p.Number = 40;
+            Assert(p.Number == 10);
+            try
+            {
+                p.Number = -1;
+                throw new Exception("Validation ignored");
+            }
+            catch (ArgumentException) { }
+            p.ClearNumber();
+            Assert(p.Number == 3);
+            Assert(P.Resolve(typeof(DerivedProbe), "Number") == Probe.NumberProperty);
         });
-        Test("Read-only keys and controlled owner updates",()=>{
-            var p=new Probe(); p.UpdateCount(8); Assert(p.Count==8 && Probe.CountProperty.ReadOnly);
-            try { p.SetValue(Probe.CountProperty,9); throw new Exception("Read-only DP accepts public write"); } catch(InvalidOperationException) { }
+        Test("Read-only keys and controlled owner updates", () =>
+        {
+            var p = new Probe();
+            p.UpdateCount(8);
+            Assert(p.Count == 8 && Probe.CountProperty.ReadOnly);
+            try
+            {
+                p.SetValue(Probe.CountProperty, 9);
+                throw new Exception("Read-only DP accepts public write");
+            }
+            catch (InvalidOperationException) { }
         });
         Test("Optional Binding Explorer registration", VerifyBindingRegistration);
         Test("Computed collection predicate switches conditional content", VerifyCollectionPredicate);
         Test("Binding Explorer discovery, updates and lifetime", VerifyBindings, requiresDesktop: true);
         Test("Logs tool registration, filters and shared history", VerifyLogs);
-        Test("Native two-way bindings and SetCurrentValue preservation",()=>{
-            var model=new Model { Number=5 }; var p=new Probe();
-            BindingOperations.SetBinding(p,Probe.NumberProperty,new Binding(nameof(Model.Number)) { Source=model,Mode=BindingMode.TwoWay,UpdateSourceTrigger=UpdateSourceTrigger.PropertyChanged });
-            Assert(p.Number==5); p.SetCurrentNumber(6); Assert(BindingOperations.IsDataBound(p,Probe.NumberProperty) && model.Number==6);
-            model.Number=8; Assert(p.Number==8);
+        Test("Native two-way bindings and SetCurrentValue preservation", () =>
+        {
+            var model = new Model { Number = 5 };
+            var p = new Probe();
+            BindingOperations.SetBinding(p, Probe.NumberProperty, new Binding(nameof(Model.Number)) { Source = model, Mode = BindingMode.TwoWay, UpdateSourceTrigger = UpdateSourceTrigger.PropertyChanged });
+            Assert(p.Number == 5);
+            p.SetCurrentNumber(6);
+            Assert(BindingOperations.IsDataBound(p, Probe.NumberProperty) && model.Number == 6);
+            model.Number = 8;
+            Assert(p.Number == 8);
         });
-        Test("Style setters and triggers use native precedence",()=>{
-            var p=new Probe(); var style=new Style(typeof(Probe)); style.Setters.Add(new Setter(Probe.NumberProperty,4));
-            var trigger=new Trigger { Property=UIElement.IsEnabledProperty,Value=false }; trigger.Setters.Add(new Setter(Probe.NumberProperty,9)); style.Triggers.Add(trigger);
-            p.Style=style; Assert(p.Number==4); p.IsEnabled=false; Assert(p.Number==9); p.Number=2; Assert(p.Number==2);
+        Test("Style setters and triggers use native precedence", () =>
+        {
+            var p = new Probe();
+            var style = new Style(typeof(Probe));
+            style.Setters.Add(new Setter(Probe.NumberProperty, 4));
+            var trigger = new Trigger { Property = UIElement.IsEnabledProperty, Value = false };
+            trigger.Setters.Add(new Setter(Probe.NumberProperty, 9));
+            style.Triggers.Add(trigger);
+            p.Style = style;
+            Assert(p.Number == 4);
+            p.IsEnabled = false;
+            Assert(p.Number == 9);
+            p.Number = 2;
+            Assert(p.Number == 2);
         });
-        Test("Native animation uses WPF storage",()=>{
-            var p=new Probe(); p.BeginAnimation(Probe.LevelProperty,new DoubleAnimation(2,8,TimeSpan.FromSeconds(1)) { FillBehavior=FillBehavior.HoldEnd });
-            var clock=new DoubleAnimation(2,8,TimeSpan.FromSeconds(1)).CreateClock(); p.ApplyAnimationClock(Probe.LevelProperty,clock);
-            clock.Controller!.SeekAlignedToLastTick(TimeSpan.FromMilliseconds(500),TimeSeekOrigin.BeginTime);
-            Assert(Math.Abs(p.Level-5)<0.1); p.BeginAnimation(Probe.LevelProperty,null); Assert(p.Level==2);
+        Test("Native animation uses WPF storage", () =>
+        {
+            var p = new Probe();
+            p.BeginAnimation(Probe.LevelProperty, new DoubleAnimation(2, 8, TimeSpan.FromSeconds(1)) { FillBehavior = FillBehavior.HoldEnd });
+            var clock = new DoubleAnimation(2, 8, TimeSpan.FromSeconds(1)).CreateClock();
+            p.ApplyAnimationClock(Probe.LevelProperty, clock);
+            clock.Controller!.SeekAlignedToLastTick(TimeSpan.FromMilliseconds(500), TimeSeekOrigin.BeginTime);
+            Assert(Math.Abs(p.Level - 5) < 0.1);
+            p.BeginAnimation(Probe.LevelProperty, null);
+            Assert(p.Level == 2);
         });
-        Test("Event commands preserve native events, CanExecute, replacement and explicit null",()=>{
-            var button=new SubstrateButton(); var events=0; var first=new Command(); var second=new Command(); button.Click+=(_,_)=>events++;
-            button.ClickCommand=first; button.RaiseEvent(new RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent)); Assert(events==1 && first.Count==1 && first.Last is RoutedEventArgs);
-            button.ClickCommandParameter=null; button.RaiseEvent(new RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent)); Assert(first.Last==null);
-            button.ClickCommand=second; second.Allow=false; button.RaiseEvent(new RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent)); Assert(first.Count==2 && second.Count==0);
-            second.Allow=true; button.ClickCommandParameter="test"; button.RaiseEvent(new RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent)); Assert(second.Count==1 && Equals(second.Last,"test"));
-            button.ClickCommand=null; button.RaiseEvent(new RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent)); Assert(second.Count==1 && events==5);
-            var box=new SubstrateTextBox { TextChangedCommand=first }; box.Text="search"; Assert(first.Count>2 && first.Last is TextChangedEventArgs);
+        Test("Event commands preserve native events, CanExecute, replacement and explicit null", () =>
+        {
+            var button = new SubstrateButton();
+            var events = 0;
+            var first = new Command();
+            var second = new Command();
+            button.Click += (_, _) => events++;
+            button.ClickCommand = first;
+            button.RaiseEvent(new RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent));
+            Assert(events == 1 && first.Count == 1 && first.Last is RoutedEventArgs);
+            button.ClickCommandParameter = null;
+            button.RaiseEvent(new RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent));
+            Assert(first.Last == null);
+            button.ClickCommand = second;
+            second.Allow = false;
+            button.RaiseEvent(new RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent));
+            Assert(first.Count == 2 && second.Count == 0);
+            second.Allow = true;
+            button.ClickCommandParameter = "test";
+            button.RaiseEvent(new RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent));
+            Assert(second.Count == 1 && Equals(second.Last, "test"));
+            button.ClickCommand = null;
+            button.RaiseEvent(new RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent));
+            Assert(second.Count == 1 && events == 5);
+            var box = new SubstrateTextBox { TextChangedCommand = first };
+            box.Text = "search";
+            Assert(first.Count > 2 && first.Last is TextChangedEventArgs);
         });
+
+        #endregion
+
+        #region Control Templates and Editing
+
         Test("Automatic Generic.xaml templates without an application palette", () => VerifyAutomaticTemplates(app, showWindow: false));
         Test("Automatic Generic.xaml templates in a shown window without an application palette",
             () => VerifyAutomaticTemplates(app, showWindow: true), requiresDesktop: true);
@@ -155,6 +230,11 @@ internal static partial class Program
         Test("Expander preserves directional placement and automation", VerifyExpander);
         Test("Deferred ModernTextBox commits preserve the source binding", VerifyDeferredBinding);
         Test("ModernTextBox keyboard traversal and editing", VerifyModernTextBoxFocus, requiresDesktop: true);
+
+        #endregion
+
+        #region Window Overlays and Navigation
+
         Test("A window detaches overlays on template replacement and close", VerifyOverlayLifecycle);
         Test("Scoped windows and developer consoles are independent", () => VerifyWindowScopes(desktop: false));
         Test("F12 developer console toggling is scoped to its own window",
@@ -175,7 +255,9 @@ internal static partial class Program
             // Native Loaded/Unloaded delivery needs a presentation source.
             using var source = new HwndSource(new HwndSourceParameters("Navigation lifecycle")
             {
-                Width = 400, Height = 300, WindowStyle = 0
+                Width = 400,
+                Height = 300,
+                WindowStyle = 0
             });
             try
             {
@@ -227,6 +309,11 @@ internal static partial class Program
             finally { source.RootVisual = null; }
         });
         Test("Navigation templates use the nearest WPF resource", VerifyTemplateScope, requiresDesktop: true);
+
+        #endregion
+
+        #region Animations and Themes
+
         Test("Animation cancellation, reversal, completion and bindings", VerifyAnimationLifetime);
         Test("All palettes load and update existing controls at runtime", () =>
         {
@@ -261,7 +348,12 @@ internal static partial class Program
             finally { window.Close(); }
         });
         Test("Selected item secondary text and popup theme changes", VerifyPaletteContrast, requiresDesktop: true);
-        app.Shutdown(); Console.WriteLine($"{count-failed}/{count} Windows WPF tests passed."); return failed==0?0:1;
+
+        #endregion
+
+        app.Shutdown();
+        Console.WriteLine($"{count - failed}/{count} Windows WPF tests passed.");
+        return failed == 0 ? 0 : 1;
     }
 
     private static void VerifyModernTextBoxFocus()
@@ -312,7 +404,9 @@ internal static partial class Program
             window.UpdateLayout();
             var host = (ScrollViewer)editor.Template.FindName("PART_ContentHost", editor);
             host.RaiseEvent(new MouseButtonEventArgs(Mouse.PrimaryDevice, 0, MouseButton.Left)
-                { RoutedEvent = Mouse.PreviewMouseDownEvent });
+            {
+                RoutedEvent = Mouse.PreviewMouseDownEvent
+            });
             Assert(editor.IsKeyboardFocused && editor.SelectedText == editor.Text);
             foreach (var name in new[] { "LeadingAction", "TrailingAction" })
             {
@@ -320,7 +414,10 @@ internal static partial class Program
                 Move(FocusNavigationDirection.Next, button);
                 foreach (var keyEvent in new[] { Keyboard.KeyDownEvent, Keyboard.KeyUpEvent })
                     button.RaiseEvent(new KeyEventArgs(Keyboard.PrimaryDevice, PresentationSource.FromVisual(button),
-                        0, Key.Space) { RoutedEvent = keyEvent });
+                        0, Key.Space)
+                    {
+                        RoutedEvent = keyEvent
+                    });
                 Assert(button.Command is Command { Count: 1 }, name);
             }
             Move(FocusNavigationDirection.Next, boxes[3]);
@@ -338,8 +435,14 @@ internal static partial class Program
     private static void VerifyWindowInset()
     {
         var padding = new Thickness(2, 3, 4, 5);
-        var window = new SubstrateWindow { Width = 480, Height = 320, ShowInTaskbar = false,
-            Padding = padding, Content = new Button() };
+        var window = new SubstrateWindow
+        {
+            Width = 480,
+            Height = 320,
+            ShowInTaskbar = false,
+            Padding = padding,
+            Content = new Button()
+        };
         try
         {
             window.Show();
@@ -398,7 +501,9 @@ internal static partial class Program
         TraceStep("Construct SubstrateWindow");
         var window = new SubstrateWindow
         {
-            Width = 400, Height = 500, ShowInTaskbar = false
+            Width = 400,
+            Height = 500,
+            ShowInTaskbar = false
         };
         try
         {
@@ -501,32 +606,64 @@ internal static partial class Program
         return create();
     }
 }
+
 internal class Probe : SubstrateButton
 {
-    public static readonly DependencyProperty InheritedProperty=P.Register<int,Probe>(flags:FrameworkPropertyMetadataOptions.Inherits);
-    public static readonly DependencyProperty NumberProperty=P.Register<int,Probe>(3,callbacks:PropertyCallbacks.Changed|PropertyCallbacks.Coerce|PropertyCallbacks.Validate,flags:FrameworkPropertyMetadataOptions.BindsTwoWayByDefault);
-    private static readonly DependencyPropertyKey CountPropertyKey=P.RegisterReadOnly<int,Probe>();
-    public static readonly DependencyProperty CountProperty=CountPropertyKey.DependencyProperty;
-    public static readonly DependencyProperty LevelProperty=P.Register<double,Probe>(2);
-    public int Number { get=>Get<int>(); set=>Set(value); }
-    public int Count=>Get<int>();
-    public double Level { get=>Get<double>(); set=>Set(value); }
-    public int LastOld,LastNew;
-    private void OnNumberChanged(int oldValue,int newValue) { LastOld=oldValue; LastNew=newValue; }
-    private int OnNumberCoerce(int value)=>Math.Min(value,10);
-    private static bool OnNumberValidate(int value)=>value>=0;
-    public void UpdateCount(int count)=>SetReadOnly(CountPropertyKey,count);
-    public void SetCurrentNumber(int number)=>SetCurrent(number,nameof(Number));
-    public void ClearNumber()=>ClearProperty(nameof(Number));
-}
-internal sealed class DerivedProbe : Probe { }
-internal sealed class Model : SubstrateObject { public int Number { get=>Get<int>(); set=>Set(value); } }
-internal sealed class Command : ICommand
-{
-    public bool Allow=true; public int Count; public object? Last;
-    public bool CanExecute(object? p)=>Allow;
-    public void Execute(object? p) { Count++; Last=p; }
-    public event EventHandler? CanExecuteChanged { add {} remove {} }
+    public static readonly DependencyProperty InheritedProperty = P.Register<int, Probe>(flags: FrameworkPropertyMetadataOptions.Inherits);
+    public static readonly DependencyProperty NumberProperty = P.Register<int, Probe>(3, callbacks: PropertyCallbacks.Changed | PropertyCallbacks.Coerce | PropertyCallbacks.Validate, flags: FrameworkPropertyMetadataOptions.BindsTwoWayByDefault);
+    private static readonly DependencyPropertyKey CountPropertyKey = P.RegisterReadOnly<int, Probe>();
+    public static readonly DependencyProperty CountProperty = CountPropertyKey.DependencyProperty;
+    public static readonly DependencyProperty LevelProperty = P.Register<double, Probe>(2);
+    public int Number
+    {
+        get => Get<int>(); set => Set(value);
+    }
+
+    public int Count => Get<int>();
+    public double Level
+    {
+        get => Get<double>(); set => Set(value);
+    }
+
+    public int LastOld, LastNew;
+    private void OnNumberChanged(int oldValue, int newValue)
+    {
+        LastOld = oldValue;
+        LastNew = newValue;
+    }
+
+    private int OnNumberCoerce(int value) => Math.Min(value, 10);
+    private static bool OnNumberValidate(int value) => value >= 0;
+    public void UpdateCount(int count) => SetReadOnly(CountPropertyKey, count);
+    public void SetCurrentNumber(int number) => SetCurrent(number, nameof(Number));
+    public void ClearNumber() => ClearProperty(nameof(Number));
 }
 
-internal sealed class NavigationProbe : SubstrateViewModel { }
+internal sealed class DerivedProbe : Probe
+{
+}
+
+internal sealed class Model : SubstrateObject
+{
+    public int Number
+    {
+        get => Get<int>(); set => Set(value);
+    }
+}
+
+internal sealed class Command : ICommand
+{
+    public bool Allow = true; public int Count; public object? Last;
+    public bool CanExecute(object? p) => Allow;
+    public void Execute(object? p)
+    {
+        Count++;
+        Last = p;
+    }
+
+    public event EventHandler? CanExecuteChanged { add { } remove { } }
+}
+
+internal sealed class NavigationProbe : SubstrateViewModel
+{
+}

@@ -24,6 +24,7 @@ namespace Substrate.Logging
             }
         }
 
+        /// <summary>Appends an entry before notifying subscribers outside the collection lock.</summary>
         public void Publish(LogEntry entry)
         {
             lock (_lock)
@@ -34,6 +35,7 @@ namespace Substrate.Logging
             EntryPublished?.Invoke(entry);
         }
 
+        /// <summary>Removes all stored entries without disconnecting subscribers.</summary>
         public void Clear()
         {
             lock (_lock)
@@ -42,5 +44,4 @@ namespace Substrate.Logging
             }
         }
     }
-
 }

@@ -145,7 +145,8 @@ internal static partial class Program
             var timeout = new DispatcherTimer { Interval = TimeSpan.FromSeconds(2) };
             timeout.Tick += (_, _) => frame.Continue = false;
             timeout.Start();
-            try { Dispatcher.PushFrame(frame); }
+            try
+            { Dispatcher.PushFrame(frame); }
             finally { timeout.Stop(); }
             view.Query.Text = "changed";
             Assert(view.Results.Items.Cast<BindingRow>().Any(r => r.SourceValue == "changed" && r.TargetValue == "changed"));

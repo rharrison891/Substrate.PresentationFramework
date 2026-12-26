@@ -71,8 +71,10 @@ internal static partial class Program
                 var shell = new object();
                 var host = new SubstrateNavigationHost { NavigationService = service, Transition = NavigationTransition.None };
                 var window = new SubstrateWindow { ShowInTaskbar = false, Width = 400, Height = 250, Content = host, DataContext = shell };
-                if (scope != "app") window.Resources.Add(key, View("window"));
-                if (scope == "host") host.Resources.Add(key, View("host"));
+                if (scope != "app")
+                    window.Resources.Add(key, View("window"));
+                if (scope == "host")
+                    host.Resources.Add(key, View("host"));
                 try
                 {
                     window.Show();
@@ -116,7 +118,8 @@ internal static partial class Program
         var dispatcher = Dispatcher.CurrentDispatcher;
         _ = operation.ContinueWith(_ => dispatcher.BeginInvoke(new Action(() => frame.Continue = false)), TaskScheduler.Default);
         Dispatcher.PushFrame(frame);
-        if (!operation.IsCanceled) operation.GetAwaiter().GetResult();
+        if (!operation.IsCanceled)
+            operation.GetAwaiter().GetResult();
     }
 
     private sealed class OpacityModel : SubstrateObject
