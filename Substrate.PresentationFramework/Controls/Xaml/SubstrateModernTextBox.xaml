@@ -142,6 +142,7 @@
                                       DockPanel.Dock="Left"
                                       Margin="3,0">
                                     <s:IconBlock x:Name="LeadingDisplay"
+                                                 Focusable="False"
                                                  Visibility="Collapsed"
                                                  Icon="{TemplateBinding LeadingIcon}"
                                                  FontSize="{TemplateBinding IconSize}"
@@ -150,11 +151,13 @@
                                                  Margin="4,0"
                                                  IsHitTestVisible="False" />
                                     <Button x:Name="LeadingAction"
+                                            Focusable="True"
                                             Style="{StaticResource ModernTextBoxAction}"
                                             AutomationProperties.Name="Leading action"
                                             Command="{TemplateBinding LeadingCommand}"
                                             CommandParameter="{TemplateBinding LeadingCommandParameter}">
                                         <s:IconBlock Icon="{TemplateBinding LeadingIcon}"
+                                                     Focusable="False"
                                                      FontSize="{TemplateBinding IconSize}" />
                                     </Button>
                                 </Grid>
@@ -162,6 +165,7 @@
                                       DockPanel.Dock="Right"
                                       Margin="3,0">
                                     <s:IconBlock x:Name="TrailingDisplay"
+                                                 Focusable="False"
                                                  Visibility="Collapsed"
                                                  Icon="{TemplateBinding TrailingIcon}"
                                                  FontSize="{TemplateBinding IconSize}"
@@ -170,11 +174,13 @@
                                                  Margin="4,0"
                                                  IsHitTestVisible="False" />
                                     <Button x:Name="TrailingAction"
+                                            Focusable="True"
                                             Style="{StaticResource ModernTextBoxAction}"
                                             AutomationProperties.Name="Trailing action"
                                             Command="{TemplateBinding TrailingCommand}"
                                             CommandParameter="{TemplateBinding TrailingCommandParameter}">
                                         <s:IconBlock Icon="{TemplateBinding TrailingIcon}"
+                                                     Focusable="False"
                                                      FontSize="{TemplateBinding IconSize}" />
                                     </Button>
                                 </Grid>

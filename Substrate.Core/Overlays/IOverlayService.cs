@@ -24,9 +24,31 @@ public interface IOverlayService
 
     event EventHandler<ToastRequest>? ToastRequested;
 
+    event EventHandler<InfoBarRequest>? InfoBarRequested;
+    event EventHandler? InfoBarHideRequested;
+    event EventHandler<DialogRequest>? DialogRequested;
+
     void ShowToast(
         string message,
         NotificationSeverity severity = NotificationSeverity.Information,
         string title = "",
         TimeSpan? duration = null);
+
+    void ShowInfoBar(
+        string message,
+        NotificationSeverity severity = NotificationSeverity.Information,
+        string title = "");
+
+    void HideInfoBar();
+
+    Task<DialogResult> ShowDialogAsync(
+        string message,
+        string title = "",
+        DialogButtons buttons = DialogButtons.OK,
+        NotificationSeverity severity = NotificationSeverity.None);
+
+    Task<string?> ShowPromptAsync(
+        string message,
+        string title = "",
+        string initialValue = "");
 }

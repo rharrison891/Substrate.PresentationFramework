@@ -23,27 +23,51 @@
                                 <ColumnDefinition Width="Auto" />
                                 <ColumnDefinition Width="*" />
                             </Grid.ColumnDefinitions>
-                            <Border x:Name="Box"
-                                    Width="18"
-                                    Height="18"
-                                    VerticalAlignment="Center"
-                                    CornerRadius="{Binding Path=(s:SubstrateCheckBox.CornerRadius), RelativeSource={RelativeSource TemplatedParent}}"
-                                    Background="{TemplateBinding Background}"
-                                    BorderBrush="{TemplateBinding BorderBrush}"
-                                    BorderThickness="{TemplateBinding BorderThickness}">
-                                <Grid>
-                                    <Path x:Name="Mark"
-                                          Data="M 3,8 L 7,12 L 14,4"
-                                          Stroke="{DynamicResource Substrate.Brush.SelectionForeground}"
-                                          StrokeThickness="2"
-                                          Visibility="Collapsed" />
-                                    <Border x:Name="Mixed"
-                                            Width="9"
-                                            Height="2"
-                                            Background="{DynamicResource Substrate.Brush.SelectionForeground}"
-                                            Visibility="Collapsed" />
-                                </Grid>
-                            </Border>
+                            <Grid Width="18"
+                                  Height="18"
+                                  VerticalAlignment="Center">
+
+                                <Border x:Name="Box"
+                                        CornerRadius="{Binding Path=(s:SubstrateCheckBox.CornerRadius),
+                RelativeSource={RelativeSource TemplatedParent}}"
+                                        Background="{TemplateBinding Background}"
+                                        BorderBrush="{TemplateBinding BorderBrush}"
+                                        BorderThickness="{TemplateBinding BorderThickness}" />
+
+                                <Path x:Name="Mark"
+                                      Width="14"
+                                      Height="12"
+                                      Data="M 1,5 L 5,9 L 12,1"
+                                      Stretch="Uniform"
+                                      Stroke="{DynamicResource Substrate.Brush.SelectionForeground}"
+                                      StrokeThickness="2"
+                                      StrokeStartLineCap="Round"
+                                      StrokeEndLineCap="Round"
+                                      StrokeLineJoin="Round"
+                                      StrokeDashArray="10,10"
+                                      StrokeDashOffset="10"
+                                      HorizontalAlignment="Center"
+                                      VerticalAlignment="Center"
+                                      IsHitTestVisible="False"
+                                      Visibility="Collapsed" />
+
+                                <Border x:Name="Mixed"
+                                        Width="9"
+                                        Height="2"
+                                        CornerRadius="1"
+                                        HorizontalAlignment="Center"
+                                        VerticalAlignment="Center"
+                                        Background="{DynamicResource Substrate.Brush.SelectionForeground}"
+                                        Visibility="Collapsed" />
+
+                                <Border x:Name="FocusRing"
+                                        CornerRadius="{Binding CornerRadius, ElementName=Box}"
+                                        BorderBrush="{DynamicResource Substrate.Brush.Focus}"
+                                        BorderThickness="2"
+                                        IsHitTestVisible="False"
+                                        Visibility="Collapsed" />
+
+                            </Grid>
                             <ContentPresenter Grid.Column="1"
                                               Margin="8,0,0,0"
                                               HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
@@ -54,12 +78,31 @@
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsChecked"
                                  Value="True">
+
                             <Setter TargetName="Box"
                                     Property="Background"
                                     Value="{DynamicResource Substrate.Brush.Selection}" />
+
                             <Setter TargetName="Mark"
                                     Property="Visibility"
                                     Value="Visible" />
+
+                            <Trigger.EnterActions>
+                                <BeginStoryboard Name="CheckAnimation">
+                                    <Storyboard>
+                                        <DoubleAnimation Storyboard.TargetName="Mark"
+                                                         Storyboard.TargetProperty="StrokeDashOffset"
+                                                         From="10"
+                                                         To="0"
+                                                         Duration="0:0:0.18" />
+                                    </Storyboard>
+                                </BeginStoryboard>
+                            </Trigger.EnterActions>
+
+                            <Trigger.ExitActions>
+                                <RemoveStoryboard BeginStoryboardName="CheckAnimation" />
+                            </Trigger.ExitActions>
+
                         </Trigger>
                         <Trigger Property="IsChecked"
                                  Value="{x:Null}">
@@ -81,12 +124,9 @@
                         </Trigger>
                         <Trigger Property="IsKeyboardFocused"
                                  Value="True">
-                            <Setter TargetName="Box"
-                                    Property="BorderBrush"
-                                    Value="{DynamicResource Substrate.Brush.Focus}" />
-                            <Setter TargetName="Box"
-                                    Property="BorderThickness"
-                                    Value="2" />
+                            <Setter TargetName="FocusRing"
+                                    Property="Visibility"
+                                    Value="Visible" />
                         </Trigger>
                         <Trigger Property="IsEnabled"
                                  Value="False">

@@ -4,7 +4,9 @@ using Substrate.PresentationFramework.Properties;
 using System.Collections.ObjectModel;
 using System.Collections.Specialized;
 using System.Windows;
+using System.Windows.Controls;
 using System.Windows.Input;
+using System.Windows.Threading;
 
 
 namespace Substrate.PresentationFramework.Controls;
@@ -15,13 +17,25 @@ namespace Substrate.PresentationFramework.Controls;
 /// </summary>
 
 [TemplatePart(Name = "PART_OverlayPresenter", Type = typeof(SubstrateOverlayPresenter))]
+[TemplatePart(Name = "PART_InfoBarHost", Type = typeof(SubstrateInfoBar))]
+[TemplatePart(Name = "PART_ModalLayer", Type = typeof(Grid))]
+[TemplatePart(Name = "PART_ModalPresenter", Type = typeof(SubstrateOverlayPresenter))]
 public partial class SubstrateWindow
 {
 	#region Overlay Infrastructure
 
 	private const string PartOverlayPresenter = "PART_OverlayPresenter";
+    private IOverlayService? _infoBarSubscription;
+    private IOverlayService? _dialogSubscription;
 
-	private SubstrateOverlayPresenter? _overlayPresenter;
+    private SubstrateDialog? _activeDialog;
+    private DialogRequest? _activeDialogRequest;
+
+    private Grid? _modalLayer;
+    private SubstrateOverlayPresenter? _modalPresenter;
+
+    private WeakReference<UIElement>? _beforeDialog;
+    private SubstrateOverlayPresenter? _overlayPresenter;
     private WeakReference<UIElement>? _beforeConsole;
 
     public ObservableCollection<SubstrateDockableControl> OverlayItems { get; } = [];
@@ -148,6 +162,8 @@ public partial class SubstrateWindow
         OverlayService = service;
 
         AttachToastService();
+        AttachInfoBarService();
+        AttachDialogService();
 
         if (_overlayPresenter is not null)
             _overlayPresenter.OverlayService = service;
@@ -184,6 +200,78 @@ public partial class SubstrateWindow
     {
         if (overlay is SubstrateDockableControl control)
             OverlayItems.Remove(control);
+    }
+
+    #endregion
+
+    #region InfoBar Notifications
+
+    private void AttachInfoBarService()
+    {
+        DetachInfoBarService();
+
+        if (GetTemplateChild("PART_InfoBarHost")
+            is not SubstrateInfoBar)
+            return;
+
+        _infoBarSubscription = OverlayService;
+
+        _infoBarSubscription.InfoBarRequested += OnInfoBarRequested;
+        _infoBarSubscription.InfoBarHideRequested += OnInfoBarHideRequested;
+    }
+
+    private void DetachInfoBarService()
+    {
+        if (_infoBarSubscription is not null)
+        {
+            _infoBarSubscription.InfoBarRequested -= OnInfoBarRequested;
+            _infoBarSubscription.InfoBarHideRequested -= OnInfoBarHideRequested;
+        }
+
+        _infoBarSubscription = null;
+    }
+
+    private void OnInfoBarRequested(object? sender, InfoBarRequest e)
+    {
+        if (!Dispatcher.CheckAccess())
+        {
+            Dispatcher.InvokeAsync(() =>
+                OnInfoBarRequested(sender, e));
+
+            return;
+        }
+
+        if (!ReferenceEquals(sender, _infoBarSubscription))
+            return;
+
+        if (GetTemplateChild("PART_InfoBarHost")
+            is not SubstrateInfoBar host)
+            return;
+
+        host.SetCurrentValue(SubstrateInfoBar.TitleProperty, e.Title);
+        host.SetCurrentValue(SubstrateInfoBar.SeverityProperty, e.Severity);
+        host.SetCurrentValue(SubstrateInfoBar.ContentProperty, e.Message);
+        host.SetCurrentValue(SubstrateInfoBar.IsOpenProperty, true);
+    }
+
+    private void OnInfoBarHideRequested(object? sender, EventArgs e)
+    {
+        if (!Dispatcher.CheckAccess())
+        {
+            Dispatcher.InvokeAsync(() =>
+                OnInfoBarHideRequested(sender, e));
+
+            return;
+        }
+
+        if (!ReferenceEquals(sender, _infoBarSubscription))
+            return;
+
+        if (GetTemplateChild("PART_InfoBarHost")
+            is SubstrateInfoBar host)
+        {
+            host.SetCurrentValue(SubstrateInfoBar.IsOpenProperty, false);
+        }
     }
 
     #endregion
@@ -228,6 +316,195 @@ public partial class SubstrateWindow
 
     #endregion
 
+    #region Dialogs
+
+    private void AttachDialogService()
+    {
+        DetachDialogService();
+
+        _modalLayer =
+            GetTemplateChild("PART_ModalLayer") as Grid;
+
+        _modalPresenter =
+            GetTemplateChild("PART_ModalPresenter")
+                as SubstrateOverlayPresenter;
+
+        if (_modalLayer is null || _modalPresenter is null)
+            return;
+
+        _dialogSubscription = OverlayService;
+        _dialogSubscription.DialogRequested += OnDialogRequested;
+    }
+
+    private void DetachDialogService()
+    {
+        if (_dialogSubscription is not null)
+            _dialogSubscription.DialogRequested -= OnDialogRequested;
+
+        _dialogSubscription = null;
+
+        if (_activeDialog is not null)
+            FinishDialog(Core.Overlays.DialogResult.Cancel);
+
+        _modalLayer = null;
+        _modalPresenter = null;
+    }
+
+    private async void OnDialogRequested(
+    object? sender,
+    DialogRequest request)
+    {
+        try
+        {
+            if (Dispatcher.CheckAccess())
+            {
+                PresentDialog(sender, request);
+            }
+            else
+            {
+                await Dispatcher.InvokeAsync(() =>
+                    PresentDialog(sender, request));
+            }
+        }
+        catch (OperationCanceledException)
+        {
+            request.TryComplete(Core.Overlays.DialogResult.Cancel);
+        }
+        catch (Exception exception)
+        {
+            if (ReferenceEquals(_activeDialogRequest, request))
+            {
+                request.TryFail(exception);
+                FinishDialog(Core.Overlays.DialogResult.Cancel);
+            }
+            else
+            {
+                request.TryFail(exception);
+            }
+        }
+    }
+
+    private void PresentDialog(
+    object? sender,
+    DialogRequest request)
+    {
+        if (!ReferenceEquals(sender, _dialogSubscription) ||
+            _modalLayer is null ||
+            _modalPresenter is null ||
+            _activeDialog is not null)
+        {
+            request.TryComplete(Core.Overlays.DialogResult.None);
+            return;
+        }
+
+        if (Keyboard.FocusedElement is UIElement previous)
+            _beforeDialog = new(previous);
+
+        SubstrateDialog dialog;
+
+        if (request is PromptRequest prompt)
+        {
+            dialog = new SubstratePrompt
+            {
+                InputText = prompt.InitialValue
+            };
+        }
+        else
+        {
+            dialog = new SubstrateDialog();
+        }
+
+        dialog.Title = request.Title;
+        dialog.Content = request.Message;
+        dialog.Buttons = request.Buttons;
+        dialog.Severity = request.Severity;
+
+        _activeDialog = dialog;
+        _activeDialogRequest = request;
+
+        dialog.Completed += OnDialogCompleted;
+
+        _modalPresenter.AddOverlay(dialog);
+
+        _modalLayer.Visibility = Visibility.Visible;
+
+        dialog.Show();
+
+        _modalLayer.UpdateLayout();
+
+        var bounds = dialog.Bounds;
+
+        bounds.X = Math.Max(0,
+            (_modalPresenter.ActualWidth - bounds.Width) / 2);
+
+        bounds.Y = Math.Max(0,
+            (_modalPresenter.ActualHeight - bounds.Height) / 2);
+
+        dialog.Bounds = bounds;
+
+        Dispatcher.InvokeAsync(() =>
+        {
+            if (ReferenceEquals(_activeDialog, dialog))
+            {
+                dialog.MoveFocus(
+                    new TraversalRequest(
+                        FocusNavigationDirection.First));
+            }
+        }, DispatcherPriority.Input);
+    }
+    private void OnDialogCompleted(
+    object? sender,
+    DialogResult result)
+    {
+        if (ReferenceEquals(sender, _activeDialog))
+            FinishDialog(result);
+    }
+
+    private void FinishDialog(DialogResult result)
+    {
+        var dialog = _activeDialog;
+        var request = _activeDialogRequest;
+        var previous = _beforeDialog;
+
+        if (request is PromptRequest promptRequest &&
+            dialog is SubstratePrompt prompt)
+        {
+            promptRequest.Value = result == Core.Overlays.DialogResult.OK
+                ? prompt.InputText
+                : null;
+        }
+
+        _activeDialog = null;
+        _activeDialogRequest = null;
+        _beforeDialog = null;
+
+        if (dialog is not null)
+        {
+            dialog.Completed -= OnDialogCompleted;
+            _modalPresenter?.RemoveOverlay(dialog);
+        }
+
+        if (_modalLayer is not null)
+            _modalLayer.Visibility = Visibility.Collapsed;
+
+        Dispatcher.InvokeAsync(() =>
+        {
+            if (_activeDialog is null &&
+                IsActive &&
+                previous is not null &&
+                previous.TryGetTarget(out var target) &&
+                target.IsVisible &&
+                target.IsEnabled &&
+                GetWindow(target) == this)
+            {
+                target.Focus();
+            }
+        }, DispatcherPriority.Input);
+
+        request?.TryComplete(result);
+    }
+
+    #endregion
     private IOverlayService? _toastSubscription;
 
     partial void BeforeApplyTemplate() => DetachOverlayPresenter();
@@ -235,6 +512,9 @@ public partial class SubstrateWindow
 	private void DetachOverlayPresenter()
 	{
         DetachToastService();
+        DetachInfoBarService();
+        DetachDialogService();
+
         if (OverlayService.Get<IDeveloperConsole>() is { } console)
             console.VisibilityChanged -= RestoreConsoleFocus;
         _beforeConsole = null;
@@ -247,14 +527,29 @@ public partial class SubstrateWindow
     {
         ApplyOverlayTemplate();
         AttachToastService();
+        AttachInfoBarService();
+        AttachDialogService();
     }
 
     partial void AfterPreviewKeyDown(KeyEventArgs e)
 	{
 		if (e.Handled || e.IsRepeat)
 			return;
+        if (_activeDialog is not null)
+        {
+            if (e.Key == Key.Escape)
+            {
+                _activeDialog.Complete(Core.Overlays.DialogResult.Cancel);
+                e.Handled = true;
+            }
+            else if (e.Key == Key.F12)
+            {
+                e.Handled = true;
+            }
 
-		if (e.Key == Key.F12 && CanShowDevConsole)
+            return;
+        }
+        if (e.Key == Key.F12 && CanShowDevConsole)
 		{
 			if (OverlayService.Get<IDeveloperConsole>() is not { } console)
 				return;

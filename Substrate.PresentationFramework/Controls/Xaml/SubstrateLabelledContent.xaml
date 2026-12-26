@@ -4,6 +4,9 @@
 
     <Style TargetType="{x:Type s:SubstrateLabelledContent}">
 
+        <Setter Property="IsTabStop"
+                Value="False" />
+
         <Setter Property="LabelForeground"
                 Value="{Binding Foreground,
                         RelativeSource={RelativeSource Self}}" />

@@ -154,6 +154,7 @@ internal static partial class Program
         Test("ComboBox opens its native popup with themed item containers", VerifyComboBoxPopup, requiresDesktop: true);
         Test("Expander preserves directional placement and automation", VerifyExpander);
         Test("Deferred ModernTextBox commits preserve the source binding", VerifyDeferredBinding);
+        Test("ModernTextBox keyboard traversal and editing", VerifyModernTextBoxFocus, requiresDesktop: true);
         Test("A window detaches overlays on template replacement and close", VerifyOverlayLifecycle);
         Test("Scoped windows and developer consoles are independent", () => VerifyWindowScopes(desktop: false));
         Test("F12 developer console toggling is scoped to its own window",
@@ -261,6 +262,77 @@ internal static partial class Program
         });
         Test("Selected item secondary text and popup theme changes", VerifyPaletteContrast, requiresDesktop: true);
         app.Shutdown(); Console.WriteLine($"{count-failed}/{count} Windows WPF tests passed."); return failed==0?0:1;
+    }
+
+    private static void VerifyModernTextBoxFocus()
+    {
+        var before = new Button();
+        var after = new Button();
+        var icon = Substrate.PresentationFramework.Icons.IconFonts.Mdl2.Info;
+        var boxes = new SubstrateModernTextBox[]
+        {
+            new(),
+            new() { EditMode = ModernTextEditMode.Deferred, ShowEditButtons = true, ShowUndoRedoButtons = true },
+            new() { EditMode = ModernTextEditMode.Debounced, DebounceDelay = TimeSpan.FromMilliseconds(50),
+                LeadingIcon = icon, TrailingIcon = icon },
+            new() { InputMode = TextInputMode.Integer, ShowSpinButtons = true }
+        };
+        var panel = new StackPanel();
+        panel.Children.Add(before);
+        foreach (var box in boxes)
+        {
+            box.Text = "12";
+            box.SelectAllOnFocus = true;
+            box.ShowClearButton = true;
+            panel.Children.Add(new SubstrateLabelledContent { Label = "Value", Content = box });
+        }
+        panel.Children.Add(after);
+        var window = new Window { Content = panel, Width = 420, Height = 320, ShowInTaskbar = false };
+        try
+        {
+            window.Show();
+            window.Activate();
+            RunDispatcherThrough(DispatcherPriority.ApplicationIdle);
+            Assert(before.Focus());
+            foreach (var box in boxes)
+            {
+                Move(FocusNavigationDirection.Next, box);
+                Assert(box.SelectedText == "12");
+                box.SelectedText = "34";
+                Assert(box.Text == "34");
+            }
+            Move(FocusNavigationDirection.Next, after);
+            foreach (var box in boxes.Reverse())
+                Move(FocusNavigationDirection.Previous, box);
+            Move(FocusNavigationDirection.Previous, before);
+
+            var editor = boxes[2];
+            editor.LeadingCommand = new Command();
+            editor.TrailingCommand = new Command();
+            window.UpdateLayout();
+            var host = (ScrollViewer)editor.Template.FindName("PART_ContentHost", editor);
+            host.RaiseEvent(new MouseButtonEventArgs(Mouse.PrimaryDevice, 0, MouseButton.Left)
+                { RoutedEvent = Mouse.PreviewMouseDownEvent });
+            Assert(editor.IsKeyboardFocused && editor.SelectedText == editor.Text);
+            foreach (var name in new[] { "LeadingAction", "TrailingAction" })
+            {
+                var button = (Button)editor.Template.FindName(name, editor);
+                Move(FocusNavigationDirection.Next, button);
+                foreach (var keyEvent in new[] { Keyboard.KeyDownEvent, Keyboard.KeyUpEvent })
+                    button.RaiseEvent(new KeyEventArgs(Keyboard.PrimaryDevice, PresentationSource.FromVisual(button),
+                        0, Key.Space) { RoutedEvent = keyEvent });
+                Assert(button.Command is Command { Count: 1 }, name);
+            }
+            Move(FocusNavigationDirection.Next, boxes[3]);
+        }
+        finally { window.Close(); }
+
+        static void Move(FocusNavigationDirection direction, Control expected)
+        {
+            var current = (UIElement)Keyboard.FocusedElement;
+            Assert(current.MoveFocus(new TraversalRequest(direction)) && expected.IsKeyboardFocused,
+                $"{direction} from {current} expected {expected}, got {Keyboard.FocusedElement}.");
+        }
     }
 
     private static void VerifyWindowInset()

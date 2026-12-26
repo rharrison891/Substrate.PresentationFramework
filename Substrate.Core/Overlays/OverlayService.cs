@@ -21,6 +21,9 @@ public sealed class OverlayService : IOverlayService
 
     public event EventHandler? OverlaysChanged;
     public event EventHandler<ToastRequest>? ToastRequested;
+    public event EventHandler<InfoBarRequest>? InfoBarRequested;
+    public event EventHandler? InfoBarHideRequested;
+    public event EventHandler<DialogRequest>? DialogRequested;
 
     #endregion
 
@@ -141,6 +144,73 @@ public sealed class OverlayService : IOverlayService
         ToastRequested?.Invoke(
             this,
             new ToastRequest(message, severity, title, duration));
+    }
+
+    public void ShowInfoBar(
+        string message,
+        NotificationSeverity severity = NotificationSeverity.Information,
+        string title = "")
+    {
+        InfoBarRequested?.Invoke(
+            this,
+            new InfoBarRequest(message, severity, title));
+    }
+
+    public void HideInfoBar()
+    {
+        InfoBarHideRequested?.Invoke(this, EventArgs.Empty);
+    }
+    #endregion
+
+    #region Dialogs
+
+    public Task<DialogResult> ShowDialogAsync(
+    string message,
+    string title = "",
+    DialogButtons buttons = DialogButtons.OK,
+    NotificationSeverity severity = NotificationSeverity.None)
+    {
+        return RequestDialog(
+            new DialogRequest(message, title, buttons, severity));
+    }
+
+    public async Task<string?> ShowPromptAsync(
+        string message,
+        string title = "",
+        string initialValue = "")
+    {
+        var request = new PromptRequest(
+            message,
+            title,
+            initialValue);
+
+        var result = await RequestDialog(request);
+
+        return result == DialogResult.OK
+            ? request.Value
+            : null;
+    }
+
+    private Task<DialogResult> RequestDialog(DialogRequest request)
+    {
+        var handler = DialogRequested;
+
+        if (handler is null)
+        {
+            request.TryComplete(DialogResult.None);
+            return request.Completion;
+        }
+
+        try
+        {
+            handler.Invoke(this, request);
+        }
+        catch (Exception exception)
+        {
+            request.TryFail(exception);
+        }
+
+        return request.Completion;
     }
 
     #endregion

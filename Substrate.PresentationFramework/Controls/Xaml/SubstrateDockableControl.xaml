@@ -1,6 +1,7 @@
 ﻿<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-                    xmlns:s="clr-namespace:Substrate.PresentationFramework.Controls">
+                    xmlns:c="clr-namespace:Substrate.PresentationFramework.Controls"
+                    xmlns:o="clr-namespace:Substrate.Core.Overlays;assembly=Substrate.Core">
 
     <!-- Transparent interaction surface -->
     <Style x:Key="DockableThumbStyle"
@@ -20,7 +21,7 @@
     </Style>
 
     <!-- Dockable control -->
-    <Style TargetType="{x:Type s:SubstrateDockableControl}">
+    <Style TargetType="{x:Type c:SubstrateDockableControl}">
 
         <!-- Geometry -->
         <Setter Property="Canvas.Left"
@@ -63,7 +64,7 @@
 
         <Setter Property="Template">
             <Setter.Value>
-                <ControlTemplate TargetType="{x:Type s:SubstrateDockableControl}">
+                <ControlTemplate TargetType="{x:Type c:SubstrateDockableControl}">
 
                     <Grid>
 
@@ -104,13 +105,13 @@
                                                Grid.Column="0"
                                                Cursor="SizeAll"
                                                Style="{StaticResource DockableThumbStyle}" />
-                                        <s:SubstrateButton x:Name="PART_Maximize"
+                                        <c:SubstrateButton x:Name="PART_Maximize"
                                                            Grid.Column="1"
                                                            Content="□"
                                                            Width="28"
                                                            Margin="4"
                                                            Padding="0" />
-                                        <s:SubstrateButton x:Name="PART_Close"
+                                        <c:SubstrateButton x:Name="PART_Close"
                                                            Grid.Column="2"
                                                            Content="&#x2715;"
                                                            Width="28"
@@ -321,7 +322,7 @@
                 <Setter Property="Height"
                         Value="{Binding ActualHeight,
                     RelativeSource={RelativeSource FindAncestor,
-                    AncestorType={x:Type s:SubstrateOverlayPresenter}}}" />
+                    AncestorType={x:Type c:SubstrateOverlayPresenter}}}" />
             </Trigger>
 
             <Trigger Property="DockPosition"
@@ -336,7 +337,7 @@
                 <Setter Property="Height"
                         Value="{Binding ActualHeight,
                     RelativeSource={RelativeSource FindAncestor,
-                    AncestorType={x:Type s:SubstrateOverlayPresenter}}}" />
+                    AncestorType={x:Type c:SubstrateOverlayPresenter}}}" />
             </Trigger>
             <Trigger Property="DockPosition"
                      Value="Left">
@@ -350,7 +351,7 @@
                 <Setter Property="Height"
                         Value="{Binding ActualHeight,
                     RelativeSource={RelativeSource FindAncestor,
-                    AncestorType={x:Type s:SubstrateOverlayPresenter}}}" />
+                    AncestorType={x:Type c:SubstrateOverlayPresenter}}}" />
             </Trigger>
             <Trigger Property="DockPosition"
                      Value="Top">
@@ -359,7 +360,7 @@
                 <Setter Property="Width"
                         Value="{Binding ActualWidth,
                     RelativeSource={RelativeSource FindAncestor,
-                    AncestorType={x:Type s:SubstrateOverlayPresenter}}}" />
+                    AncestorType={x:Type c:SubstrateOverlayPresenter}}}" />
                 <Setter Property="Canvas.Top"
                         Value="0" />
 
@@ -373,7 +374,7 @@
                 <Setter Property="Width"
                         Value="{Binding ActualWidth,
                     RelativeSource={RelativeSource FindAncestor,
-                    AncestorType={x:Type s:SubstrateOverlayPresenter}}}" />
+                    AncestorType={x:Type c:SubstrateOverlayPresenter}}}" />
                 <Setter Property="Canvas.Top"
                         Value="NaN" />
 
@@ -390,15 +391,185 @@
                 <Setter Property="Width"
                         Value="{Binding ActualWidth,
                     RelativeSource={RelativeSource FindAncestor,
-                    AncestorType={x:Type s:SubstrateOverlayPresenter}}}" />
+                    AncestorType={x:Type c:SubstrateOverlayPresenter}}}" />
                 <Setter Property="Height"
                         Value="{Binding ActualHeight,
                     RelativeSource={RelativeSource FindAncestor,
-                    AncestorType={x:Type s:SubstrateOverlayPresenter}}}" />
+                    AncestorType={x:Type c:SubstrateOverlayPresenter}}}" />
                 <Setter Property="CornerRadius"
                         Value="0" />
             </Trigger>
         </Style.Triggers>
     </Style>
 
+    <Style TargetType="{x:Type c:SubstrateDialog}"
+           BasedOn="{StaticResource {x:Type c:SubstrateDockableControl}}">
+
+        <Setter Property="CanMove"
+                Value="True" />
+        <Setter Property="CanResize"
+                Value="False" />
+        <Setter Property="CanDock"
+                Value="False" />
+        <Setter Property="CanMaximize"
+                Value="False" />
+        <Setter Property="CanClose"
+                Value="True" />
+
+        <Setter Property="Bounds"
+                Value="40,40,420,200" />
+        <Setter Property="Visibility"
+                Value="Collapsed" />
+        <Setter Property="BodyTemplate">
+            <Setter.Value>
+                <DataTemplate>
+                    <TextBlock Text="{Binding}"
+                               TextWrapping="Wrap"
+                               VerticalAlignment="Center" />
+                </DataTemplate>
+            </Setter.Value>
+        </Setter>
+        <Setter Property="ContentTemplate">
+            <Setter.Value>
+                <DataTemplate>
+
+                    <DockPanel Margin="16">
+
+                        <StackPanel DockPanel.Dock="Bottom"
+                                    Orientation="Horizontal"
+                                    HorizontalAlignment="Right"
+                                    Margin="0,16,0,0">
+
+                            <c:SubstrateButton x:Name="OKButton"
+                                               Content="OK"
+                                               MinWidth="80"
+                                               Margin="4,0"
+                                               IsDefault="True"
+                                               Visibility="Collapsed"
+                                               Command="{x:Static c:SubstrateDialog.CompleteCommand}"
+                                               CommandParameter="{x:Static o:DialogResult.OK}" />
+
+                            <c:SubstrateButton x:Name="YesButton"
+                                               Content="Yes"
+                                               MinWidth="80"
+                                               Margin="4,0"
+                                               Visibility="Collapsed"
+                                               Command="{x:Static c:SubstrateDialog.CompleteCommand}"
+                                               CommandParameter="{x:Static o:DialogResult.Yes}" />
+
+                            <c:SubstrateButton x:Name="NoButton"
+                                               Content="No"
+                                               MinWidth="80"
+                                               Margin="4,0"
+                                               Visibility="Collapsed"
+                                               Command="{x:Static c:SubstrateDialog.CompleteCommand}"
+                                               CommandParameter="{x:Static o:DialogResult.No}" />
+
+                            <c:SubstrateButton x:Name="CancelButton"
+                                               Content="Cancel"
+                                               MinWidth="80"
+                                               Margin="4,0"
+                                               Visibility="Collapsed"
+                                               Command="{x:Static c:SubstrateDialog.CompleteCommand}"
+                                               CommandParameter="{x:Static o:DialogResult.Cancel}" />
+
+                        </StackPanel>
+
+                        <ContentPresenter Content="{Binding}"
+                                          ContentTemplate="{Binding BodyTemplate,
+                                              RelativeSource={RelativeSource FindAncestor,
+                                              AncestorType={x:Type c:SubstrateDialog}}}" />
+
+                    </DockPanel>
+
+                    <DataTemplate.Triggers>
+
+                        <DataTrigger Binding="{Binding Buttons,
+                                 RelativeSource={RelativeSource FindAncestor,
+                                 AncestorType={x:Type c:SubstrateDialog}}}"
+                                     Value="OK">
+                            <Setter TargetName="OKButton"
+                                    Property="Visibility"
+                                    Value="Visible" />
+                        </DataTrigger>
+
+                        <DataTrigger Binding="{Binding Buttons,
+                                 RelativeSource={RelativeSource FindAncestor,
+                                 AncestorType={x:Type c:SubstrateDialog}}}"
+                                     Value="OKCancel">
+                            <Setter TargetName="OKButton"
+                                    Property="Visibility"
+                                    Value="Visible" />
+                            <Setter TargetName="CancelButton"
+                                    Property="Visibility"
+                                    Value="Visible" />
+                        </DataTrigger>
+
+                        <DataTrigger Binding="{Binding Buttons,
+                                 RelativeSource={RelativeSource FindAncestor,
+                                 AncestorType={x:Type c:SubstrateDialog}}}"
+                                     Value="YesNo">
+                            <Setter TargetName="YesButton"
+                                    Property="Visibility"
+                                    Value="Visible" />
+                            <Setter TargetName="NoButton"
+                                    Property="Visibility"
+                                    Value="Visible" />
+                        </DataTrigger>
+
+                        <DataTrigger Binding="{Binding Buttons,
+                                 RelativeSource={RelativeSource FindAncestor,
+                                 AncestorType={x:Type c:SubstrateDialog}}}"
+                                     Value="YesNoCancel">
+                            <Setter TargetName="YesButton"
+                                    Property="Visibility"
+                                    Value="Visible" />
+                            <Setter TargetName="NoButton"
+                                    Property="Visibility"
+                                    Value="Visible" />
+                            <Setter TargetName="CancelButton"
+                                    Property="Visibility"
+                                    Value="Visible" />
+                        </DataTrigger>
+
+                    </DataTemplate.Triggers>
+
+                </DataTemplate>
+            </Setter.Value>
+        </Setter>
+
+    </Style>
+
+    <Style TargetType="{x:Type c:SubstratePrompt}"
+           BasedOn="{StaticResource {x:Type c:SubstrateDialog}}">
+
+        <Setter Property="Buttons"
+                Value="OKCancel" />
+        <Setter Property="Bounds"
+                Value="40,40,420,230" />
+
+        <Setter Property="BodyTemplate">
+            <Setter.Value>
+                <DataTemplate>
+
+                    <StackPanel VerticalAlignment="Center">
+
+                        <TextBlock Text="{Binding}"
+                                   TextWrapping="Wrap"
+                                   Margin="0,0,0,12" />
+
+                        <c:SubstrateModernTextBox TabIndex="0"
+                                                  Text="{Binding InputText,
+                            RelativeSource={RelativeSource FindAncestor,
+                            AncestorType={x:Type c:SubstratePrompt}},
+                            Mode=TwoWay,
+                            UpdateSourceTrigger=PropertyChanged}" />
+
+                    </StackPanel>
+
+                </DataTemplate>
+            </Setter.Value>
+        </Setter>
+
+    </Style>
 </ResourceDictionary>
