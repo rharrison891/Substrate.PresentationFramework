@@ -1,3 +1,4 @@
+using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.Runtime.CompilerServices;
 using System.Windows;
@@ -6,15 +7,52 @@ using System.Windows.Data;
 using System.Windows.Markup;
 using System.Windows.Threading;
 using Microsoft.Extensions.DependencyInjection;
+using Substrate.Core;
 using Substrate.DeveloperTools.Controls;
 using Substrate.DeveloperTools.DependencyInjection;
 using Substrate.DeveloperTools.Models;
 using Substrate.DeveloperTools.Providers;
+using Substrate.PresentationFramework.Controls;
 
 namespace Substrate.WpfTests;
 
 internal static partial class Program
 {
+    private sealed class Basket : SubstrateObject
+    {
+        public ObservableCollection<string> Items { get; } = [];
+        public static readonly ComputedProperty HasItemsProperty =
+            ObservableProperty.RegisterComputed<Basket>([nameof(Items)]);
+        public bool HasItems => Items.Count > 0;
+    }
+
+    private static void VerifyCollectionPredicate()
+    {
+        var basket = new Basket();
+        var choice = new SubstrateConditionalControl
+        {
+            DataContext = basket,
+            TrueContent = new TextBlock { Text = "Ready" },
+            FalseContent = new TextBlock { Text = "Empty" }
+        };
+        choice.SetBinding(SubstrateConditionalControl.PredicateProperty, new Binding(nameof(Basket.HasItems)));
+        InitializeDetached(choice);
+        Check("Empty");
+        basket.Items.Add("item");
+        Check("Ready");
+        basket.Items.RemoveAt(0);
+        Check("Empty");
+
+        void Check(string expected)
+        {
+            RunDispatcherThrough(DispatcherPriority.ApplicationIdle);
+            Layout(choice, new Size(200, 60));
+            var presenter = (ContentPresenter)choice.Template.FindName("Presenter", choice);
+            Assert(System.Windows.Media.VisualTreeHelper.GetChild(presenter, 0) is TextBlock text && text.Text == expected,
+                $"Expected conditional content '{expected}'.");
+        }
+    }
+
     private sealed class ItemModel : INotifyPropertyChanged
     {
         public string Title { get; set; } = "first";

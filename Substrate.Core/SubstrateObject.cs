@@ -100,10 +100,45 @@ public static partial class ObservableProperty
 /// <summary>Single-threaded observable storage with shared, thread-safe property registrations.</summary>
 public abstract class SubstrateObject : INotifyPropertyChanged
 {
+    #region Fields
+
     private readonly Dictionary<string, (Type Type, object? Value)> values = new(StringComparer.Ordinal);
+    private PropertyChangedEventHandler? propertyChanged;
+    private CollectionObservation? collections;
+    private int registrationVersion;
+
+    #endregion
+
+    #region Events
 
     /// <summary>Raised synchronously for a source followed by each potentially affected computed property.</summary>
-    public event PropertyChangedEventHandler? PropertyChanged;
+    /// <remarks>The first listener starts observation of registered collection sources.
+    /// Collection mutations raise only the affected computed names. The last listener's
+    /// removal detaches collection handlers.</remarks>
+    public event PropertyChangedEventHandler? PropertyChanged
+    {
+        add
+        {
+            if (value == null) return;
+            // Wait for a listener rather than calling derived getters in a base constructor.
+            if (propertyChanged == null || registrationVersion != ObservableProperty.RegistrationVersion)
+                ObserveCollections();
+            propertyChanged += value;
+        }
+        remove
+        {
+            propertyChanged -= value;
+            if (propertyChanged == null)
+            {
+                collections?.Detach();
+                collections = null;
+            }
+        }
+    }
+
+    #endregion
+
+    #region Observable Storage
 
     private ObservableProperty<T>? ResolveProperty<T>(string name)
     {
@@ -157,10 +192,15 @@ public abstract class SubstrateObject : INotifyPropertyChanged
         var dependencies = ObservableProperty.ResolveDependencies(GetType(), name);
         property?.Changing?.Invoke(this, old, value);
         values[name] = (typeof(T), value);
+        RefreshCollections(name, dependencies);
         property?.Changed?.Invoke(this, old, value);
         RaiseNotifications(name, dependencies);
         return true;
     }
+
+    #endregion
+
+    #region Notifications
 
     /// <summary>Raises a manual notification and propagates it without writing a value or running callbacks.</summary>
     /// <param name="name">Exact CLR property name. An empty name broadcasts once for all properties.</param>
@@ -170,13 +210,46 @@ public abstract class SubstrateObject : INotifyPropertyChanged
     protected void OnPropertyChanged([CallerMemberName] string name = "")
     {
         ObservableProperty.InitializeOwners(GetType());
-        RaiseNotifications(name, ObservableProperty.ResolveDependencies(GetType(), name));
+        var dependencies = ObservableProperty.ResolveDependencies(GetType(), name);
+        RefreshCollections(name ?? "", dependencies);
+        RaiseNotifications(name, dependencies);
     }
 
-    private void RaiseNotifications(string name, string[] dependencies)
+    private void ObserveCollections()
     {
-        PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(name));
-        foreach (var dependency in dependencies)
-            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(dependency));
+        var sources = ObservableProperty.ResolveCollectionSources(GetType(), out int version);
+        if (collections != null)
+            collections.UpdateSources(sources);
+        else if (sources.Length != 0)
+            collections = new CollectionObservation(this, sources);
+        registrationVersion = version;
     }
+
+    private void RefreshCollections(string? name, string[] dependencies)
+    {
+        if (propertyChanged == null) return;
+        if (registrationVersion != ObservableProperty.RegistrationVersion)
+            ObserveCollections();
+        collections?.Refresh(name, dependencies);
+    }
+
+    internal void NotifyCollectionDependants(string[] dependencies)
+    {
+        RefreshCollections(null, dependencies);
+        RaiseDependants(dependencies);
+    }
+
+    private void RaiseNotifications(string? name, string[] dependencies)
+    {
+        propertyChanged?.Invoke(this, new PropertyChangedEventArgs(name));
+        RaiseDependants(dependencies);
+    }
+
+    private void RaiseDependants(string[] dependencies)
+    {
+        foreach (var dependency in dependencies)
+            propertyChanged?.Invoke(this, new PropertyChangedEventArgs(dependency));
+    }
+
+    #endregion
 }

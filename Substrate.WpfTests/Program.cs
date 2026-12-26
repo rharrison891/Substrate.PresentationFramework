@@ -85,6 +85,7 @@ internal static partial class Program
             try { p.SetValue(Probe.CountProperty,9); throw new Exception("Read-only DP accepts public write"); } catch(InvalidOperationException) { }
         });
         Test("Optional Binding Explorer registration", VerifyBindingRegistration);
+        Test("Computed collection predicate switches conditional content", VerifyCollectionPredicate);
         Test("Binding Explorer discovery, updates and lifetime", VerifyBindings, requiresDesktop: true);
         Test("Logs tool registration, filters and shared history", VerifyLogs);
         Test("Native two-way bindings and SetCurrentValue preservation",()=>{

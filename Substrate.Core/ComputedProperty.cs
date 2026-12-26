@@ -8,15 +8,24 @@ namespace Substrate.Core;
 /// <param name="OwnerType">The registering type. Its derived types inherit this registration.</param>
 /// <param name="Name">The computed property's normalized, case-sensitive name.</param>
 /// <param name="NotifyOn">Direct source names. Registration returns an immutable snapshot in first-seen order.</param>
-/// <remarks>Constructing or copying a record does not register it. Core never evaluates or caches getter values.</remarks>
+/// <remarks>Constructing or copying a record does not register it. Core does not cache computed results.</remarks>
 public sealed record ComputedProperty(Type OwnerType, string Name, IReadOnlyList<string> NotifyOn);
 
 public static partial class ObservableProperty
 {
-    // Only accessed under RegistrationLock. A null cache means no computed properties
-    // have ever been registered, so ordinary setters need only a volatile read.
+    // Only access the registry under RegistrationLock. Version zero means no
+    // computed properties have ever been registered.
     private static readonly List<ComputedProperty> ComputedRegistry = new();
-    private static ConcurrentDictionary<(Type Owner, string Source), string[]>? dependencyCache;
+    private static DependencyCache dependencyCache = new(0);
+
+    private sealed class DependencyCache(int version)
+    {
+        public int Version { get; } = version;
+        public ConcurrentDictionary<(Type Owner, string Source), string[]> Dependencies { get; } = new();
+        public ConditionalWeakTable<Type, CollectionSource[]> Collections { get; } = new();
+    }
+
+    internal static int RegistrationVersion => Volatile.Read(ref dependencyCache).Version;
 
     /// <summary>Registers the direct sources of a computed getter for this owner and its descendants.</summary>
     /// <typeparam name="TOwner">The type declaring the getter.</typeparam>
@@ -29,7 +38,9 @@ public static partial class ObservableProperty
     /// Register once in a static field initializer. Each change raises the source first, then
     /// each reachable getter once in deterministic topological order. A notification indicates
     /// a possible change even when the getter still returns an equal value. Longer cycles
-    /// throw when a source that reaches them is resolved. No CLR members are discovered.
+    /// throw when a source that reaches them is resolved. While PropertyChanged has listeners,
+    /// collection sources implementing <see cref="System.Collections.Specialized.INotifyCollectionChanged"/>
+    /// also notify their dependants on membership or ordering changes. Item properties are not observed.
     /// </remarks>
     /// <exception cref="ArgumentNullException">The array or a name is null.</exception>
     /// <exception cref="ArgumentException">No sources, a blank name, a self-reference, or a name
@@ -60,7 +71,7 @@ public static partial class ObservableProperty
             ComputedRegistry.Add(property);
             // An in-flight notification may finish on its previous snapshot. Publishing
             // a new cache invalidates inherited plans too, including cached empty results.
-            Volatile.Write(ref dependencyCache, new());
+            Volatile.Write(ref dependencyCache, new DependencyCache(RegistrationVersion + 1));
         }
         return property;
     }
@@ -78,24 +89,34 @@ public static partial class ObservableProperty
     internal static string[] ResolveDependencies(Type owner, string source)
     {
         var cache = Volatile.Read(ref dependencyCache);
-        if (cache == null || string.IsNullOrEmpty(source))
+        if (cache.Version == 0 || string.IsNullOrEmpty(source))
             return [];
 
         var key = (owner, source);
-        if (cache.TryGetValue(key, out var dependencies))
+        if (cache.Dependencies.TryGetValue(key, out var dependencies))
             return dependencies;
 
         lock (RegistrationLock)
         {
             // Registration could have replaced the cache while we waited.
-            cache = dependencyCache!;
-            if (!cache.TryGetValue(key, out dependencies))
-                cache[key] = dependencies = BuildDependencies(owner, source);
+            cache = dependencyCache;
+            if (!cache.Dependencies.TryGetValue(key, out dependencies))
+                cache.Dependencies[key] = dependencies = BuildDependencies(owner, [source]);
             return dependencies;
         }
     }
 
-    private static string[] BuildDependencies(Type owner, string source)
+    // Multiple properties can expose the same publisher. Start one traversal
+    // from all their outgoing edges so shared targets run once, in graph order.
+    internal static string[] ResolveCollectionDependencies(Type owner, string[] sources)
+    {
+        if (sources.Length == 1)
+            return ResolveDependencies(owner, sources[0]);
+        lock (RegistrationLock)
+            return BuildDependencies(owner, sources);
+    }
+
+    private static string[] BuildDependencies(Type owner, ReadOnlySpan<string> sources)
     {
         var graph = new Dictionary<string, List<string>>(StringComparer.Ordinal);
         foreach (var property in ComputedRegistry)
@@ -109,7 +130,7 @@ public static partial class ObservableProperty
                 targets.Add(property.Name);
             }
         }
-        if (!graph.ContainsKey(source)) return [];
+        if (sources.Length == 1 && !graph.ContainsKey(sources[0])) return [];
 
         // Reverse DFS postorder puts every source before all its dependants. Explicit
         // exit markers distinguish an active ancestor (cycle) from a finished diamond
@@ -118,7 +139,8 @@ public static partial class ObservableProperty
         var active = new HashSet<string>(StringComparer.Ordinal);
         var pending = new Stack<(string Name, bool Exit)>();
         var result = new List<string>();
-        pending.Push((source, false));
+        for (int i = sources.Length - 1; i >= 0; i--)
+            PushTargets(sources[i]);
         while (pending.TryPop(out var step))
         {
             var name = step.Name;
@@ -126,7 +148,7 @@ public static partial class ObservableProperty
             {
                 active.Remove(name);
                 completed.Add(name);
-                if (name != source) result.Add(name);
+                result.Add(name);
                 continue;
             }
 
@@ -135,13 +157,17 @@ public static partial class ObservableProperty
                 throw new InvalidOperationException($"Circular computed property dependency: {owner.FullName}.{name}");
 
             pending.Push((name, true));
-            if (!graph.TryGetValue(name, out var targets)) continue;
+            PushTargets(name);
+        }
+        result.Reverse();
+        return result.ToArray();
 
+        void PushTargets(string name)
+        {
+            if (!graph.TryGetValue(name, out var targets)) return;
             targets.Sort(StringComparer.Ordinal);
             for (int i = targets.Count - 1; i >= 0; i--)
                 pending.Push((targets[i], false));
         }
-        result.Reverse();
-        return result.ToArray();
     }
 }

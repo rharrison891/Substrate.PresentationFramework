@@ -2,6 +2,9 @@
 
 14 December 2026 · `computed-properties` · working tree based on `662d226`
 
+> This report describes Preview.3. For Preview.4 collection observation,
+> see [Collection dependencies](PROPERTY-INFRASTRUCTURE.md#collection-dependencies).
+
 ## Recommendation
 
 The feature is ready for final review as a candidate for the next preview.

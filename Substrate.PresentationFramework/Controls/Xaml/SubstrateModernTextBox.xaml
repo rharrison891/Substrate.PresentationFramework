@@ -251,6 +251,7 @@
                                                Opacity="{TemplateBinding PlaceholderOpacity}"
                                                TextWrapping="{TemplateBinding TextWrapping}"
                                                TextAlignment="{TemplateBinding TextAlignment}"
+                                               FontStyle="Italic"
                                                VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
                                                IsHitTestVisible="False"
                                                Visibility="Collapsed" />

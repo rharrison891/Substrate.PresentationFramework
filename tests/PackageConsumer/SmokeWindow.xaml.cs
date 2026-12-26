@@ -1,3 +1,4 @@
+using System.Collections.ObjectModel;
 using System.IO;
 using System.Windows;
 using System.Windows.Controls;
@@ -81,6 +82,20 @@ public partial class SmokeWindow : SubstrateWindow
         model.Query = "first";
         Show();
         Pump();
+
+        CheckResults("No results");
+        model.Items.Add("First");
+        CheckResults("Results available");
+        model.Items.RemoveAt(0);
+        CheckResults("No results");
+
+        void CheckResults(string expected)
+        {
+            Pump();
+            var content = (ContentPresenter)Results.Template.FindName("Presenter", Results);
+            Require(VisualTreeHelper.GetChild(content, 0) is TextBlock label && label.Text == expected,
+                $"Computed collection binding did not display '{expected}'.");
+        }
 
         Master.SelectedIndex = 1;
         Pump();
@@ -199,6 +214,11 @@ public partial class SmokeWindow : SubstrateWindow
 
 public sealed class SearchModel(INavigationService navigation) : SubstrateObject
 {
+    public ObservableCollection<string> Items { get; } = [];
+    public static readonly ComputedProperty HasItemsProperty =
+        ObservableProperty.RegisterComputed<SearchModel>([nameof(Items)]);
+    public bool HasItems => Items.Count > 0;
+
     public INavigationService Navigation { get; } = navigation;
     public string Query { get => Get<string>() ?? ""; set => Set(value); }
     public Customer[] Customers { get; } = [new() { FirstName = "Ada" }, new() { FirstName = "Grace" }];

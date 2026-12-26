@@ -1,4 +1,5 @@
-﻿using System.Windows;
+﻿using Substrate.PresentationFramework.Properties;
+using System.Windows;
 
 namespace Substrate.PresentationFramework.Controls;
 
@@ -11,33 +12,23 @@ public class SubstrateConditionalControl : SubstrateControl
             new FrameworkPropertyMetadata(typeof(SubstrateConditionalControl)));
     }
 
-    public static readonly DependencyProperty PredicateProperty = 
-        DependencyProperty.Register(nameof(Predicate), typeof(bool?), typeof(SubstrateConditionalControl), 
-            new FrameworkPropertyMetadata(null));
-    public static readonly DependencyProperty NullContentProperty =
-        DependencyProperty.Register(nameof(NullContent), typeof(object), typeof(SubstrateConditionalControl),
-            new FrameworkPropertyMetadata(null));
-    public static readonly DependencyProperty TrueContentProperty =
-        DependencyProperty.Register(nameof(TrueContent), typeof(object), typeof(SubstrateConditionalControl),
-            new FrameworkPropertyMetadata(null));
-    public static readonly DependencyProperty FalseContentProperty =
-        DependencyProperty.Register(nameof(FalseContent), typeof(object), typeof(SubstrateConditionalControl),
-            new FrameworkPropertyMetadata(null));
-    public static readonly DependencyProperty NullContentTemplateProperty =
-        DependencyProperty.Register(nameof(NullContentTemplate), typeof(DataTemplate), typeof(SubstrateConditionalControl),
-            new FrameworkPropertyMetadata(null));
-    public static readonly DependencyProperty TrueContentTemplateProperty =
-        DependencyProperty.Register(nameof(TrueContentTemplate), typeof(DataTemplate), typeof(SubstrateConditionalControl),
-            new FrameworkPropertyMetadata(null));
-    public static readonly DependencyProperty FalseContentTemplateProperty =
-        DependencyProperty.Register(nameof(FalseContentTemplate), typeof(DataTemplate), typeof(SubstrateConditionalControl),
-            new FrameworkPropertyMetadata(null));
+    public static readonly DependencyProperty PredicateProperty = Property.Register<bool?, SubstrateConditionalControl>(null);
+    
+    public static readonly DependencyProperty NullContentProperty = Property.Register<object, SubstrateConditionalControl>(null);
+    public static readonly DependencyProperty TrueContentProperty = Property.Register<object, SubstrateConditionalControl>(null);
+    public static readonly DependencyProperty FalseContentProperty = Property.Register<object, SubstrateConditionalControl>(null);
+    
+    public static readonly DependencyProperty NullContentTemplateProperty = Property.Register<DataTemplate, SubstrateConditionalControl>(null);
+    public static readonly DependencyProperty TrueContentTemplateProperty = Property.Register<DataTemplate, SubstrateConditionalControl>(null);
+    public static readonly DependencyProperty FalseContentTemplateProperty = Property.Register<DataTemplate, SubstrateConditionalControl>(null);
 
-    public bool? Predicate { get => Get<bool>(); set => Set(value); }
-    public Object? NullContent { get => Get<object>(); set => Set(value); }
-    public Object? TrueContent { get => Get<object>(); set => Set(value); }
-    public Object? FalseContent { get => Get<object>(); set => Set(value); }
-    public DataTemplate? NullContentTemplate { get => Get<DataTemplate>(); set => Set(value); }
-    public DataTemplate? TrueContentTemplate { get => Get<DataTemplate>(); set => Set(value); }
-    public DataTemplate? FalseContentTemplate { get => Get<DataTemplate>(); set => Set(value); }
+    public bool? Predicate { get => Get<bool?>(); set => Set(value); }
+
+    public object? NullContent { get => Get<object?>(); set => Set(value); }
+    public object? TrueContent { get => Get<object?>(); set => Set(value); }
+    public object? FalseContent { get => Get<object?>(); set => Set(value); }
+
+    public DataTemplate? NullContentTemplate { get => Get<DataTemplate?>(); set => Set(value); }
+    public DataTemplate? TrueContentTemplate { get => Get<DataTemplate?>(); set => Set(value); }
+    public DataTemplate? FalseContentTemplate { get => Get<DataTemplate?>(); set => Set(value); }
 }

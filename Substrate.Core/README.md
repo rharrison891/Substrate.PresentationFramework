@@ -68,6 +68,33 @@ Other getters can depend on `Greeting`. Each affected name is raised once
 per source change, even if several dependency paths reach it. A notification
 means the value **may** have changed. Core leaves evaluation to the reader.
 
+### Observable collections
+
+In the Preview.4 development build, register the collection property itself
+as a source. A getter-only collection works with the same registration API.
+
+```csharp
+using System.Collections.ObjectModel;
+using Substrate.Core;
+
+public sealed class MainViewModel : SubstrateObject
+{
+    public ObservableCollection<string> Items { get; } = [];
+
+    public static readonly ComputedProperty HasItemsProperty =
+        ObservableProperty.RegisterComputed<MainViewModel>([nameof(Items)]);
+
+    public bool HasItems => Items.Count > 0;
+}
+```
+
+With a binding to `HasItems`, adding the first item or removing the last
+updates the binding automatically. Core observes `INotifyCollectionChanged`
+while the model has `PropertyChanged` listeners. Add, remove, replace, move
+and reset each invalidate the dependent getters. To replace the collection,
+use a normal `Get`/`Set` wrapper or notify the change to a custom backing field.
+Changes to properties of individual items are not observed.
+
 ## Commands
 
 Bind a button to a `SubstrateCommand` or `AsyncSubstrateCommand`. Typed

@@ -40,6 +40,8 @@ candidate feed with a fresh package cache. It compares restored archive
 hashes, runs an MSBuild design-time compile, then runs the WPF consumer.
 The consumer edits a source in a native editor and checks direct and
 transitive computed bindings, including two targets for the same getter.
+It also checks the displayed conditional content before adding an item,
+after adding it and after removing it through a getter-only collection.
 This does not open the interactive Visual Studio designer.
 Use `-DependencySource` with an
 absolute path or feed URL if external dependencies must come from another

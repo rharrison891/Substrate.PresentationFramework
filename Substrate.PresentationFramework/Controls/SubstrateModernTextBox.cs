@@ -6,12 +6,13 @@ using System.Windows.Controls;
 using System.Windows.Data;
 using System.Windows.Input;
 using System.Windows.Media;
+using System.Windows.Threading;
 
 namespace Substrate.PresentationFramework.Controls;
 
 public enum TextInputMode { Text, Integer, Decimal }
 
-public enum ModernTextEditMode { Immediate, Deferred }
+public enum ModernTextEditMode { Immediate, Deferred, Debounced }
 
 /// <summary>Native text editing with optional transactional editing and visual affordances.</summary>
 public class SubstrateModernTextBox : SubstrateTextBox
@@ -26,7 +27,8 @@ public class SubstrateModernTextBox : SubstrateTextBox
         DefaultStyleKeyProperty.OverrideMetadata(
             typeof(SubstrateModernTextBox),
             new FrameworkPropertyMetadata(typeof(SubstrateModernTextBox)));
-    } 
+    }
+
     #endregion
 
     #region Dependency properties
@@ -191,8 +193,51 @@ public class SubstrateModernTextBox : SubstrateTextBox
     public static readonly DependencyProperty NumericErrorProperty = NumericErrorPropertyKey.DependencyProperty;
     public string NumericError => Get<string>();
 
+    public static readonly DependencyProperty DebounceDelayProperty = Property.Register<TimeSpan, SubstrateModernTextBox>(TimeSpan.Zero, validate: v => v >= TimeSpan.Zero && v.TotalMilliseconds <= int.MaxValue, changed: (o, _, _) => o.ScheduleDebounce());
+    public TimeSpan DebounceDelay { get => Get<TimeSpan>(); set => Set(value); }
+
+    private DispatcherTimer? _debounceTimer;
     #endregion
 
+    #region Debounced Editing
+
+    private void ScheduleDebounce()
+    {
+        StopDebounce();
+
+        if (!_ready ||
+            !IsLoaded ||
+            _synchronizing ||
+            _numericSync ||
+            EditMode != ModernTextEditMode.Debounced ||
+            DebounceDelay <= TimeSpan.Zero ||
+            !CanConfirm)
+            return;
+
+        if (_debounceTimer is null)
+        {
+            _debounceTimer = new DispatcherTimer();
+            _debounceTimer.Tick += OnDebounceTick;
+        }
+
+        _debounceTimer.Interval = DebounceDelay;
+        _debounceTimer.Start();
+    }
+
+    private void OnDebounceTick(object? sender, EventArgs e)
+    {
+        StopDebounce();
+
+        if (EditMode == ModernTextEditMode.Debounced)
+            ConfirmEdit();
+    }
+
+    private void StopDebounce()
+    {
+        _debounceTimer?.Stop();
+    }
+
+    #endregion
     #region Commands and events
 
     public static readonly RoutedUICommand ConfirmEditCommand = new("Confirm edit", nameof(ConfirmEditCommand), typeof(SubstrateModernTextBox));
@@ -210,7 +255,7 @@ public class SubstrateModernTextBox : SubstrateTextBox
         CommandBindings.Add(new CommandBinding(ConfirmEditCommand, (_, e) => { ConfirmEdit(); e.Handled = true; },
             (_, e) => { e.CanExecute = CanConfirm; e.Handled = true; }));
         CommandBindings.Add(new CommandBinding(CancelEditCommand, (_, e) => { CancelEdit(); e.Handled = true; },
-            (_, e) => { e.CanExecute = EditMode == ModernTextEditMode.Deferred && HasPendingChanges; e.Handled = true; }));
+            (_, e) => { e.CanExecute = IsTransactionalEdit && HasPendingChanges; e.Handled = true; }));
         CommandBindings.Add(new CommandBinding(ClearTextCommand, (_, e) => { ClearText(); e.Handled = true; },
             (_, e) => { e.CanExecute = IsEnabled && !IsReadOnly && !IsEmpty; e.Handled = true; }));
         CommandBindings.Add(new CommandBinding(IncreaseCommand, (_, e) => { Spin(1); e.Handled = true; },
@@ -219,10 +264,11 @@ public class SubstrateModernTextBox : SubstrateTextBox
             (sender, e) => { e.CanExecute = TrySpin(-1, out _); e.Handled = true; }));
         _ready = true;
         Loaded += (_, _) => { if (HasNumericBinding && !HasPendingChanges) OnNumericValueChanged(NumericValue); };
+        Unloaded += (_, _) => StopDebounce();
         UpdateState();
     }
 
-    private bool CanConfirm => IsEnabled && !IsReadOnly && EditMode == ModernTextEditMode.Deferred && HasPendingChanges && IsNumericValid;
+    private bool CanConfirm => IsEnabled && !IsReadOnly && IsTransactionalEdit && HasPendingChanges && IsNumericValid;
 
     #endregion
 
@@ -231,6 +277,8 @@ public class SubstrateModernTextBox : SubstrateTextBox
     /// <summary>Copies the buffer to CommittedText. Returns false when validation rejects the update.</summary>
     public bool ConfirmEdit()
     {
+        StopDebounce();
+
         if (!CanConfirm) return false;
         var pending = Text;
         _synchronizing = true;
@@ -260,7 +308,8 @@ public class SubstrateModernTextBox : SubstrateTextBox
 
     public void CancelEdit()
     {
-        if (EditMode != ModernTextEditMode.Deferred) return;
+        StopDebounce();
+        if (!IsTransactionalEdit) return;
         _synchronizing = true;
         try
         {
@@ -289,14 +338,16 @@ public class SubstrateModernTextBox : SubstrateTextBox
 
     private void OnCommittedTextChanged(string? value)
     {
-        if (_ready && !_synchronizing && EditMode == ModernTextEditMode.Deferred)
+        if (_ready && !_synchronizing && IsTransactionalEdit)
             ResetSession();
     }
 
     private void ResetSession()
     {
+        StopDebounce();
+
         if (!_ready) return;
-        if (EditMode == ModernTextEditMode.Deferred)
+        if (IsTransactionalEdit)
         {
             _baseline = InputMode != TextInputMode.Text && HasNumericBinding ? FormatNumber(NumericValue) : CommittedText ?? string.Empty;
             _synchronizing = true;
@@ -319,7 +370,7 @@ public class SubstrateModernTextBox : SubstrateTextBox
         if (!_ready) return;
         SetValue(CharacterCountPropertyKey, Text?.Length ?? 0);
         SetValue(IsEmptyPropertyKey, string.IsNullOrEmpty(Text));
-        SetValue(HasPendingChangesPropertyKey, EditMode == ModernTextEditMode.Deferred &&
+        SetValue(HasPendingChangesPropertyKey, IsTransactionalEdit &&
             !string.Equals(Text ?? string.Empty, _baseline, StringComparison.Ordinal));
         UpdateNumericState();
         CommandManager.InvalidateRequerySuggested();
@@ -328,7 +379,10 @@ public class SubstrateModernTextBox : SubstrateTextBox
     protected override void OnTextChanged(TextChangedEventArgs e)
     {
         base.OnTextChanged(e);
+
         UpdateState();
+
+        ScheduleDebounce();
     }
 
     protected override void OnGotKeyboardFocus(KeyboardFocusChangedEventArgs e)
@@ -410,11 +464,14 @@ public class SubstrateModernTextBox : SubstrateTextBox
     private void OnNumericValueChanged(decimal? value)
     {
         if (!_ready || _numericSync || _synchronizing || InputMode == TextInputMode.Text) return;
+
+        StopDebounce();
+
         _numericSync = true;
         try
         {
             var text = FormatNumber(value);
-            if (EditMode == ModernTextEditMode.Deferred)
+            if (IsTransactionalEdit)
             {
                 _baseline = text;
                 SetCurrentValue(CommittedTextProperty, text);
@@ -468,7 +525,7 @@ public class SubstrateModernTextBox : SubstrateTextBox
         if (InputMode != TextInputMode.Text && e.KeyboardDevice.Modifiers == ModifierKeys.None &&
             (e.Key == Key.Up || e.Key == Key.Down) && Spin(e.Key == Key.Up ? 1 : -1))
         { e.Handled = true; return; }
-        if (EditMode == ModernTextEditMode.Deferred && e.KeyboardDevice.Modifiers == ModifierKeys.None)
+        if (IsTransactionalEdit && e.KeyboardDevice.Modifiers == ModifierKeys.None)
         {
             if (e.Key == Key.Enter && CommitOnEnter && !AcceptsReturn && HasPendingChanges)
             {
@@ -481,6 +538,8 @@ public class SubstrateModernTextBox : SubstrateTextBox
         }
         base.OnPreviewKeyDown(e);
     }
+
+    private bool IsTransactionalEdit => EditMode is ModernTextEditMode.Deferred or ModernTextEditMode.Debounced;
 
     protected override void OnIsKeyboardFocusWithinChanged(DependencyPropertyChangedEventArgs e)
     {
