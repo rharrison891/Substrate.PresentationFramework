@@ -22,6 +22,8 @@
                                   ShowClearButton="True"
                                   Text="{Binding Query, UpdateSourceTrigger=PropertyChanged}" />
         <s:SubstrateButton x:Name="ApplyButton" Content="_Apply" Command="{Binding Apply}" />
+        <s:SubstrateConditionalControl x:Name="Results" Predicate="{Binding HasItems}"
+                                       TrueContent="Results available" FalseContent="No results" />
         <s:SubstrateTextBox x:Name="NativeEditor" Text="Packaged editor" />
         <s:SubstrateTabControl>
             <s:SubstrateTabItem x:Name="PackagedTab" Header="Details" Content="Packaged tab" />

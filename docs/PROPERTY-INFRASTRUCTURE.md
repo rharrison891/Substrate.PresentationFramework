@@ -69,7 +69,7 @@ then performs these steps.
 3. Read the old value and compare it with the effective value using `EqualityComparer<T>.Default`. Equal values return `false` from `Set`.
 4. Resolve the computed dependencies of the source. A reachable cycle fails here, before the write.
 5. Invoke `Changing` while the old value is still stored, then store the effective value.
-6. Invoke `Changed`, raise `PropertyChanged` with the wrapper name followed by its dependants, and return `true`.
+6. Refresh affected collection subscriptions, invoke `Changed`, raise `PropertyChanged` with the wrapper name followed by its dependants, and return `true`.
 
 Callbacks run synchronously. A throwing `Changing` callback prevents the write.
 A throwing `Changed` callback propagates after storage and can interrupt
@@ -119,8 +119,8 @@ the first name also refreshes the display name through `Initial`.
 ```
 
 Changing "Ada" to "Anne" still raises `Initial` and `DisplayName`. Computed
-notifications indicate **potential** value changes. Core does not invoke
-getters, compare results, store computed values or discover members. A
+notifications indicate **potential** value changes. Core does not compare
+results or store computed values. It reads collection sources to track their identity. A
 subscriber can read the current value immediately. Use ordinary CLR getters
 and keep them free of side effects.
 
@@ -157,9 +157,67 @@ and keep them free of side effects.
   inherited and empty ones. Previously resolved notifications can finish on
   their old plans. Register during type initialization and avoid circular
   static initialization or waiting for other threads in initializers.
-- Dependencies refer to names on the same object. Forward nested-object or
-  collection changes explicitly. There is no property-path tracking,
-  cross-instance subscription, batching or thread marshalling.
+- Dependencies refer to names on the same object. Forward nested-object
+  changes explicitly. There is no property-path tracking, batching or thread
+  marshalling.
+
+### Collection dependencies
+
+The Preview.4 development build observes collection changes through
+`System.Collections.Specialized.INotifyCollectionChanged`. Declare the
+collection as a direct source, including when its reference never changes.
+
+```csharp
+using System.Collections.ObjectModel;
+using Substrate.Core;
+
+public sealed class Basket : SubstrateObject
+{
+    public static readonly ComputedProperty HasItemsProperty =
+        ObservableProperty.RegisterComputed<Basket>([nameof(Items)]);
+
+    public ObservableCollection<string> Items { get; } = [];
+    public bool HasItems => Items.Count > 0;
+}
+```
+
+Bind `SubstrateConditionalControl.Predicate` to `HasItems`. Adding the first
+item selects the true content. Removing the last item selects the false
+content. Add, remove, replace, move and reset each raise `HasItems` once,
+even when the boolean result stays the same. A collection event raises only
+the affected computed names. Aliases of one collection on the same model
+share a subscription and a single dependency traversal.
+
+For a replaceable, initially null source, keep the registration and use
+these two properties instead.
+
+```csharp
+public ObservableCollection<string>? Items
+{
+    get => Get<ObservableCollection<string>?>();
+    set => Set(value);
+}
+
+public bool HasItems => Items is { Count: > 0 };
+```
+
+Replacing the reference raises `Items` followed by `HasItems`. Core detaches
+the old collection and attaches the new one, including transitions through
+`null`. When assigning a custom backing field, call
+`OnPropertyChanged(nameof(Items))` after assignment.
+
+The first `PropertyChanged` listener starts observation. Initialize sources
+before subscribing. Core reads registered instance getters declared as
+`INotifyCollectionChanged` implementations, `object` or extensible enumerable
+types. Keep getters cheap, stable and free of side effects. Each collection
+holds a weak link to the model. Removing the last listener detaches handlers.
+Events run synchronously on the thread that changed the collection. For WPF,
+make changes on the UI thread.
+
+**Item-level property observation is not supported.** For example, adding or
+removing an item invalidates a total computed from `Items`. Changing an
+existing item's `Price` alone does not. Tracking individual items is a
+future enhancement.
 
 ## WPF registration and accessors
 

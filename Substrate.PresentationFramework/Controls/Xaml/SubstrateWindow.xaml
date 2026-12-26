@@ -32,9 +32,16 @@
                                 <s:SubstrateComboBox x:Name="PART_ThemeComboBox"
                                                      Visibility="Collapsed"
                                                      ItemsSource="{TemplateBinding Themes}"
-                                                     SelectedItem="{Binding SelectedTheme, RelativeSource={RelativeSource TemplatedParent}, Mode=TwoWay}"
-                                                     Margin="0,0,5,0">
-
+                                                     SelectedItem="{Binding SelectedTheme,
+                                                             RelativeSource={RelativeSource TemplatedParent},
+                                                             Mode=TwoWay}"
+                                                     Height="26"
+                                                     MinHeight="0"
+                                                     Padding="6,0"
+                                                     FontSize="14"
+                                                     VerticalAlignment="Center"
+                                                     VerticalContentAlignment="Center"
+                                                     Margin="4,0,5,0">
                                     <s:SubstrateComboBox.ItemTemplate>
                                         <DataTemplate>
                                             <StackPanel Orientation="Horizontal"
@@ -148,24 +155,52 @@
                                 Background="{TemplateBinding Background}"
                                 Padding="{TemplateBinding Padding}">
                             <Grid>
-                                <Grid.RowDefinitions>
-                                    <RowDefinition Height="30" />
-                                    <RowDefinition Height="*" />
-                                </Grid.RowDefinitions>
-                                <s:SubstrateTitleBar Grid.Row="0"
-                                                     WindowState="{TemplateBinding WindowState}"
-                                                     ShowThemeSwitch="{TemplateBinding ShowThemeSwitch}"
-                                                     Title="{TemplateBinding Title}"
-                                                     LeftTitleBarContent="{TemplateBinding LeftTitleBarContent}"
-                                                     RightTitleBarContent="{TemplateBinding RightTitleBarContent}"
-                                                     LeftTitleBarContentTemplate="{TemplateBinding LeftTitleBarContentTemplate}"
-                                                     RightTitleBarContentTemplate="{TemplateBinding RightTitleBarContentTemplate}" />
-                                <Grid Grid.Row="1">
-                                    <ContentPresenter ContentSource="Content"
-                                                      HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
-                                                      VerticalAlignment="{TemplateBinding VerticalContentAlignment}" />
-                                    <s:SubstrateOverlayPresenter x:Name="PART_OverlayPresenter"
-                                                                 Panel.ZIndex="100" />
+                                <Grid x:Name="PART_ModalUnderlay">
+                                    <Grid.RowDefinitions>
+                                        <RowDefinition Height="30" />
+                                        <RowDefinition Height="Auto" />
+                                        <RowDefinition Height="*" />
+                                    </Grid.RowDefinitions>
+                                    <s:SubstrateTitleBar Grid.Row="0"
+                                                         WindowState="{TemplateBinding WindowState}"
+                                                         ShowThemeSwitch="{TemplateBinding ShowThemeSwitch}"
+                                                         Title="{TemplateBinding Title}"
+                                                         LeftTitleBarContent="{TemplateBinding LeftTitleBarContent}"
+                                                         RightTitleBarContent="{TemplateBinding RightTitleBarContent}"
+                                                         LeftTitleBarContentTemplate="{TemplateBinding LeftTitleBarContentTemplate}"
+                                                         RightTitleBarContentTemplate="{TemplateBinding RightTitleBarContentTemplate}" />
+                                    <s:SubstrateInfoBar x:Name="PART_InfoBarHost"
+                                                        Grid.Row="1"
+                                                        IsOpen="False" />
+                                    <Grid Grid.Row="2">
+
+                                        <ContentPresenter ContentSource="Content"
+                                                          HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                                          VerticalAlignment="{TemplateBinding VerticalContentAlignment}" />
+
+                                        <s:SubstrateOverlayPresenter x:Name="PART_OverlayPresenter"
+                                                                     Panel.ZIndex="100">
+                                        </s:SubstrateOverlayPresenter>
+
+                                        <s:SubstrateToastHost x:Name="PART_ToastHost"
+                                                              Panel.ZIndex="200"
+                                                              HorizontalAlignment="Right"
+                                                              VerticalAlignment="Bottom"
+                                                              Width="360"
+                                                              Margin="16" />
+
+                                    </Grid>
+                                </Grid>
+                                <Grid x:Name="PART_ModalLayer"
+                                      Panel.ZIndex="1000"
+                                      Background="#66000000"
+                                      Visibility="Collapsed"
+                                      WindowChrome.IsHitTestVisibleInChrome="True"
+                                      KeyboardNavigation.TabNavigation="Cycle"
+                                      KeyboardNavigation.ControlTabNavigation="Cycle">
+
+                                    <s:SubstrateOverlayPresenter x:Name="PART_ModalPresenter" />
+
                                 </Grid>
                             </Grid>
                         </Border>
@@ -177,6 +212,14 @@
                                     Property="Padding"
                                     Value="8" />
                         </Trigger>
+                        <DataTrigger Binding="{Binding Visibility, ElementName=PART_ModalLayer}"
+                                     Value="Visible">
+
+                            <Setter TargetName="PART_ModalUnderlay"
+                                    Property="IsEnabled"
+                                    Value="False" />
+
+                        </DataTrigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>
             </Setter.Value>

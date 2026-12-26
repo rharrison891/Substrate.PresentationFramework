@@ -2,6 +2,7 @@ using System.Collections.ObjectModel;
 
 namespace Substrate.Core;
 
+/// <summary>Provides helpers for populating observable collections.</summary>
 public static class CollectionExtensions
 {
     /// <summary>
@@ -15,6 +16,7 @@ public static class CollectionExtensions
         return new ObservableCollection<T>(source);
     }
 
+    /// <summary>Snapshots the sequence and adds its elements in order, raising individual collection notifications.</summary>
     public static void AddRange<T>(
         this ObservableCollection<T> collection,
         IEnumerable<T> items)

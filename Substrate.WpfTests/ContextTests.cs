@@ -140,8 +140,10 @@ internal static partial class Program
         for (int i = 0; i < VisualTreeHelper.GetChildrenCount(parent); ++i)
         {
             var child = VisualTreeHelper.GetChild(parent, i);
-            if (child is T match) yield return match;
-            foreach (var nested in Visuals<T>(child)) yield return nested;
+            if (child is T match)
+                yield return match;
+            foreach (var nested in Visuals<T>(child))
+                yield return nested;
         }
     }
 
@@ -195,7 +197,8 @@ internal static partial class Program
         Assert(child.Level == 8);
         Assert(Task.Run(() =>
         {
-            try { _ = child.Level; return false; }
+            try
+            { _ = child.Level; return false; }
             catch (InvalidOperationException) { return true; }
         }).GetAwaiter().GetResult());
     }

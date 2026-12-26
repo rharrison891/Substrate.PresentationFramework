@@ -2,29 +2,37 @@
 
 namespace Substrate.PresentationFramework.Overlays;
 
+/// <summary>Tracks overlays by reference and dispatches presentation requests on the calling thread.</summary>
 public sealed class OverlayService : IOverlayService
 {
-    #region Fields
-
     private readonly List<IOverlayable> _overlays = [];
 
-    #endregion
-
-    #region Properties
-
+    /// <inheritdoc/>
     public IReadOnlyCollection<IOverlayable> Overlays =>
         _overlays.AsReadOnly();
 
-    #endregion
-
     #region Events
 
+    /// <inheritdoc/>
     public event EventHandler? OverlaysChanged;
+
+    /// <inheritdoc/>
+    public event EventHandler<ToastRequest>? ToastRequested;
+
+    /// <inheritdoc/>
+    public event EventHandler<InfoBarRequest>? InfoBarRequested;
+
+    /// <inheritdoc/>
+    public event EventHandler? InfoBarHideRequested;
+
+    /// <inheritdoc/>
+    public event EventHandler<DialogRequest>? DialogRequested;
 
     #endregion
 
     #region Registration
 
+    /// <inheritdoc/>
     public bool Register(IOverlayable overlay)
     {
         ArgumentNullException.ThrowIfNull(overlay);
@@ -39,6 +47,7 @@ public sealed class OverlayService : IOverlayService
         return true;
     }
 
+    /// <inheritdoc/>
     public bool Unregister(IOverlayable overlay)
     {
         ArgumentNullException.ThrowIfNull(overlay);
@@ -56,16 +65,23 @@ public sealed class OverlayService : IOverlayService
         return true;
     }
 
+    private void OnOverlaysChanged()
+    {
+        OverlaysChanged?.Invoke(this, EventArgs.Empty);
+    }
+
     #endregion
 
     #region Retrieval
 
+    /// <inheritdoc/>
     public T? Get<T>()
         where T : class, IOverlayable
     {
         return _overlays.OfType<T>().FirstOrDefault();
     }
 
+    /// <inheritdoc/>
     public IEnumerable<T> GetAll<T>()
         where T : class, IOverlayable
     {
@@ -76,6 +92,7 @@ public sealed class OverlayService : IOverlayService
 
     #region Visibility
 
+    /// <inheritdoc/>
     public bool Show<T>()
         where T : class, IOverlayable
     {
@@ -87,6 +104,7 @@ public sealed class OverlayService : IOverlayService
         return true;
     }
 
+    /// <inheritdoc/>
     public bool Hide<T>()
         where T : class, IOverlayable
     {
@@ -98,6 +116,7 @@ public sealed class OverlayService : IOverlayService
         return true;
     }
 
+    /// <inheritdoc/>
     public bool Toggle<T>()
         where T : class, IOverlayable
     {
@@ -112,6 +131,7 @@ public sealed class OverlayService : IOverlayService
         return true;
     }
 
+    /// <inheritdoc/>
     public void HideAll()
     {
         foreach (var overlay in _overlays.ToArray())
@@ -120,11 +140,89 @@ public sealed class OverlayService : IOverlayService
 
     #endregion
 
-    #region Event Invocation
+    #region Notifications
 
-    private void OnOverlaysChanged()
+    /// <inheritdoc/>
+    public void ShowToast(
+        string message,
+        NotificationSeverity severity = NotificationSeverity.Information,
+        string title = "",
+        TimeSpan? duration = null)
     {
-        OverlaysChanged?.Invoke(this, EventArgs.Empty);
+        ToastRequested?.Invoke(
+            this,
+            new ToastRequest(message, severity, title, duration));
+    }
+
+    /// <inheritdoc/>
+    public void ShowInfoBar(
+        string message,
+        NotificationSeverity severity = NotificationSeverity.Information,
+        string title = "")
+    {
+        InfoBarRequested?.Invoke(
+            this,
+            new InfoBarRequest(message, severity, title));
+    }
+
+    /// <inheritdoc/>
+    public void HideInfoBar()
+    {
+        InfoBarHideRequested?.Invoke(this, EventArgs.Empty);
+    }
+    #endregion
+
+    #region Dialogs
+
+    /// <inheritdoc/>
+    public Task<DialogResult> ShowDialogAsync(
+        string message,
+        string title = "",
+        DialogButtons buttons = DialogButtons.OK,
+        NotificationSeverity severity = NotificationSeverity.None)
+    {
+        return RequestDialog(
+            new DialogRequest(message, title, buttons, severity));
+    }
+
+    /// <inheritdoc/>
+    public async Task<string?> ShowPromptAsync(
+        string message,
+        string title = "",
+        string initialValue = "")
+    {
+        var request = new PromptRequest(
+            message,
+            title,
+            initialValue);
+
+        var result = await RequestDialog(request).ConfigureAwait(false);
+
+        return result == DialogResult.OK
+            ? request.Value
+            : null;
+    }
+
+    private Task<DialogResult> RequestDialog(DialogRequest request)
+    {
+        var handler = DialogRequested;
+
+        if (handler is null)
+        {
+            request.TryComplete(DialogResult.None);
+            return request.Completion;
+        }
+
+        try
+        {
+            handler.Invoke(this, request);
+        }
+        catch (Exception exception)
+        {
+            request.TryFail(exception);
+        }
+
+        return request.Completion;
     }
 
     #endregion

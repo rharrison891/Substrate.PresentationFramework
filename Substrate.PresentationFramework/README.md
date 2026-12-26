@@ -25,7 +25,7 @@ and your own replacement templates separately.
 ## Install
 
 ```powershell
-dotnet add package Substrate.PresentationFramework --version 0.1.0-preview.3
+dotnet add package Substrate.PresentationFramework --version 0.1.0-preview.4
 ```
 
 Your project should target Windows and enable WPF:
@@ -103,8 +103,8 @@ editing. The Visual Studio designer does not resolve runtime services.
 
 ## Related packages
 
-- [Substrate.Core](https://www.nuget.org/packages/Substrate.Core/0.1.0-preview.3) — shared MVVM and observable infrastructure.
-- [Substrate.DependencyInjection](https://www.nuget.org/packages/Substrate.DependencyInjection/0.1.0-preview.3) — optional DI integration.
+- [Substrate.Core](https://www.nuget.org/packages/Substrate.Core/0.1.0-preview.4) — shared MVVM and observable infrastructure.
+- [Substrate.DependencyInjection](https://www.nuget.org/packages/Substrate.DependencyInjection/0.1.0-preview.4) — optional DI integration.
 
 [Documentation](https://github.com/rharrison891/Substrate.PresentationFramework/blob/master/docs/USAGE.md) · [Project website](https://substratesolutions.co.uk)
 

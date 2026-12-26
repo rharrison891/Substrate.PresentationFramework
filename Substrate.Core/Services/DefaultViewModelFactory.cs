@@ -1,7 +1,9 @@
 ﻿namespace Substrate.Core.Services;
 
+/// <summary>Creates navigation destinations through public parameterless constructors.</summary>
 public sealed class DefaultViewModelFactory : IViewModelFactory
 {
+    /// <inheritdoc/>
     public SubstrateViewModel Create(Type viewModelType)
     {
         ArgumentNullException.ThrowIfNull(viewModelType);

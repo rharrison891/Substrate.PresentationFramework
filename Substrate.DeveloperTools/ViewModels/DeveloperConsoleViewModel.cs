@@ -8,16 +8,15 @@ using System.Windows.Data;
 
 namespace Substrate.DeveloperTools.ViewModels;
 
+/// <summary>Filters available developer tools and tracks the active view.</summary>
 public class DeveloperConsoleViewModel : SubstrateObject
 {
-    #region Constants
-
+    /// <summary>Identifies the option that disables category filtering.</summary>
     public const string AllCategories = "All";
-
-    #endregion
 
     #region Constructors
 
+    /// <summary>Builds the tool list from the available providers.</summary>
     public DeveloperConsoleViewModel(
         IEnumerable<IDeveloperToolProvider> providers)
     {
@@ -50,16 +49,20 @@ public class DeveloperConsoleViewModel : SubstrateObject
 
     #region Collections
 
+    /// <summary>Gets the full set of tool entries.</summary>
     public ObservableCollection<DeveloperToolEntry> Entries { get; }
 
+    /// <summary>Gets the available category filters.</summary>
     public ObservableCollection<string> Categories { get; }
 
+    /// <summary>Gets the entries matching the current filters.</summary>
     public ICollectionView FilteredEntries { get; }
 
     #endregion
 
     #region Properties
 
+    /// <summary>Gets or sets the tool search query.</summary>
     public string SearchText
     {
         get => Get<string>();
@@ -70,6 +73,7 @@ public class DeveloperConsoleViewModel : SubstrateObject
         }
     }
 
+    /// <summary>Gets or sets the category filter.</summary>
     public string SelectedCategory
     {
         get => Get<string>();
@@ -80,6 +84,7 @@ public class DeveloperConsoleViewModel : SubstrateObject
         }
     }
 
+    /// <summary>Gets or sets the active tool.</summary>
     public DeveloperToolEntry? SelectedEntry
     {
         get => Get<DeveloperToolEntry>();
@@ -91,6 +96,7 @@ public class DeveloperConsoleViewModel : SubstrateObject
         }
     }
 
+    /// <summary>Gets the view for the active tool.</summary>
     public FrameworkElement? CurrentView
     {
         get => Get<FrameworkElement>();

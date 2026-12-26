@@ -2,16 +2,19 @@
 
 Substrate is a modular .NET 10 foundation for WPF applications. It combines
 observable view models, native WPF controls, theme palettes, icons, navigation
-and overlays. This checkout targets `0.1.0-preview.3`.
+and overlays. The package links and installation example target
+`0.1.0-preview.4`. See [Preview.4 development changes](docs/USAGE.md#preview4-development-changes)
+for the current checkout and migration requirements.
 
 [Project website](https://substratesolutions.co.uk) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md)
 
 | Package | Purpose |
 | --- | --- |
-| [Substrate.Core](https://www.nuget.org/packages/Substrate.Core/0.1.0-preview.3) | Observable objects, commands, navigation and overlay contracts |
-| [Substrate.PresentationFramework](https://www.nuget.org/packages/Substrate.PresentationFramework/0.1.0-preview.3) | Native control subclasses, property helpers, themes, icons, animations and WPF hosts |
-| [Substrate.DependencyInjection](https://www.nuget.org/packages/Substrate.DependencyInjection/0.1.0-preview.3) | Microsoft DI registration for navigation, overlays and view-model creation |
-| [Substrate.DeveloperTools](https://www.nuget.org/packages/Substrate.DeveloperTools/0.1.0-preview.3) | Optional console and extensible diagnostic tools |
+| [Substrate.Core](https://www.nuget.org/packages/Substrate.Core/0.1.0-preview.4) | Observable objects, commands, navigation and overlay contracts |
+| [Substrate.PresentationFramework](https://www.nuget.org/packages/Substrate.PresentationFramework/0.1.0-preview.4) | Native control subclasses, property helpers, themes, icons, animations and WPF hosts |
+| [Substrate.DependencyInjection](https://www.nuget.org/packages/Substrate.DependencyInjection/0.1.0-preview.4) | Microsoft DI registration for navigation, overlays and view-model creation |
+| [Substrate.Logging](Substrate.Logging/README.md) | In-memory logging provider and shared history ([migration guide](docs/DASHBOARD-LOGGING.md)) |
+| [Substrate.DeveloperTools](https://www.nuget.org/packages/Substrate.DeveloperTools/0.1.0-preview.4) | Optional console and extensible diagnostic tools |
 
 ## Quick start
 
@@ -21,7 +24,7 @@ On Windows, install the .NET 10 SDK and use NuGet.org. The WPF template targets 
 ```powershell
 dotnet new wpf -n PreviewApp -f net10.0
 Set-Location PreviewApp
-dotnet add package Substrate.PresentationFramework --version 0.1.0-preview.3
+dotnet add package Substrate.PresentationFramework --version 0.1.0-preview.4
 ```
 
 ```xml

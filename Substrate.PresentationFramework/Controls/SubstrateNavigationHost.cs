@@ -19,19 +19,11 @@ public class SubstrateNavigationHost :
     SubstrateContentControl,
     INavigationPresenter
 {
-    #region Constants
-
     private const string PresenterPartName = "PART_Presenter";
-
-    #endregion
-
-    #region Fields
 
     private ContentPresenter? _presenter;
     private INavigationService? _attachedService;
     private CancellationTokenSource? _transitionCancellation;
-
-    #endregion
 
     #region Constructors
 
@@ -43,6 +35,7 @@ public class SubstrateNavigationHost :
                 typeof(SubstrateNavigationHost)));
     }
 
+    /// <summary>Initializes the host and its presentation lifecycle.</summary>
     public SubstrateNavigationHost()
     {
         Loaded += OnLoaded;
@@ -53,27 +46,33 @@ public class SubstrateNavigationHost :
 
     #region Dependency Properties
 
+    /// <summary>Identifies the <see cref="NavigationService"/> dependency property.</summary>
     public static readonly DependencyProperty NavigationServiceProperty =
         Property.Register<INavigationService, SubstrateNavigationHost>(
             defaultValue: null,
             callbacks: PropertyCallbacks.Changed);
 
+    /// <summary>Identifies the <see cref="Transition"/> dependency property.</summary>
     public static readonly DependencyProperty TransitionProperty =
         Property.Register<NavigationTransition, SubstrateNavigationHost>(
             NavigationTransition.Fade);
 
+    /// <summary>Identifies the <see cref="TransitionDuration"/> dependency property.</summary>
     public static readonly DependencyProperty TransitionDurationProperty =
         Property.Register<TimeSpan?, SubstrateNavigationHost>(null);
 
+    /// <summary>Identifies the <see cref="TransitionDistance"/> dependency property.</summary>
     public static readonly DependencyProperty TransitionDistanceProperty =
         Property.Register<double, SubstrateNavigationHost>(30);
 
+    /// <summary>Identifies the <see cref="TransitionEasing"/> dependency property.</summary>
     public static readonly DependencyProperty TransitionEasingProperty =
         Property.Register<IEasingFunction, SubstrateNavigationHost>(null);
 
     private static readonly DependencyPropertyKey IsTransitioningPropertyKey =
         Property.RegisterReadOnly<bool, SubstrateNavigationHost>(false);
 
+    /// <summary>Identifies the <see cref="IsTransitioning"/> dependency property.</summary>
     public static readonly DependencyProperty IsTransitioningProperty =
         IsTransitioningPropertyKey.DependencyProperty;
 
@@ -81,36 +80,42 @@ public class SubstrateNavigationHost :
 
     #region Properties
 
+    /// <summary>Gets or sets the service whose current destination is displayed.</summary>
     public INavigationService? NavigationService
     {
         get => Get<INavigationService>();
         set => Set(value);
     }
 
+    /// <summary>Selects the animation used between destinations.</summary>
     public NavigationTransition Transition
     {
         get => Get<NavigationTransition>();
         set => Set(value);
     }
 
+    /// <summary>Overrides the default animation duration when supplied.</summary>
     public TimeSpan? TransitionDuration
     {
         get => Get<TimeSpan?>();
         set => Set(value);
     }
 
+    /// <summary>Gets or sets the travel distance for slide transitions.</summary>
     public double TransitionDistance
     {
         get => Get<double>();
         set => Set(value);
     }
 
+    /// <summary>Overrides the default easing function when supplied.</summary>
     public IEasingFunction? TransitionEasing
     {
         get => Get<IEasingFunction>();
         set => Set(value);
     }
 
+    /// <summary>Indicates whether a navigation transition is running.</summary>
     public bool IsTransitioning
     {
         get => Get<bool>();
@@ -121,6 +126,7 @@ public class SubstrateNavigationHost :
 
     #region Control Lifecycle
 
+    /// <inheritdoc/>
     public override void OnApplyTemplate()
     {
         CancelTransition();

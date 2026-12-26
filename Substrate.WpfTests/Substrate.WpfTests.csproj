@@ -5,6 +5,7 @@
 		<OutputType>Exe</OutputType>
 	</PropertyGroup>
 	<ItemGroup>
+		<ProjectReference Include="../Substrate.DeveloperTools/Substrate.DeveloperTools.csproj" />
 		<ProjectReference Include="../Substrate.PresentationFramework/Substrate.PresentationFramework.csproj" />
 		<ProjectReference Include="../Substrate.DependencyInjection/Substrate.DependencyInjection.csproj" />
 	</ItemGroup>

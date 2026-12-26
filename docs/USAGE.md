@@ -227,6 +227,55 @@ discards the current entry and forward history. Navigation never disposes
 view models. Dispose the DI scope when its window closes and manage externally
 created objects yourself. Register disposable models so DI tracks them.
 
+## Preview.4 development changes
+
+The published Preview.3 examples below still apply to existing callers.
+Custom implementations of `IOverlayService` need four new events
+(`ToastRequested`, `InfoBarRequested`, `InfoBarHideRequested` and
+`DialogRequested`) and the five methods in this example. Rebuild those
+implementations before upgrading. Use one DI scope per window. Pass
+`ServiceLifetime.Scoped` to `AddSubstrate` for per-window navigation too.
+
+```csharp
+using Substrate.Core.Overlays;
+
+static async Task RenameAsync(IOverlayService overlays)
+{
+    var name = await overlays.ShowPromptAsync("Enter a name", "Rename");
+    if (name is null)
+        return;
+
+    if (name.Length == 0)
+    {
+        overlays.ShowInfoBar("Enter a non-empty name.", NotificationSeverity.Warning);
+        return;
+    }
+
+    overlays.HideInfoBar();
+    var result = await overlays.ShowDialogAsync($"Use {name}?", "Confirm", DialogButtons.YesNo);
+    if (result == DialogResult.Yes)
+        overlays.ShowToast($"Selected {name}", NotificationSeverity.Success);
+}
+```
+
+Call after the window template is attached. The built-in presenter handles
+one modal at a time. Missing presenters and concurrent requests return
+`DialogResult.None` or a null prompt response. Escape, closing the window,
+closing the dialog and replacing the template cancel an active request.
+Enter in the prompt submits the current text, including an empty string.
+Use the service for background notifications. Access controls and registered
+overlay visibility on their UI dispatcher. Custom window templates need
+`PART_ToastHost`, `PART_InfoBarHost`, `PART_ModalLayer` and
+`PART_ModalPresenter` for the corresponding features. Preserve the stock
+template's disabled underlay and keyboard navigation during modal display.
+
+Other changes since Preview.3 include the optional Substrate.Logging package,
+three-way conditional content, checkbox state and focus styling, and
+`ModernTextEditMode.Debounced`. Set a positive `DebounceDelay` to enable
+automatic confirmation. Bind the committed value to `CommittedText`.
+Computed properties now track membership changes on observable collections.
+Changing a property of an existing item does not raise a membership event.
+
 ## Overlays and developer console
 
 ```xml

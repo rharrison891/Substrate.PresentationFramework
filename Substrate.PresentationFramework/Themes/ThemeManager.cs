@@ -47,14 +47,10 @@ public static class ThemeManager
 
     #endregion
 
-    #region Events
-
     /// <summary>
     /// Occurs after a theme has been successfully applied.
     /// </summary>
     public static event EventHandler<ThemeChangedEventArgs>? ThemeChanged;
-
-    #endregion
 
     #region Initialization
 
@@ -193,14 +189,10 @@ public static class ThemeManager
 
     #endregion
 
-    #region Helpers
-
     private static Application GetApplication()
     {
         return Application.Current
             ?? throw new InvalidOperationException(
                 "A WPF application must exist before managing themes.");
     }
-
-    #endregion
 }

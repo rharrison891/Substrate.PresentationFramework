@@ -72,7 +72,9 @@ internal static partial class Program
         var model = new EditorModel { Text = "start" };
         box.SetBinding(TextBox.TextProperty, new Binding(nameof(EditorModel.Text))
         {
-            Source = model, Mode = BindingMode.TwoWay, UpdateSourceTrigger = UpdateSourceTrigger.PropertyChanged
+            Source = model,
+            Mode = BindingMode.TwoWay,
+            UpdateSourceTrigger = UpdateSourceTrigger.PropertyChanged
         });
         var rootPanel = new StackPanel { Children = { box, rich } };
         var size = new Size(400, 420);
@@ -172,7 +174,7 @@ internal static partial class Program
             {
                 VisualTree = new FrameworkElementFactory(typeof(TextBlock)),
                 ItemsSource = new Binding(nameof(TreeNode.Children))
-        }
+            }
         };
         VirtualizingPanel.SetIsVirtualizing(tree, true);
         VirtualizingPanel.SetVirtualizationMode(tree, VirtualizationMode.Recycling);

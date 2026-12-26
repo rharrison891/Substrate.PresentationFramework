@@ -7,6 +7,7 @@ using System.Windows.Media.Animation;
 
 namespace Substrate.PresentationFramework.Animation;
 
+/// <summary>Provides awaitable animations for WPF elements.</summary>
 public static class AnimationExtensions
 {
     #region Opacity

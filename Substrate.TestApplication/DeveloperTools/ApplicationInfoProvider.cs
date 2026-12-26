@@ -5,19 +5,26 @@ using Substrate.PresentationFramework.Icons;
 
 namespace Substrate.TestApplication.DeveloperTools;
 
+/// <summary>Displays sample application details in the developer console.</summary>
 public class ApplicationInfoProvider : DeveloperToolProvider
 {
+    /// <inheritdoc/>
     public override string Name => "Application";
 
+    /// <inheritdoc/>
     public override string Description =>
         "General information about the running application.";
 
+    /// <inheritdoc/>
     public override string Category => "Runtime";
 
+    /// <inheritdoc/>
     public override IconDescriptor Icon => IconFonts.Material.Computer;
 
+    /// <inheritdoc/>
     public override int Order => 0;
 
+    /// <inheritdoc/>
     public override FrameworkElement CreateView()
     {
         var panel = new StackPanel();

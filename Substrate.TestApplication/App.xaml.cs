@@ -3,21 +3,23 @@ using Substrate.DependencyInjection;
 using Substrate.PresentationFramework.Themes;
 using System.Windows;
 #if DEBUG
+using Microsoft.Extensions.Logging;
 using Substrate.DeveloperTools.DependencyInjection;
 using Substrate.TestApplication.DeveloperTools;
 #endif
 
 namespace Substrate.TestApplication;
 
+/// <remarks>Configures services and starts the sample application.</remarks>
 public partial class App : Application
 {
     private ServiceProvider? _provider;
     private IServiceScope? _windowScope;
 
+    /// <summary>Gets the service provider created at application startup.</summary>
     public static IServiceProvider Services { get; private set; } = null!;
 
-    #region Application Lifecycle
-
+    /// <inheritdoc/>
     protected override void OnStartup(StartupEventArgs e)
     {
         var services = new ServiceCollection();
@@ -26,6 +28,7 @@ public partial class App : Application
 
 #if DEBUG
         services.AddSubstrateDeveloperTools()
+            .AddSubstrateLogTool()
             .AddDeveloperTool<ApplicationInfoProvider>();
 #endif
 
@@ -39,6 +42,9 @@ public partial class App : Application
             });
 
         Services = _provider;
+#if DEBUG
+        Services.GetRequiredService<ILogger<App>>().LogInformation("Test application started.");
+#endif
 
         ThemeManager.Initialize(Theme.Dark);
 
@@ -52,6 +58,7 @@ public partial class App : Application
         MainWindow.Show();
     }
 
+    /// <inheritdoc/>
     protected override void OnExit(ExitEventArgs e)
     {
         _windowScope?.Dispose();
@@ -59,6 +66,4 @@ public partial class App : Application
 
         base.OnExit(e);
     }
-
-    #endregion
 }

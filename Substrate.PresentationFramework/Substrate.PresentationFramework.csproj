@@ -45,5 +45,8 @@
 			<CopyToOutputDirectory>Never</CopyToOutputDirectory>
 		</Resource>
 	</ItemGroup>
+	<ItemGroup>
+	  <Folder Include="Overlays\" />
+	</ItemGroup>
 
 </Project>
