@@ -236,6 +236,8 @@ internal static partial class Program
         #region Window Overlays and Navigation
 
         Test("A window detaches overlays on template replacement and close", VerifyOverlayLifecycle);
+        Test("Modal requests complete once and release their presenter", VerifyModalRequests);
+        Test("Desktop checkbox, debounce and modal actions", VerifyDesktopControls, requiresDesktop: true);
         Test("Scoped windows and developer consoles are independent", () => VerifyWindowScopes(desktop: false));
         Test("F12 developer console toggling is scoped to its own window",
             () => VerifyWindowScopes(desktop: true), requiresDesktop: true);

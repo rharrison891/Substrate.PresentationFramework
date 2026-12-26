@@ -168,6 +168,9 @@ public partial class SubstrateWindow
         ArgumentNullException.ThrowIfNull(service);
         ArgumentNullException.ThrowIfNull(overlays);
 
+        if (OverlayService.Get<IDeveloperConsole>() is { } previousConsole)
+            previousConsole.VisibilityChanged -= RestoreConsoleFocus;
+        _beforeConsole = null;
         OverlayService = service;
 
         AttachToastService();
@@ -372,7 +375,7 @@ public partial class SubstrateWindow
             else
             {
                 await Dispatcher.InvokeAsync(() =>
-                    PresentDialog(sender, request));
+                    PresentDialog(sender, request)).Task.ConfigureAwait(false);
             }
         }
         catch (OperationCanceledException)
@@ -381,15 +384,7 @@ public partial class SubstrateWindow
         }
         catch (Exception exception)
         {
-            if (ReferenceEquals(_activeDialogRequest, request))
-            {
-                request.TryFail(exception);
-                FinishDialog(Core.Overlays.DialogResult.Cancel);
-            }
-            else
-            {
-                request.TryFail(exception);
-            }
+            request.TryFail(exception);
         }
     }
 
@@ -397,7 +392,9 @@ public partial class SubstrateWindow
         object? sender,
         DialogRequest request)
     {
-        if (!ReferenceEquals(sender, _dialogSubscription) ||
+        if (Dispatcher.HasShutdownStarted ||
+            request.Completion.IsCompleted ||
+            !ReferenceEquals(sender, _dialogSubscription) ||
             _modalLayer is null ||
             _modalPresenter is null ||
             _activeDialog is not null)
@@ -431,7 +428,10 @@ public partial class SubstrateWindow
         _activeDialog = dialog;
         _activeDialogRequest = request;
 
+        Dispatcher.ShutdownStarted += OnDialogShutdown;
+        _modalPresenter.SizeChanged += OnModalSizeChanged;
         dialog.Completed += OnDialogCompleted;
+        _ = ObserveDialogCompletionAsync(request);
 
         _modalPresenter.AddOverlay(dialog);
 
@@ -462,6 +462,34 @@ public partial class SubstrateWindow
         }, DispatcherPriority.Input);
     }
 
+    // Another subscriber can finish or fault a request after presentation starts.
+    private async Task ObserveDialogCompletionAsync(DialogRequest request)
+    {
+        try
+        {
+            await request.Completion.ConfigureAwait(false);
+        }
+        catch (Exception)
+        {
+            // The caller receives the original failure through Completion.
+        }
+
+        if (!Dispatcher.HasShutdownStarted)
+        {
+            _ = Dispatcher.BeginInvoke(() =>
+            {
+                if (ReferenceEquals(_activeDialogRequest, request))
+                    FinishDialog(Core.Overlays.DialogResult.Cancel);
+            });
+        }
+    }
+
+    private void OnDialogShutdown(object? sender, EventArgs e) =>
+        FinishDialog(Core.Overlays.DialogResult.Cancel);
+
+    private void OnModalSizeChanged(object sender, SizeChangedEventArgs e) =>
+        _activeDialog?.Move(0, 0);
+
     private void OnDialogCompleted(
         object? sender,
         DialogResult result)
@@ -484,6 +512,10 @@ public partial class SubstrateWindow
                 : null;
         }
 
+        Dispatcher.ShutdownStarted -= OnDialogShutdown;
+        if (_modalPresenter is not null)
+            _modalPresenter.SizeChanged -= OnModalSizeChanged;
+
         _activeDialog = null;
         _activeDialogRequest = null;
         _beforeDialog = null;
@@ -491,17 +523,35 @@ public partial class SubstrateWindow
         if (dialog is not null)
         {
             dialog.Completed -= OnDialogCompleted;
-            _modalPresenter?.RemoveOverlay(dialog);
+            try
+            {
+                _modalPresenter?.RemoveOverlay(dialog);
+            }
+            catch (Exception exception)
+            {
+                request?.TryFail(exception);
+            }
         }
 
-        if (_modalLayer is not null)
-            _modalLayer.Visibility = Visibility.Collapsed;
+        try
+        {
+            if (_modalLayer is not null)
+                _modalLayer.Visibility = Visibility.Collapsed;
+        }
+        catch (Exception exception)
+        {
+            request?.TryFail(exception);
+        }
+
+        request?.TryComplete(result);
+
+        if (Dispatcher.HasShutdownStarted || previous is null)
+            return;
 
         Dispatcher.InvokeAsync(() =>
         {
             if (_activeDialog is null &&
                 IsActive &&
-                previous is not null &&
                 previous.TryGetTarget(out var target) &&
                 target.IsVisible &&
                 target.IsEnabled &&
@@ -510,13 +560,20 @@ public partial class SubstrateWindow
                 target.Focus();
             }
         }, DispatcherPriority.Input);
-
-        request?.TryComplete(result);
     }
 
     #endregion
 
     #region Template Lifecycle
+
+    /// <inheritdoc/>
+    protected override void OnTemplateChanged(ControlTemplate oldTemplate, ControlTemplate newTemplate)
+    {
+        if (oldTemplate is not null)
+            DetachOverlayPresenter();
+
+        base.OnTemplateChanged(oldTemplate, newTemplate);
+    }
 
     partial void BeforeApplyTemplate() => DetachOverlayPresenter();
 

@@ -62,6 +62,7 @@ public interface IOverlayService
     void HideInfoBar();
 
     /// <summary>Returns the selected result, or <see cref="DialogResult.None"/> when no presenter is listening.</summary>
+    /// <remarks>The window presenter declines concurrent requests with None and cancels on close or template replacement.</remarks>
     Task<DialogResult> ShowDialogAsync(
         string message,
         string title = "",

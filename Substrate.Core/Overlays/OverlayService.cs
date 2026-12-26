@@ -196,7 +196,7 @@ public sealed class OverlayService : IOverlayService
             title,
             initialValue);
 
-        var result = await RequestDialog(request);
+        var result = await RequestDialog(request).ConfigureAwait(false);
 
         return result == DialogResult.OK
             ? request.Value

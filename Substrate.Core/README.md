@@ -17,7 +17,7 @@ Presentation-independent infrastructure for applications built with Substrate.
 ## Install
 
 ```powershell
-dotnet add package Substrate.Core --version 0.1.0-preview.3
+dotnet add package Substrate.Core --version 0.1.0-preview.4
 ```
 
 ## Observable properties
@@ -115,8 +115,8 @@ Substrate.Core is licensed under MIT. The package includes the full text in `LIC
 
 ## Related packages
 
-- [Substrate.PresentationFramework](https://www.nuget.org/packages/Substrate.PresentationFramework/0.1.0-preview.3) — WPF controls, themes and navigation host.
-- [Substrate.DependencyInjection](https://www.nuget.org/packages/Substrate.DependencyInjection/0.1.0-preview.3) — Microsoft DI integration.
+- [Substrate.PresentationFramework](https://www.nuget.org/packages/Substrate.PresentationFramework/0.1.0-preview.4) — WPF controls, themes and navigation host.
+- [Substrate.DependencyInjection](https://www.nuget.org/packages/Substrate.DependencyInjection/0.1.0-preview.4) — Microsoft DI integration.
 
 [Project repository](https://github.com/rharrison891/Substrate.PresentationFramework)
 

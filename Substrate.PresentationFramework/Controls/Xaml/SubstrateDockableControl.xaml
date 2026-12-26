@@ -405,6 +405,8 @@
     <Style TargetType="{x:Type c:SubstrateDialog}"
            BasedOn="{StaticResource {x:Type c:SubstrateDockableControl}}">
 
+        <Setter Property="Focusable" Value="False" />
+        <Setter Property="IsTabStop" Value="False" />
         <Setter Property="CanMove"
                 Value="True" />
         <Setter Property="CanResize"
@@ -458,6 +460,7 @@
                                                CommandParameter="{x:Static o:DialogResult.Yes}" />
 
                             <c:SubstrateButton x:Name="NoButton"
+                                               TabIndex="1"
                                                Content="No"
                                                MinWidth="80"
                                                Margin="4,0"

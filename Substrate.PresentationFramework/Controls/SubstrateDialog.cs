@@ -78,6 +78,18 @@ public class SubstrateDialog : SubstrateDockableControl
         base.Show();
     }
 
+    /// <summary>Keeps the dialog title within reach when moved inside a presenter.</summary>
+    protected override void ApplyBounds(Rect bounds)
+    {
+        if (Parent is SubstrateOverlayPresenter presenter)
+        {
+            bounds.X = Math.Clamp(bounds.X, 0, Math.Max(0, presenter.ActualWidth - bounds.Width));
+            bounds.Y = Math.Clamp(bounds.Y, 0, Math.Max(0, presenter.ActualHeight - bounds.Height));
+        }
+
+        base.ApplyBounds(bounds);
+    }
+
     /// <summary>Closes the dialog with a cancellation result.</summary>
     public override void Hide()
     {
